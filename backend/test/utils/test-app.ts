@@ -49,7 +49,9 @@ export async function createTestApp(
 
     const app = moduleRef.createNestApplication();
     configureApp(app);
-    await app.init();
+    // Listen before supertest calls address(); some Windows Node builds
+    // otherwise return a null address right after the lazy listen(0).
+    await app.listen(0, '127.0.0.1');
 
     const close = app.close.bind(app);
     app.close = async () => {
@@ -68,7 +70,7 @@ export async function createTestApp(
 export async function resetDatabase(app: INestApplication) {
   const prisma = app.get(PrismaService);
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "JobOutbox", "AssetTagCounter", "PasswordResetToken", "Notification", "ActivityLog", "AuditItem", "AuditAssignment", "AuditCycle", "MaintenanceRequest", "Booking", "TransferRequest", "Allocation", "Asset", "AssetCategory", "Department", "User" CASCADE',
+    'TRUNCATE TABLE "CopilotDecision", "JobOutbox", "AssetTagCounter", "PasswordResetToken", "Notification", "ActivityLog", "AuditItem", "AuditAssignment", "AuditCycle", "MaintenanceRequest", "Booking", "TransferRequest", "Allocation", "Asset", "AssetCategory", "Department", "User" CASCADE',
   );
 
   // The asset-tag counter is durable state (that is the point of it: deleting

@@ -17,6 +17,10 @@ export class CreateAuditDto {
   @IsString()
   scopeLocation?: string;
 
+  @IsOptional()
+  @IsString()
+  jurisdiction?: string;
+
   @IsDateString()
   startDate: string;
 

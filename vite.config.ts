@@ -10,6 +10,12 @@ export default defineConfig({
     // unknown Host header — a DNS-rebinding guard).
     host: true,
     allowedHosts: [".e2b.app", ".vercel.app", "localhost"],
+    proxy: {
+      "/copilot-api": {
+        target: "http://127.0.0.1:8000",
+        rewrite: (url) => url.replace(/^\/copilot-api/, ""),
+      },
+    },
   },
   resolve: {
     alias: {

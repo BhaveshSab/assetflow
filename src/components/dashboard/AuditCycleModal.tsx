@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 
 import AssetScanner from "./AssetScanner";
+import AuditCopilotPanel from "./AuditCopilotPanel";
+import { getSession } from "@/lib/session";
 import { apiGet, apiSend } from "@/lib/api";
 import { errorMessage } from "@/lib/utils";
 
@@ -252,6 +254,10 @@ export default function AuditCycleModal({
                     </p>
                   )}
 
+                  {!readOnly && import.meta.env.VITE_COPILOT_ENABLED === "true" &&
+                    ["ADMIN", "ASSET_MANAGER"].includes(getSession()?.user.role ?? "") && (
+                      <AuditCopilotPanel cycleId={cycleId} itemId={item.id} onApplied={() => { void load(); onChanged?.(); }} />
+                    )}
                   {!readOnly && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {MARKS.map((result) => (

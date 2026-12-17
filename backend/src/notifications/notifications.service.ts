@@ -150,14 +150,17 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
    * member existed, but nothing ever produced it, so a discrepancy was only
    * visible to whoever happened to open the report.
    */
-  async notifyAuditDiscrepancy(params: {
-    assetId: string;
-    label: string;
-    cycleName: string;
-    result: string;
-    actorId: string;
-  }): Promise<number> {
-    const recipients = await this.prisma.user.findMany({
+  async notifyAuditDiscrepancy(
+    params: {
+      assetId: string;
+      label: string;
+      cycleName: string;
+      result: string;
+      actorId: string;
+    },
+    client: PrismaService | Prisma.TransactionClient = this.prisma,
+  ): Promise<number> {
+    const recipients = await client.user.findMany({
       where: {
         status: 'ACTIVE',
         role: { in: [Role.ADMIN, Role.ASSET_MANAGER] },
@@ -167,13 +170,16 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     });
 
     for (const recipient of recipients) {
-      await this.notify({
-        userId: recipient.id,
-        type: NotificationType.AUDIT_DISCREPANCY,
-        message: `${params.label} was marked ${params.result} in the audit "${params.cycleName}".`,
-        relatedEntityType: 'Asset',
-        relatedEntityId: params.assetId,
-      });
+      await this.notify(
+        {
+          userId: recipient.id,
+          type: NotificationType.AUDIT_DISCREPANCY,
+          message: `${params.label} was marked ${params.result} in the audit "${params.cycleName}".`,
+          relatedEntityType: 'Asset',
+          relatedEntityId: params.assetId,
+        },
+        client,
+      );
     }
 
     return recipients.length;

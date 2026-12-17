@@ -430,6 +430,7 @@ model AuditCycle {
   scopeDepartmentId String?
   scopeDepartment   Department? @relation("AuditScopeDepartment", fields: [scopeDepartmentId], references: [id])
   scopeLocation     String?
+  jurisdiction      String?
 
   startDate DateTime
   endDate   DateTime
@@ -581,4 +582,23 @@ model AssetImport {
   completedAt DateTime?
   @@index([status, leaseUntil])
   @@index([ownerId, createdAt])
+}
+
+// A separate receipt makes human copilot decisions retryable without duplicate
+// writes/activity rows. No credentials or raw LLM transcripts are stored here.
+model CopilotDecision {
+  id             String   @id @default(cuid())
+  actorId        String
+  idempotencyKey String
+  requestHash    String
+  auditCycleId   String
+  auditItemId    String
+  result         AuditResult
+  notes          String
+  evidenceRefs   Json
+  policyRefs     Json
+  createdAt      DateTime @default(now())
+
+  @@unique([actorId, idempotencyKey])
+  @@index([auditCycleId, auditItemId])
 }

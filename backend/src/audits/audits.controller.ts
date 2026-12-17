@@ -20,6 +20,7 @@ import { LookupAssetDto } from '../assets/dto/lookup-asset.dto';
 import { AuditsService } from './audits.service';
 import { AssignAuditorsDto } from './dto/assign-auditors.dto';
 import { CreateAuditDto } from './dto/create-audit.dto';
+import { CopilotDecisionDto } from './dto/copilot-decision.dto';
 import { MarkAuditItemDto } from './dto/mark-audit-item.dto';
 import { QueryAuditItemsDto, QueryAuditsDto } from './dto/query-audits.dto';
 
@@ -103,6 +104,19 @@ export class AuditsController {
     @Body() dto: MarkAuditItemDto,
   ) {
     return this.audits.markItem(user, id, itemId, dto);
+  }
+
+  /** Separate explicit human approval path; never called by a read-only agent. */
+  @Post(':id/items/:itemId/copilot-decisions')
+  @HttpCode(200)
+  @Roles(Role.ADMIN, Role.ASSET_MANAGER)
+  copilotDecision(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('itemId') itemId: string,
+    @Body() dto: CopilotDecisionDto,
+  ) {
+    return this.audits.applyCopilotDecision(user, id, itemId, dto);
   }
 
   /** Auto discrepancy report: all MISSING / DAMAGED items with asset info. */
