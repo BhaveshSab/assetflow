@@ -177,24 +177,35 @@ export default function AuditCycleModal({
                   }}
                 />
                 {scanned && (
-                  <div className="border border-line p-3 rounded">
-                    <p>
+                  <div className="space-y-2 rounded-xl border border-line bg-surface p-4">
+                    <p className="text-sm font-medium text-ink">
                       {scanned.asset?.name} · {scanned.asset?.assetTag}
                     </p>
-                    <p>Confirm the physical finding:</p>
-                    {MARKS.map((result) => (
-                      <button
-                        key={result}
-                        className="mr-3 underline"
-                        onClick={() => {
-                          void mark(scanned.id, result).then(() =>
-                            setScanned(undefined),
-                          );
-                        }}
-                      >
-                        {result}
-                      </button>
-                    ))}
+                    <p className="text-xs text-ink-muted">
+                      Confirm the physical finding:
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {MARKS.map((result) => (
+                        <button
+                          key={result}
+                          type="button"
+                          className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-surface-3 ${RESULT_STYLES[result]}`}
+                          onClick={() => {
+                            void mark(scanned.id, result).then(() =>
+                              setScanned(undefined),
+                            );
+                          }}
+                        >
+                          {result === "VERIFIED" && (
+                            <CheckCircle2 size={12} aria-hidden="true" />
+                          )}
+                          {result !== "VERIFIED" && (
+                            <AlertTriangle size={12} aria-hidden="true" />
+                          )}
+                          {result}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </section>

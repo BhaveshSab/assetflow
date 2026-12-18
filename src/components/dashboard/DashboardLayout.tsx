@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { ScanLine } from "lucide-react";
 
 import Sidebar, { type SidebarProps } from "@/components/dashboard/Sidebar";
 import TopHeader from "@/components/dashboard/TopHeader";
@@ -66,8 +67,9 @@ export default function DashboardLayout({
         >
           <a
             href="/scan"
-            className="inline-block mb-4 text-info underline text-sm"
+            className="mb-4 inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink-soft shadow-sm transition-colors hover:bg-surface-3 hover:text-ink"
           >
+            <ScanLine size={16} aria-hidden="true" />
             Scan / look up an asset
           </a>
           <motion.div
