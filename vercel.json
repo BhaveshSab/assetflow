@@ -2,5 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/copilot-api/(.*)",
+      "destination": "https://13.55.90.25/copilot-api/$1"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }

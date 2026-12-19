@@ -1,0 +1,153 @@
+# Deploys the Audit Copilot service to the self-hosted server.
+#
+#   build the Copilot image  ->  push it to GHCR  ->  connect over SSH
+#   ->  write the Copilot env file  ->  start the container on the edge
+#   network  ->  install the /copilot-api nginx route  ->  health check
+#
+# The Copilot container is private to the Docker edge network; the public
+# entry point is the nginx /copilot-api/ location added to assetflow.conf.
+# The Vercel SPA reaches it through the /copilot-api rewrite in vercel.json.
+#
+# Secrets:
+#   DEPLOY_SSH_KEY     the deploy user's private key
+#   COPILOT_ENV_B64    base64 of the Copilot environment file
+name: Deploy Audit Copilot
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-copilot.yml'
+      - 'infra/nginx/conf.d/assetflow.conf'
+
+# Share the production deployment queue with Deploy so image cleanup and
+# image pulls on the small host never run at the same time.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, push and deploy Audit Copilot
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    steps:
+      - name: Check out AssetFlow
+        uses: actions/checkout@v7
+
+      - name: Check out Audit Copilot
+        uses: actions/checkout@v7
+        with:
+          repository: BhaveshSab/audit-copilot
+          ref: main
+          path: audit-copilot-src
+
+      - name: The image name
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/assetflow-copilot" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to the container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and push the Audit Copilot image
+        uses: docker/build-push-action@v7
+        with:
+          context: audit-copilot-src
+          file: audit-copilot-src/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.image.outputs.name }}:latest
+            ${{ steps.image.outputs.name }}:${{ github.sha }}
+          cache-from: type=gha,scope=copilot
+          cache-to: type=gha,scope=copilot,mode=max
+
+      - name: Set up the SSH key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
+
+      - name: Deploy to the server
+        env:
+          HOST: 13.55.90.25
+          SSH_USER: ubuntu
+          IMAGE: ${{ steps.image.outputs.name }}:${{ github.sha }}
+          COPILOT_ENV_B64: ${{ secrets.COPILOT_ENV_B64 }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          nginx_conf_b64=$(base64 -w0 infra/nginx/conf.d/assetflow.conf)
+          script=$(mktemp)
+          trap 'rm -f "$script"' EXIT
+          {
+            printf 'IMAGE=%q\n' "$IMAGE"
+            printf 'COPILOT_ENV_B64=%q\n' "$COPILOT_ENV_B64"
+            printf 'NGINX_CONF_B64=%q\n' "$nginx_conf_b64"
+            printf 'GHCR_TOKEN=%q\n' "$GHCR_TOKEN"
+            cat <<'REMOTE'
+          set -euo pipefail
+          umask 077
+          cd /home/ubuntu/assetflow
+
+          echo "=== disk before: $(df -Ph / | awk 'NR==2 {print $3 " used of " $2 " (" $5 ")"}') ==="
+          docker container prune -f >/dev/null 2>&1 || true
+          docker image prune -af >/dev/null 2>&1 || true
+          docker builder prune -af >/dev/null 2>&1 || true
+          echo "=== disk after cleanup: $(df -Ph / | awk 'NR==2 {print $3 " used of " $2 " (" $5 ")"}') ==="
+
+          echo "$NGINX_CONF_B64" | base64 -d > infra/nginx/conf.d/assetflow.conf
+          echo "$COPILOT_ENV_B64" | base64 -d > infra/copilot.env
+          chmod 600 infra/copilot.env
+          chmod 644 infra/nginx/conf.d/assetflow.conf
+
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u BhaveshSab --password-stdin >/dev/null
+          docker pull "$IMAGE"
+
+          nginx_id=$(docker compose --project-directory infra -f infra/docker-compose.yml ps -q nginx)
+          if [ -z "$nginx_id" ]; then echo "nginx container not found"; exit 1; fi
+          network=$(docker inspect --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' "$nginx_id" | awk '{print $1}')
+          echo "edge network: $network"
+
+          docker rm -f assetflow-copilot >/dev/null 2>&1 || true
+          docker run -d --name assetflow-copilot --restart unless-stopped \
+            --network "$network" --network-alias copilot \
+            --env-file infra/copilot.env \
+            -v assetflow-copilot-state:/state \
+            "$IMAGE" >/dev/null
+          docker exec "$nginx_id" nginx -t
+          docker exec "$nginx_id" nginx -s reload
+          docker logout ghcr.io >/dev/null 2>&1 || true
+
+          ok=0
+          for attempt in $(seq 1 20); do
+            if curl -fsS --max-time 5 https://13.55.90.25/copilot-api/health; then
+              echo
+              ok=1
+              break
+            fi
+            sleep 3
+          done
+          if [ "$ok" != 1 ]; then
+            echo "copilot health check failed"
+            docker logs --tail 40 assetflow-copilot || true
+            exit 1
+          fi
+          echo "AUDIT_COPILOT_DEPLOYED $IMAGE"
+          REMOTE
+          } > "$script"
+
+          timeout --signal=TERM --kill-after=15s 15m \
+            ssh -T -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
+            "${SSH_USER}@${HOST}" 'bash -s' < "$script"
