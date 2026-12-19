@@ -143,8 +143,8 @@ jobs:
             echo "copilot health check failed"
             docker ps -a --filter name=assetflow-copilot || true
             docker logs --tail 60 assetflow-copilot || true
-            docker exec "$nginx_id" tail -n 30 /var/log/nginx/error.log || true
-            docker exec "$nginx_id" wget -qO- --timeout=5 http://copilot:8000/health || true
+            docker logs --tail 30 "$nginx_id" 2>&1 || true
+            docker exec "$nginx_id" wget -T 5 -qO- http://copilot:8000/health || true
             exit 1
           fi
           echo "AUDIT_COPILOT_DEPLOYED $IMAGE"
