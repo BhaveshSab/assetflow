@@ -1,6 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 
+import { PrismaService } from '../src/prisma/prisma.service';
 import {
   auth,
   createAsset,
@@ -91,6 +92,7 @@ describe('Reports & Analytics (e2e)', () => {
       .set(auth(adminToken))
       .expect(200);
     expect(res.body.overdueReturns).toBe(1);
+    expect(res.body.overdueList[0].holderUser.department.name).toBe('IT');
 
     const overdue = await request(app.getHttpServer())
       .get('/api/allocations/overdue')
@@ -228,5 +230,103 @@ describe('Reports & Analytics (e2e)', () => {
 
     expect(res.body.byAsset.length).toBe(1);
     expect(res.body.byAsset[0].assetId).toBe(asset.id);
+  });
+
+  it('returns daily allocated and available counts for asset activity', async () => {
+    const prisma = app.get(PrismaService);
+    const admin = await prisma.user.findUniqueOrThrow({
+      where: { email: 'admin@example.com' },
+    });
+    const priya = await prisma.user.findUniqueOrThrow({
+      where: { email: 'priya@example.com' },
+    });
+    const DAY = 86_400_000;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const at = (daysAgo: number, hours = 0) =>
+      new Date(today.getTime() - daysAgo * DAY + hours * 3_600_000);
+
+    const returnedAsset = await createAsset(app, {
+      name: 'Returned Laptop',
+      assetTag: 'AF-0010',
+      categoryId: fixtures.electronics.id,
+    });
+    const heldAsset = await createAsset(app, {
+      name: 'Held Laptop',
+      assetTag: 'AF-0011',
+      categoryId: fixtures.electronics.id,
+      status: 'ALLOCATED',
+    });
+    const newAsset = await createAsset(app, {
+      name: 'New Laptop',
+      assetTag: 'AF-0012',
+      categoryId: fixtures.electronics.id,
+    });
+    const repairAsset = await createAsset(app, {
+      name: 'Repair Laptop',
+      assetTag: 'AF-0013',
+      categoryId: fixtures.electronics.id,
+      status: 'UNDER_MAINTENANCE',
+    });
+
+    await prisma.asset.update({
+      where: { id: returnedAsset.id },
+      data: { createdAt: at(10) },
+    });
+    await prisma.asset.update({
+      where: { id: heldAsset.id },
+      data: { createdAt: at(3) },
+    });
+    await prisma.asset.update({
+      where: { id: newAsset.id },
+      data: { createdAt: at(0) },
+    });
+    await prisma.asset.update({
+      where: { id: repairAsset.id },
+      data: { createdAt: at(10) },
+    });
+
+    await prisma.allocation.create({
+      data: {
+        assetId: returnedAsset.id,
+        holderUserId: priya.id,
+        allocatedById: admin.id,
+        status: 'RETURNED',
+        allocatedAt: at(4, 1),
+        returnedAt: at(1, 1),
+      },
+    });
+    await prisma.allocation.create({
+      data: {
+        assetId: heldAsset.id,
+        holderUserId: priya.id,
+        allocatedById: admin.id,
+        status: 'ACTIVE',
+        allocatedAt: at(2, 1),
+      },
+    });
+
+    const res = await request(app.getHttpServer())
+      .get('/api/reports/asset-activity')
+      .set(auth(adminToken))
+      .expect(200);
+
+    expect(res.body).toHaveLength(8);
+    expect(
+      res.body.map((p: { date: string; allocated: number; available: number }) => ({
+        allocated: p.allocated,
+        available: p.available,
+      })),
+    ).toEqual([
+      { allocated: 0, available: 1 },
+      { allocated: 0, available: 1 },
+      { allocated: 0, available: 1 },
+      { allocated: 1, available: 0 },
+      { allocated: 1, available: 1 },
+      { allocated: 2, available: 0 },
+      { allocated: 1, available: 1 },
+      { allocated: 1, available: 2 },
+    ]);
+    expect(res.body[0].date).toMatch(/^\d{1,2} [A-Z][a-z]{2}$/);
   });
 });

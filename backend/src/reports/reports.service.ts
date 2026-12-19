@@ -76,6 +76,7 @@ export class ReportsService {
       role: true,
       status: true,
       departmentId: true,
+      department: { select: { id: true, name: true } },
     };
     const listInclude: Prisma.AllocationInclude = {
       asset: {
@@ -583,36 +584,77 @@ export class ReportsService {
   }
 
   /**
-   * Dashboard chart data: allocated vs available (returns) per day over the
-   * last 8 days. Bucketed in JS so we avoid N queries.
+   * Dashboard chart data: how many assets were allocated vs available at the
+   * end of each of the last 8 days. This is a stock view (matching the KPI
+   * cards), not a flow of new allocations and returns: an asset allocated
+   * months ago and still held counts on every day, and today's bar matches the
+   * current dashboard counters.
+   *
+   * Availability uses the current status for assets that are not allocated on
+   * the day, because the schema keeps no history of status transitions.
    */
   async assetActivity() {
+    const DAY = 86_400_000;
+    const MONTHS = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const [allocatedAll, returnedAll] = await Promise.all([
-      this.prisma.allocation.findMany({
-        select: { allocatedAt: true },
+    const [assets, allocations] = await Promise.all([
+      this.prisma.asset.findMany({
+        select: { id: true, status: true, createdAt: true },
       }),
       this.prisma.allocation.findMany({
-        where: { status: AllocationStatus.RETURNED, returnedAt: { not: null } },
-        select: { returnedAt: true },
+        select: { assetId: true, allocatedAt: true, returnedAt: true },
       }),
     ]);
 
-    const toDayKey = (d: Date) =>
-      `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    // Assets in these states are not counted as allocated or available.
+    const unavailable = new Set<AssetStatus>([
+      AssetStatus.UNDER_MAINTENANCE,
+      AssetStatus.RESERVED,
+      AssetStatus.LOST,
+      AssetStatus.RETIRED,
+      AssetStatus.DISPOSED,
+    ]);
     const points: { date: string; allocated: number; available: number }[] = [];
 
     for (let i = 7; i >= 0; i--) {
-      const day = new Date(today.getTime() - i * 86_400_000);
-      const key = toDayKey(day);
+      const dayStart = today.getTime() - i * DAY;
+      const dayEnd = dayStart + DAY - 1;
+      const allocatedOnDay = new Set<string>();
+      for (const allocation of allocations) {
+        const start = allocation.allocatedAt.getTime();
+        const end = allocation.returnedAt
+          ? allocation.returnedAt.getTime()
+          : Infinity;
+        if (start <= dayEnd && end > dayEnd) {
+          allocatedOnDay.add(allocation.assetId);
+        }
+      }
+      const existing = assets.filter(
+        (asset) => asset.createdAt.getTime() <= dayEnd,
+      );
+      const day = new Date(dayStart);
       points.push({
-        date: `${day.getDate()}/${day.getMonth() + 1}`,
-        allocated: allocatedAll.filter((a) => toDayKey(a.allocatedAt) === key)
+        date: `${day.getDate()} ${MONTHS[day.getMonth()]}`,
+        allocated: existing.filter((asset) => allocatedOnDay.has(asset.id))
           .length,
-        available: returnedAll.filter(
-          (a) => a.returnedAt && toDayKey(a.returnedAt) === key,
+        available: existing.filter(
+          (asset) =>
+            !allocatedOnDay.has(asset.id) && !unavailable.has(asset.status),
         ).length,
       });
     }

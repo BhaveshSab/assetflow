@@ -100,11 +100,32 @@ export default function AssetAudits() {
   const [creating, setCreating] = useState(false);
   const [createErrors, setCreateErrors] = useState<Record<string, string>>({});
   const [createForm, setCreateForm] = useState({
-    name: "", scopeLocation: "", startDate: "", endDate: "",
+    name: "",
+    scopeLocation: "",
+    scopeDepartmentId: "",
+    jurisdiction: "",
+    startDate: "",
+    endDate: "",
   });
+  const [departments, setDepartments] = useState<Array<{ id: string; name: string; status?: string }>>([]);
 
   const session = getSession();
   const isAdmin = session?.user?.role === "ADMIN";
+
+  // Policy context for Copilot needs a department and a jurisdiction.
+  useEffect(() => {
+    if (!isAdmin) return;
+    let cancelled = false;
+    apiGet<{ items?: Array<{ id: string; name: string; status?: string }> }>("/org/departments")
+      .then((data) => {
+        if (cancelled) return;
+        setDepartments((data.items ?? []).filter((d) => d.status !== "INACTIVE"));
+      })
+      .catch(() => {
+        if (!cancelled) setDepartments([]);
+      });
+    return () => { cancelled = true; };
+  }, [isAdmin]);
 
   // ==========================================
   // BACKEND INTEGRATION: Fetch Audit Cycles
@@ -187,6 +208,8 @@ const fetchAudits = useCallback(async () => {
   const handleCreateAudit = async () => {
     const e: Record<string, string> = {};
     if (!createForm.name.trim()) e.name = "Audit name is required";
+    if (!createForm.scopeDepartmentId) e.scopeDepartmentId = "Department is required";
+    if (!createForm.jurisdiction.trim()) e.jurisdiction = "Jurisdiction is required";
     if (!createForm.startDate) e.startDate = "Start date is required";
     if (!createForm.endDate) e.endDate = "End date is required";
     if (createForm.startDate && createForm.endDate && createForm.endDate < createForm.startDate)
@@ -198,11 +221,13 @@ const fetchAudits = useCallback(async () => {
       await apiSend("/audits", "POST", {
         name: createForm.name.trim(),
         scopeLocation: createForm.scopeLocation.trim() || undefined,
+        scopeDepartmentId: createForm.scopeDepartmentId,
+        jurisdiction: createForm.jurisdiction.trim(),
         startDate: createForm.startDate,
         endDate: createForm.endDate,
       });
       setShowCreate(false);
-      setCreateForm({ name: "", scopeLocation: "", startDate: "", endDate: "" });
+      setCreateForm({ name: "", scopeLocation: "", scopeDepartmentId: "", jurisdiction: "", startDate: "", endDate: "" });
       setCreateErrors({});
       void fetchAudits();
     } catch (err) {
@@ -624,6 +649,42 @@ const fetchAudits = useCallback(async () => {
                       placeholder="e.g. HQ - Floor 2 (blank = all assets)"
                       className="w-full bg-canvas border border-line/80 rounded-xl pl-9 pr-3 py-2.5 text-sm text-ink placeholder:text-ink-faint outline-none focus:border-info/60 transition-colors"
                     />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="audit-department" className="block text-xs font-medium text-ink-muted mb-1.5">Department <span className="text-danger">*</span></label>
+                    <div className="relative">
+                      <Building2 size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-subtle" />
+                      <select
+                        id="audit-department"
+                        value={createForm.scopeDepartmentId}
+                        onChange={(e) => { setCreateForm((p) => ({ ...p, scopeDepartmentId: e.target.value })); setCreateErrors((p) => ({ ...p, scopeDepartmentId: "" })); }}
+                        className={`w-full bg-canvas border rounded-xl pl-9 pr-3 py-2.5 text-sm text-ink outline-none focus:border-info/60 transition-colors ${createErrors.scopeDepartmentId ? "border-danger/60" : "border-line/80"}`}
+                      >
+                        <option value="">Select a department</option>
+                        {departments.map((d) => (
+                          <option key={d.id} value={d.id}>{d.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    {createErrors.scopeDepartmentId && <p className="text-danger text-[11px] mt-1">{createErrors.scopeDepartmentId}</p>}
+                    <p className="text-[11px] text-ink-faint mt-1">Sets the asset scope and Copilot policy context.</p>
+                  </div>
+                  <div>
+                    <label htmlFor="audit-jurisdiction" className="block text-xs font-medium text-ink-muted mb-1.5">Jurisdiction <span className="text-danger">*</span></label>
+                    <div className="relative">
+                      <MapPin size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-subtle" />
+                      <input
+                        id="audit-jurisdiction"
+                        value={createForm.jurisdiction}
+                        onChange={(e) => { setCreateForm((p) => ({ ...p, jurisdiction: e.target.value })); setCreateErrors((p) => ({ ...p, jurisdiction: "" })); }}
+                        placeholder="e.g. IN-RJ or IN"
+                        className={`w-full bg-canvas border rounded-xl pl-9 pr-3 py-2.5 text-sm text-ink placeholder:text-ink-faint outline-none focus:border-info/60 transition-colors ${createErrors.jurisdiction ? "border-danger/60" : "border-line/80"}`}
+                      />
+                    </div>
+                    {createErrors.jurisdiction && <p className="text-danger text-[11px] mt-1">{createErrors.jurisdiction}</p>}
                   </div>
                 </div>
 

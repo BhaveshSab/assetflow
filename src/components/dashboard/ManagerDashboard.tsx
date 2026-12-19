@@ -145,7 +145,7 @@ const apiService = {
     const d = await apiGet<{ overdueList?: Array<{
       id: string; expectedReturnDate: string;
       asset?: { assetTag: string; name: string };
-      holderUser?: { name: string; departmentId?: string | null };
+      holderUser?: { name: string; departmentId?: string | null; department?: { name: string } | null };
       department?: { name: string } | null;
     }> }>("/reports/dashboard");
     const list = d.overdueList ?? [];
@@ -155,7 +155,7 @@ const apiService = {
       assetName: o.asset?.name ?? "Asset",
       employee: o.holderUser?.name ?? o.department?.name ?? "—",
       daysOverdue: Math.max(1, Math.floor((Date.now() - new Date(o.expectedReturnDate).getTime()) / 86400000)),
-      dept: o.holderUser?.departmentId ?? o.department?.name ?? "—",
+      dept: o.holderUser?.department?.name ?? o.department?.name ?? "—",
     }));
   },
   getActivity: async (): Promise<ActivityItem[]> => {
@@ -201,9 +201,15 @@ const priorityStyle: Record<string, string> = {
 
 const ChartTooltip = ({ active, payload, label }: ChartTooltipProps) => {
   if (active && payload?.length) return (
-    <div className="bg-surface-3 border border-[#333] rounded-xl p-3 shadow-xl text-xs">
-      <p className="text-ink-muted mb-1">{label}</p>
-      {payload.map((e, i) => <p key={i} style={{ color: e.color }} className="font-semibold">{e.name}: {e.value}</p>)}
+    <div className="rounded-xl border border-line-strong bg-surface-2 px-3 py-2 text-xs shadow-xl">
+      <p className="mb-1.5 font-medium text-ink-muted">{label}</p>
+      {payload.map((e, i) => (
+        <p key={i} className="flex items-center gap-1.5 text-ink-soft">
+          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: e.color }} />
+          <span>{e.name}:</span>
+          <span className="font-semibold text-ink">{e.value}</span>
+        </p>
+      ))}
     </div>
   );
   return null;
@@ -480,15 +486,21 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
 
       {/* Chart + Pie + Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="lg:col-span-2 bg-surface border border-line rounded-2xl p-4">
-          <div className="flex items-center justify-between mb-3">
-            <div><h2 className="text-sm font-semibold text-ink">Asset Activity Overview</h2><p className="text-xs text-ink-subtle">Allocated vs Available &mdash; last 8 days</p></div>
-            <span className="text-[11px] text-ink-faint bg-canvas border border-line px-2 py-1 rounded-lg">{new Date().toLocaleString("default", { month: "long", year: "numeric" })}</span>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="lg:col-span-2 flex flex-col bg-surface border border-line rounded-2xl p-5">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+            <div><h2 className="text-sm font-semibold text-ink">Asset Activity Overview</h2><p className="text-xs text-ink-subtle">Allocated vs available assets &mdash; last 8 days</p></div>
+            <span className="rounded-lg border border-line bg-canvas px-2 py-1 text-[11px] text-ink-faint">{new Date().toLocaleString("default", { month: "long", year: "numeric" })}</span>
           </div>
           {isHead ? (
             <p className="py-12 text-center text-xs text-ink-subtle">Organisation-wide charts are limited to asset managers.</p>
+          ) : chartData.length === 0 || chartData.every((p) => p.allocated === 0 && p.available === 0) ? (
+            <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line text-center">
+              <Boxes size={26} className="mb-2 text-ink-faint" />
+              <p className="text-sm font-medium text-ink-soft">No asset activity yet</p>
+              <p className="mt-1 text-xs text-ink-subtle">Allocated and available assets will show here.</p>
+            </div>
           ) : (
-          <ResponsiveContainer width="100%" height={160}><BarChart data={chartData} barGap={4} barCategoryGap="28%"><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--chart-grid))" vertical={false} /><XAxis dataKey="date" tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }} axisLine={false} tickLine={false} /><YAxis tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip content={<ChartTooltip />} /><Legend wrapperStyle={{ fontSize: 11, paddingTop: 6 }} formatter={(v) => <span style={{ color: "hsl(var(--chart-tick))" }}>{v}</span>} /><Bar dataKey="allocated" name="Allocated" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} maxBarSize={18} /><Bar dataKey="available" name="Available" fill="hsl(var(--chart-3))" radius={[4, 4, 0, 0]} opacity={0.7} maxBarSize={18} /></BarChart></ResponsiveContainer>
+          <div className="min-h-[220px] flex-1"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} barGap={6} barCategoryGap="30%" margin={{ top: 6, right: 8, left: -18, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--chart-grid))" vertical={false} /><XAxis dataKey="date" tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }} axisLine={false} tickLine={false} tickMargin={8} minTickGap={8} /><YAxis allowDecimals={false} domain={[0, (max: number) => Math.max(1, Math.ceil(max * 1.2))]} tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }} axisLine={false} tickLine={false} width={34} /><Tooltip cursor={{ fill: "hsl(var(--surface-3))", opacity: 0.5 }} content={<ChartTooltip />} /><Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} iconType="circle" iconSize={8} formatter={(v) => <span className="text-ink-muted">{v}</span>} /><Bar dataKey="allocated" name="Allocated" fill="hsl(var(--chart-1))" radius={[6, 6, 0, 0]} maxBarSize={28} isAnimationActive={false} /><Bar dataKey="available" name="Available" fill="hsl(var(--chart-3))" radius={[6, 6, 0, 0]} maxBarSize={28} isAnimationActive={false} /></BarChart></ResponsiveContainer></div>
           )}
         </motion.div>
         <div className="flex flex-col gap-4">
