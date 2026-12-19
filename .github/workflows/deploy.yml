@@ -174,6 +174,8 @@ jobs:
           IMAGE: ${{ steps.image.outputs.name }}:${{ github.sha }}
           MIGRATE_IMAGE: ${{ steps.image.outputs.migrate }}:${{ github.sha }}
           WEB_IMAGE: ${{ steps.image.outputs.web }}:${{ github.sha }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -uo pipefail
           out=/tmp/deploy-remote.log
@@ -204,12 +206,16 @@ jobs:
                  -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
                  -o StrictHostKeyChecking=accept-new \
                  "${USER}@${HOST}" "$remote_command" \
-                 2>&1 <<'REMOTE' | tee "$out"
+                 2>&1 < <(
+                   printf 'GHCR_USER=%q\nGHCR_TOKEN=%q\n' "${GHCR_USER:-BhaveshSab}" "${GHCR_TOKEN:-}"
+                   cat <<'REMOTE'
           set -euo pipefail
           configured_path="${1:-}"
           image="$2"
           migrate_image="$3"
           web_image="$4"
+          # Never leave registry credentials on the host.
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
 
           # A disconnected client can leave work behind. Serialise newer runs
           # on the host too; never kill an unknown existing deployment.
@@ -247,12 +253,30 @@ jobs:
             echo "API, migration and web images must use the same commit SHA"
             exit 4
           fi
-          if ! git diff --quiet || ! git diff --cached --quiet; then
+          git fetch origin "$target_commit" || exit 4
+          # The Copilot deploy writes the nginx config directly on the server.
+          # Accept a tracked change only when the file already has the exact
+          # content of the target commit; reset it to HEAD and let the
+          # fast-forward merge write it again. Refuse any real local edit.
+          if ! git diff --quiet HEAD --; then
+            for changed in $(git diff --name-only HEAD --); do
+              if git cat-file -e "$target_commit:$changed" 2>/dev/null \
+                 && [ -f "$changed" ] \
+                 && [ "$(git hash-object "$changed")" = "$(git rev-parse "$target_commit:$changed")" ]; then
+                echo "restoring $changed: its content matches $target_commit"
+                git checkout HEAD -- "$changed"
+              else
+                echo "server checkout has tracked changes; refusing to overwrite them"
+                git status --short
+                exit 4
+              fi
+            done
+          fi
+          if ! git diff --quiet HEAD --; then
             echo "server checkout has tracked changes; refusing to overwrite them"
             git status --short
             exit 4
           fi
-          git fetch origin "$target_commit" || exit 4
           if ! git merge --ff-only "$target_commit" || [ "$(git rev-parse HEAD)" != "$target_commit" ]; then
             echo "server checkout is newer or divergent; refusing to mix code and image commits"
             git log --oneline -3
@@ -260,6 +284,13 @@ jobs:
           fi
 
           chmod +x infra/scripts/*.sh
+
+          # The GHCR packages are private. Log in with the workflow token so
+          # deploy.sh can pull the API, migration and web images. The EXIT
+          # trap removes the credential from the host again.
+          echo "=== logging in to the container registry ==="
+          printf '%s\n' "${GHCR_TOKEN:?the workflow token is missing}" | \
+            docker login ghcr.io -u "${GHCR_USER:-BhaveshSab}" --password-stdin >/dev/null
 
           # deploy.sh pulls the image, migrates, starts the new version, checks
           # the health endpoint and rolls back on failure.
@@ -296,6 +327,7 @@ jobs:
           done
           printf 'ASSETFLOW_DEPLOY_COMPLETE %s\n' "$target_commit"
           REMOTE
+                 ) | tee "$out"
           then
             echo "::error title=Deploy failed::Remote deployment failed, timed out, or lost its connection. Inspect the live log and server state before retrying; timeout does not guarantee rollback."
             tail -60 "$out"
