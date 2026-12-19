@@ -141,7 +141,10 @@ jobs:
           done
           if [ "$ok" != 1 ]; then
             echo "copilot health check failed"
-            docker logs --tail 40 assetflow-copilot || true
+            docker ps -a --filter name=assetflow-copilot || true
+            docker logs --tail 60 assetflow-copilot || true
+            docker exec "$nginx_id" tail -n 30 /var/log/nginx/error.log || true
+            docker exec "$nginx_id" wget -qO- --timeout=5 http://copilot:8000/health || true
             exit 1
           fi
           echo "AUDIT_COPILOT_DEPLOYED $IMAGE"
