@@ -17,7 +17,7 @@ WEB = f'ghcr.io/example/assetflow-web:{SHA}'
 WORKFLOW = yaml.safe_load((ROOT / '.github/workflows/deploy.yml').read_text())
 JOB = WORKFLOW['jobs']['deploy']
 RUN = next(s['run'] for s in JOB['steps'] if s.get('name') == 'Deploy')
-REMOTE = RUN.split("cat <<'REMOTE'\n", 1)[1].split('\n          REMOTE\n', 1)[0]
+REMOTE = RUN.split("cat <<'REMOTE'\n", 1)[1].split('\nREMOTE\n', 1)[0]
 
 
 def executable(path, text):
