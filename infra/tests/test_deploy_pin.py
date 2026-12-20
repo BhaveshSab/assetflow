@@ -60,7 +60,12 @@ esac
     def test_dirty_checkout_is_preserved(self):
         result, calls, head = self.run_guard('dirty')
         self.assertEqual(result.returncode, 4)
-        self.assertNotIn('fetch', calls)
+        # Fetching is read-only; the dirty working tree must not be merged or
+        # replaced.
+        self.assertIn('fetch', calls)
+        self.assertNotIn('merge', calls)
+        self.assertNotIn('checkout', calls)
+        self.assertNotIn('reset', calls)
         self.assertEqual(head, 'a' * 40)
 
     def test_divergence_and_fetch_failure_are_errors(self):

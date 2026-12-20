@@ -325,7 +325,7 @@ history_ok="$(docker exec -i "$CONTAINER" psql -U "$RESTORE_USER" -d "$RESTORE_D
 say "+ checking that every model's table survived"
 EXPECTED_TABLES="User PasswordResetToken Department AssetCategory Asset AssetTagCounter \
 Allocation TransferRequest Booking MaintenanceRequest AuditCycle AuditAssignment AuditItem \
-Notification ActivityLog JobOutbox Attachment AssetImport"
+Notification ActivityLog JobOutbox Attachment AssetImport CopilotDecision"
 
 missing=""
 for table in $EXPECTED_TABLES; do

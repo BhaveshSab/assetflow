@@ -79,6 +79,7 @@ esac
                    'IMAGE': API, 'MIGRATE_IMAGE': MIGRATE, 'WEB_IMAGE': WEB,
                    'XDG_STATE_HOME': str(path / 'state'), 'TMPDIR': str(temporary),
                    'OUT_FILE': str(path / 'out'), 'TARGET_SHA': SHA, 'MODE': mode,
+                   'GHCR_USER': 'test-actor', 'GHCR_TOKEN': 'test-token',
                    'DRAINED': str(path / 'drained'), 'WEB_STDIN': str(path / 'web-stdin'),
                    'ACTIVATED': str(path / 'activated'), 'CALLS': str(path / 'calls')}
             run = RUN.replace('out=/tmp/deploy-remote.log', 'out="$OUT_FILE"')
