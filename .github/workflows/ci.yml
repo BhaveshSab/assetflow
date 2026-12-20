@@ -278,6 +278,31 @@ jobs:
           cache-from: type=gha,scope=web
           cache-to: type=gha,scope=web,mode=max
 
+  security:
+    name: Security (Trivy image scan)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the API runtime image
+        run: docker build -f infra/docker/Dockerfile.api --target runtime -t assetflow-api:ci .
+
+      # Records HIGH and CRITICAL findings in the job log. It does not gate yet:
+      # the current dependency set has open findings. Set exit-code to 1 after
+      # the base image and dependencies are updated.
+      - name: Scan the API image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: assetflow-api:ci
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          vuln-type: os,library
+          exit-code: '0'
+
   performance:
     name: API load regression (k6, isolated database)
     runs-on: ubuntu-latest
