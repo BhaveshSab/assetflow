@@ -313,10 +313,12 @@ describe('Reports & Analytics (e2e)', () => {
 
     expect(res.body).toHaveLength(8);
     expect(
-      res.body.map((p: { date: string; allocated: number; available: number }) => ({
-        allocated: p.allocated,
-        available: p.available,
-      })),
+      res.body.map(
+        (p: { date: string; allocated: number; available: number }) => ({
+          allocated: p.allocated,
+          available: p.available,
+        }),
+      ),
     ).toEqual([
       { allocated: 0, available: 1 },
       { allocated: 0, available: 1 },
