@@ -1,0 +1,151 @@
+[2026-12-21T11:14:57Z] === TEST 4 START ===
+[2026-12-21T11:14:57Z] baseline alerts:
+    HttpsProbeFailed | pending | 2026-12-21T11:12:58.915980285Z
+[2026-12-21T11:14:58Z] baseline telegram notifications: 15
+[2026-12-21T11:14:58Z] baseline health: 200
+[2026-12-21T11:14:58Z] 
+[2026-12-21T11:14:58Z] === STEP 1: postgres down ===
+2026-12-21T11:14:58Z
+[2026-12-21T11:15:03Z] postgres stopped
+[2026-12-21T11:15:09Z] health while postgres down: 503
+[2026-12-21T11:15:09Z] api log tail:
+   api-1  | {"ts":"2026-12-21T11:14:51.182Z","level":"info","event":"http_request","requestId":"05535a07-98b1-4a86-af8f-e27f3c238b14","method":"GET","route":"/api/metrics","path":"/api/metrics","status":200,"durationMs":12.91,"ip":"172.19.0.5","userAgent":"Prometheus/2.54.1"}
+   api-1  | {"ts":"2026-12-21T11:14:58.435Z","level":"info","event":"http_request","requestId":"f74adad8-7826-409e-9614-e0e52031dede","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":200,"durationMs":60.46,"ip":"172.19.0.1","userAgent":"curl/8.18.0"}
+   api-1  | {"ts":"2026-12-21T11:14:59.024Z","level":"info","event":"http_request","requestId":"d7e8f4cd-f1e5-45cd-8055-ecd59e1c2121","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":200,"durationMs":11.03,"ip":"127.0.0.1","userAgent":"node"}
+   api-1  | {"ts":"2026-12-21T11:15:06.217Z","level":"info","event":"http_request","requestId":"e4083856-ce88-417f-a366-8164c334f223","method":"GET","route":"/api/metrics","path":"/api/metrics","status":200,"durationMs":42.03,"ip":"172.19.0.5","userAgent":"Prometheus/2.54.1"}
+   api-1  | {"ts":"2026-12-21T11:15:09.045Z","level":"error","event":"http_request","requestId":"b5d3828b-47b1-4d94-a652-7bef84a4df04","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":199.87,"ip":"172.19.0.1","userAgent":"curl/8.18.0"}
+[2026-12-21T11:15:09Z] waiting for PostgresDown (for: 2m + group wait 30s) ...
+   2026-12-21T11:15:19Z PostgresDown=none
+   2026-12-21T11:15:29Z PostgresDown=pending
+   2026-12-21T11:15:39Z PostgresDown=pending
+   2026-12-21T11:15:49Z PostgresDown=pending
+   2026-12-21T11:15:59Z PostgresDown=pending
+   2026-12-21T11:16:09Z PostgresDown=pending
+   2026-12-21T11:16:19Z PostgresDown=pending
+   2026-12-21T11:16:29Z PostgresDown=pending
+   2026-12-21T11:16:39Z PostgresDown=pending
+   2026-12-21T11:16:49Z PostgresDown=pending
+   2026-12-21T11:17:00Z PostgresDown=pending
+   2026-12-21T11:17:10Z PostgresDown=pending
+   2026-12-21T11:17:20Z PostgresDown=pending
+   2026-12-21T11:17:30Z PostgresDown=firing
+[2026-12-21T11:17:30Z] alerts now:
+    HttpsProbeFailed | firing | 2026-12-21T11:12:58.915980285Z
+    AssetflowHighErrorRate | pending | 2026-12-21T11:15:46.189083162Z
+    PostgresDown | firing | 2026-12-21T11:15:27.633957868Z
+[2026-12-21T11:17:30Z] telegram notifications: 16
+[2026-12-21T11:17:30Z] health while postgres down (after alert): 503
+2026-12-21T11:17:30Z
+[2026-12-21T11:17:35Z] postgres started; waiting for health 200 ...
+[2026-12-21T11:17:42Z] health 200 after 10s
+[2026-12-21T11:17:42Z] alerts after recovery:
+    AssetflowHighErrorRate | pending | 2026-12-21T11:15:46.189083162Z
+    PostgresDown | firing | 2026-12-21T11:15:27.633957868Z
+    HttpsProbeFailed | firing | 2026-12-21T11:12:58.915980285Z
+[2026-12-21T11:17:42Z] telegram notifications: 16
+[2026-12-21T11:17:42Z] 
+[2026-12-21T11:17:42Z] === STEP 2: redis down ===
+2026-12-21T11:17:42Z
+[2026-12-21T11:17:44Z] redis stopped
+[2026-12-21T11:17:49Z] health with redis down: 200
+[2026-12-21T11:17:49Z] api log tail (limiter fallback):
+   api-1  | {"ts":"2026-12-21T11:17:44.581Z","level":"warn","context":"RedisService","message":"Redis is unavailable: getaddrinfo ENOTFOUND redis"}
+[2026-12-21T11:17:49Z] waiting for ThrottleStoreDegraded (for: 5m) ...
+   2026-12-21T11:17:59Z ThrottleStoreDegraded=none
+   2026-12-21T11:18:10Z ThrottleStoreDegraded=none
+   2026-12-21T11:18:20Z ThrottleStoreDegraded=none
+   2026-12-21T11:18:30Z ThrottleStoreDegraded=none
+   2026-12-21T11:18:40Z ThrottleStoreDegraded=none
+   2026-12-21T11:18:50Z ThrottleStoreDegraded=none
+   2026-12-21T11:19:00Z ThrottleStoreDegraded=none
+   2026-12-21T11:19:10Z ThrottleStoreDegraded=none
+   2026-12-21T11:19:20Z ThrottleStoreDegraded=none
+   2026-12-21T11:19:30Z ThrottleStoreDegraded=none
+   2026-12-21T11:19:40Z ThrottleStoreDegraded=none
+   2026-12-21T11:19:50Z ThrottleStoreDegraded=none
+   2026-12-21T11:20:00Z ThrottleStoreDegraded=none
+   2026-12-21T11:20:10Z ThrottleStoreDegraded=none
+   2026-12-21T11:20:20Z ThrottleStoreDegraded=none
+   2026-12-21T11:20:30Z ThrottleStoreDegraded=none
+   2026-12-21T11:20:40Z ThrottleStoreDegraded=none
+   2026-12-21T11:20:50Z ThrottleStoreDegraded=none
+   2026-12-21T11:21:00Z ThrottleStoreDegraded=none
+   2026-12-21T11:21:10Z ThrottleStoreDegraded=none
+   2026-12-21T11:21:21Z ThrottleStoreDegraded=none
+   2026-12-21T11:21:31Z ThrottleStoreDegraded=none
+   2026-12-21T11:21:41Z ThrottleStoreDegraded=none
+   2026-12-21T11:21:51Z ThrottleStoreDegraded=none
+   2026-12-21T11:22:01Z ThrottleStoreDegraded=none
+   2026-12-21T11:22:11Z ThrottleStoreDegraded=none
+   2026-12-21T11:22:21Z ThrottleStoreDegraded=none
+   2026-12-21T11:22:31Z ThrottleStoreDegraded=none
+   2026-12-21T11:22:41Z ThrottleStoreDegraded=none
+   2026-12-21T11:22:51Z ThrottleStoreDegraded=none
+   2026-12-21T11:23:01Z ThrottleStoreDegraded=none
+   2026-12-21T11:23:11Z ThrottleStoreDegraded=none
+   2026-12-21T11:23:22Z ThrottleStoreDegraded=none
+   2026-12-21T11:23:32Z ThrottleStoreDegraded=none
+   2026-12-21T11:23:42Z ThrottleStoreDegraded=none
+   2026-12-21T11:23:52Z ThrottleStoreDegraded=none
+   2026-12-21T11:24:02Z ThrottleStoreDegraded=none
+   2026-12-21T11:24:12Z ThrottleStoreDegraded=none
+   2026-12-21T11:24:22Z ThrottleStoreDegraded=none
+   2026-12-21T11:24:32Z ThrottleStoreDegraded=none
+[2026-12-21T11:24:32Z] alerts now:
+    HttpsProbeFailed | firing | 2026-12-21T11:12:58.915980285Z
+[2026-12-21T11:24:32Z] telegram notifications: 16
+2026-12-21T11:24:32Z
+[2026-12-21T11:24:34Z] redis started; waiting for healthy ...
+[2026-12-21T11:24:35Z]    redis: Up 1 second (health: starting)
+[2026-12-21T11:24:40Z]    redis: Up 6 seconds (health: starting)
+[2026-12-21T11:24:46Z]    redis: Up 12 seconds (healthy)
+[2026-12-21T11:24:46Z] health after redis back: 200
+[2026-12-21T11:24:46Z] alerts after recovery:
+    HttpsProbeFailed | firing | 2026-12-21T11:12:58.915980285Z
+[2026-12-21T11:24:46Z] 
+[2026-12-21T11:24:46Z] === STEP 3: API SIGKILL x3 ===
+2026-12-21T11:24:46Z
+2026-12-21T11:24:47Z
+[2026-12-21T11:24:47Z] kill 1 done; waiting 20s
+[2026-12-21T11:25:07Z]    health: 502
+2026-12-21T11:25:07Z
+[2026-12-21T11:25:07Z] kill 2 done; waiting 20s
+[2026-12-21T11:25:27Z]    health: 502
+2026-12-21T11:25:27Z
+[2026-12-21T11:25:27Z] kill 3 done; waiting 20s
+[2026-12-21T11:25:47Z]    health: 502
+[2026-12-21T11:25:47Z] waiting for API healthy ...
+[2026-12-21T11:25:48Z]    api: 
+[2026-12-21T11:25:53Z]    api: 
+[2026-12-21T11:25:58Z]    api: 
+[2026-12-21T11:26:03Z]    api: 
+[2026-12-21T11:26:09Z]    api: 
+[2026-12-21T11:26:14Z]    api: 
+[2026-12-21T11:26:19Z]    api: 
+[2026-12-21T11:26:24Z]    api: 
+[2026-12-21T11:26:30Z]    api: 
+[2026-12-21T11:26:35Z]    api: 
+[2026-12-21T11:26:40Z]    api: 
+[2026-12-21T11:26:46Z]    api: 
+[2026-12-21T11:26:51Z]    api: 
+[2026-12-21T11:26:56Z]    api: 
+[2026-12-21T11:27:01Z]    api: 
+[2026-12-21T11:27:07Z]    api: 
+[2026-12-21T11:27:12Z]    api: 
+[2026-12-21T11:27:17Z]    api: 
+[2026-12-21T11:27:22Z]    api: 
+[2026-12-21T11:27:28Z]    api: 
+docker: 'docker inspect' requires at least 1 argument
+
+Usage:  docker inspect [OPTIONS] NAME|ID [NAME|ID...]
+
+See 'docker inspect --help' for more information
+[2026-12-21T11:27:33Z] restart count: 
+[2026-12-21T11:27:33Z] waiting for ApiRestarting (for: 5m) ...
+   2026-12-21T11:27:43Z none
+   2026-12-21T11:27:53Z none
+   2026-12-21T11:28:03Z none
+   2026-12-21T11:28:13Z none
+   2026-12-21T11:28:23Z none
+   2026-12-21T11:28:33Z none
+   2026-12-21T11:28:43Z none

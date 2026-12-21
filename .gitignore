@@ -22,6 +22,8 @@ logs
 # the file that produced it is the evidence. (docs/results/README.md links to
 # these directly; without this line every cited .log was silently untracked.)
 !docs/results/*.log
+# The ops-test evidence logs are cited by docs/ops-tests/*/README.md the same way.
+!docs/ops-tests/**/*.log
 
 # Freebuff local tooling
 .freebuff/

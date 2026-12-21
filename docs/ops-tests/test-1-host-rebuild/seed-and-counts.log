@@ -1,0 +1,18 @@
+ Container assetflow-postgres-1 Running 
+ Container assetflow-postgres-1 Waiting 
+ Container assetflow-postgres-1 Healthy 
+ Container assetflow-migrate-run-8a4c877bfa72 Creating 
+ Container assetflow-migrate-run-8a4c877bfa72 Created 
+
+> backend@0.0.1 seed
+> ts-node prisma/seed.ts
+
+Seed complete.
+Accounts (password: password123):
+  admin@assetflow.com   (ADMIN)
+  manager@assetflow.com (ASSET_MANAGER)
+  head@assetflow.com    (DEPARTMENT_HEAD)
+  priya@acme.com        (EMPLOYEE)
+  raj@acme.com          (EMPLOYEE)
+== counts 2026-12-21T07:07:52Z
+5|5|0|0|12

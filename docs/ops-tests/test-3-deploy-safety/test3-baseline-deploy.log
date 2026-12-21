@@ -1,0 +1,122 @@
+=== deploying ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464 ===
+  the image in use before the deployment: ghcr.io/bhaveshsab/assetflow-api:bf36ec6702ca1b27110192414b85a79ef574b7ee
+=== disk before the pull: 12G used of 28G (43%) ===
+  16338 MB free
++ docker pull ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464
+8d1f5aeeef385bdee79903613b0234737f1b5464: Pulling from bhaveshsab/assetflow-api
+519a28b71eae: Pulling fs layer
+4f533ded4139: Pulling fs layer
+a76610da9493: Pulling fs layer
+3a21b1da1e87: Pulling fs layer
+53edadc735e4: Pulling fs layer
+9ff35e2bf908: Pulling fs layer
+9ae49446a097: Pulling fs layer
+9fb583cfce91: Pulling fs layer
+5c2bd1f54f23: Pulling fs layer
+236a57a0578c: Pulling fs layer
+08f88a020ab2: Pulling fs layer
+7e5c1d2be2c1: Pulling fs layer
+076826de84b6: Pulling fs layer
+a76610da9493: Already exists
+3a21b1da1e87: Already exists
+08f88a020ab2: Already exists
+4f533ded4139: Already exists
+9fb583cfce91: Already exists
+44136fa355b3: Already exists
+236a57a0578c: Download complete
+9ff35e2bf908: Download complete
+9ae49446a097: Download complete
+519a28b71eae: Download complete
+5c2bd1f54f23: Download complete
+7e5c1d2be2c1: Download complete
+076826de84b6: Download complete
+7e5c1d2be2c1: Pull complete
+076826de84b6: Pull complete
+a35a9bb5fd8b: Download complete
+53edadc735e4: Download complete
+53edadc735e4: Pull complete
+9ff35e2bf908: Pull complete
+236a57a0578c: Pull complete
+9ae49446a097: Pull complete
+5c2bd1f54f23: Pull complete
+519a28b71eae: Pull complete
+Digest: sha256:613ddb1b6ca00d4e8574570e07f58beb063a18a1a3ecffcbec866afc3454a7ca
+Status: Downloaded newer image for ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464
+ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464
++ docker pull ghcr.io/bhaveshsab/assetflow-migrate:8d1f5aeeef385bdee79903613b0234737f1b5464
+8d1f5aeeef385bdee79903613b0234737f1b5464: Pulling from bhaveshsab/assetflow-migrate
+e1050be7ad25: Pulling fs layer
+4f533ded4139: Pulling fs layer
+238194600994: Pulling fs layer
+a76610da9493: Pulling fs layer
+3a21b1da1e87: Pulling fs layer
+08f88a020ab2: Pulling fs layer
+9fb583cfce91: Pulling fs layer
+82e858ddd7cb: Pulling fs layer
+c6533991af4b: Pulling fs layer
+15a036d46818: Pulling fs layer
+e8a74ada9135: Pulling fs layer
+37a740f45dfd: Pulling fs layer
+76e0147303d0: Pulling fs layer
+560f34e30cef: Pulling fs layer
+3148a796e9fe: Pulling fs layer
+4f533ded4139: Already exists
+9fb583cfce91: Already exists
+a76610da9493: Already exists
+3a21b1da1e87: Already exists
+08f88a020ab2: Already exists
+44136fa355b3: Already exists
+238194600994: Download complete
+e1050be7ad25: Download complete
+c6533991af4b: Download complete
+76e0147303d0: Download complete
+6ef0309222ba: Download complete
+560f34e30cef: Download complete
+e8a74ada9135: Download complete
+37a740f45dfd: Download complete
+3148a796e9fe: Download complete
+82e858ddd7cb: Download complete
+82e858ddd7cb: Pull complete
+c6533991af4b: Pull complete
+238194600994: Pull complete
+15a036d46818: Download complete
+15a036d46818: Pull complete
+e8a74ada9135: Pull complete
+76e0147303d0: Pull complete
+37a740f45dfd: Pull complete
+560f34e30cef: Pull complete
+3148a796e9fe: Pull complete
+e1050be7ad25: Pull complete
+Digest: sha256:a25a99184d1fdabf7905bd928dbcabe1152b1d4051a2570c95adf660ca6a340c
+Status: Downloaded newer image for ghcr.io/bhaveshsab/assetflow-migrate:8d1f5aeeef385bdee79903613b0234737f1b5464
+ghcr.io/bhaveshsab/assetflow-migrate:8d1f5aeeef385bdee79903613b0234737f1b5464
++ applying the migrations (one-shot container)
+ Container assetflow-postgres-1 Running 
+ Container assetflow-postgres-1 Waiting 
+ Container assetflow-postgres-1 Healthy 
+ Container assetflow-migrate-run-ef62836719ba Creating 
+ Container assetflow-migrate-run-ef62836719ba Created 
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "assetflow", schema "public" at "postgres:5432"
+
+12 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
++ starting the new version
+ Container assetflow-api-1 Recreate 
+ Container assetflow-api-1 Recreated 
+ Container assetflow-api-1 Starting 
+ Container assetflow-api-1 Started 
++ health check (http://127.0.0.1/api/health/ready)
+  healthy after 1 attempt(s)
++ reconciling monitoring services
+ Container assetflow-alertmanager-1 Running 
+ Container assetflow-cadvisor-1 Running 
+ Container assetflow-blackbox-1 Running 
+ Container assetflow-prometheus-1 Running 
++ removing the images that are neither running nor the rollback target
+  removed ghcr.io/bhaveshsab/assetflow-migrate:bf36ec6702ca1b27110192414b85a79ef574b7ee
+  disk after the deploy: 15G used of 28G (52%)
+=== the deployment succeeded ===
+exit=0 seconds=137

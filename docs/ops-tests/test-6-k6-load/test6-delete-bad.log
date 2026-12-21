@@ -1,0 +1,10 @@
+ Container assetflow-postgres-1 Running 
+ Container assetflow-postgres-1 Waiting 
+ Container assetflow-postgres-1 Healthy 
+ Container assetflow-migrate-run-ad72526fd0cf Creating 
+ Container assetflow-migrate-run-ad72526fd0cf Created 
+
+> backend@0.0.1 seed:loadtest
+> ts-node prisma/seed-loadtest.ts --run-id load-20261221t105900z --delete
+
+removed 500 load-test asset(s) and 80 account(s) owned by run load-20261221t105900z

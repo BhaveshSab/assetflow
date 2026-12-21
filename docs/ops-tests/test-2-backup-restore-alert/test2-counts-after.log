@@ -1,0 +1,5 @@
+ users | assets | bookings | allocations 
+-------+--------+----------+-------------
+     5 |      5 |        0 |           0
+(1 row)
+

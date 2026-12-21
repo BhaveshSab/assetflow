@@ -1,0 +1,23 @@
+=== TLS versions ===
+tls1: Protocol: TLSv1.3
+tls1_1: Protocol: TLSv1.3
+tls1_2: Protocol: TLSv1.2
+tls1_3: Protocol: TLSv1.3
+=== cert expiry ===
+notAfter=Mar 25 06:52:03 2029 GMT
+subject=CN=assetflow.local
+issuer=CN=assetflow.local
+=== secret scan: env files ===
+--- /opt/assetflow/infra/.env ---
+/opt/assetflow/infra/.env: TELEGRAM_BOT_TOKEN
+/opt/assetflow/infra/.env: POSTGRES_URL_WITH_PASSWORD
+--- repo env examples ---
+/opt/assetflow/infra/.env.example: POSTGRES_URL_WITH_PASSWORD
+--- logs under /opt/assetflow ---
+--- docker logs (api, nginx) ---
+--- env dump of api container (names only, no values) ---
+ATTACHMENTS_BUCKET ATTACHMENTS_ENABLED AWS_REGION BACKUP_DIR CORS_ORIGINS DATABASE_URL GOOGLE_CLIENT_ID GRAFANA_ADMIN_PASSWORD GRAFANA_ADMIN_USER HOME HOSTNAME HTTPS_PORT HTTP_PORT JOBS_ENABLED JOBS_REDIS_PASSWORD JWT_SECRET METRICS_ENABLED NODE_ENV NODE_VERSION OTEL_ENABLED OTEL_EXPORTER_OTLP_TRACES_ENDPOINT OTEL_SERVICE_NAME OTEL_TRACE_SAMPLE_RATIO PATH PORT POSTGRES_DB POSTGRES_PASSWORD POSTGRES_USER REDIS_PASSWORD REDIS_URL RETENTION_DAYS S3_BUCKET S3_PREFIX TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID YARN_VERSION 
+--- secret scan: repo working tree on host ---
+/opt/assetflow/infra/tests/test_bootstrap_status.py
+=== trivy on host? ===
+trivy not installed on host

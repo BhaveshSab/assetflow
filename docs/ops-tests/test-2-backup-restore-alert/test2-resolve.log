@@ -1,0 +1,29 @@
+=== running backup (correct bucket from infra/.env) ===
+2026-12-21T11:12:26Z
+=== AssetFlow backup 20261221T111226Z ===
+destination: assetflow-staging-459252806274/staging/backups
++ pg_dump inside the postgres container
++ sha256sum
++ aws s3 cp (dump)
++ aws s3 cp (checksum)
+  both S3 objects match the local bytes (restore not yet verified)
+pruning local backups older than 14 days
+S3 retention: enforced by the bucket lifecycle rule (see infra/README.md)
+backup finished
+exit=0
+=== metric file after backup ===
+# HELP assetflow_backup_last_success_timestamp_seconds Unix timestamp of the last successful database backup
+# TYPE assetflow_backup_last_success_timestamp_seconds gauge
+assetflow_backup_last_success_timestamp_seconds 1797851562
+=== waiting for alert to resolve (up to 4 min) ===
+2026-12-21T11:12:52Z BackupTooOld=firing
+2026-12-21T11:13:02Z BackupTooOld=gone
+=== alertmanager after resolve ===
+=== telegram counters ===
+alertmanager_notifications_failed_total{integration="telegram",reason="clientError"} 0
+alertmanager_notifications_failed_total{integration="telegram",reason="contextCanceled"} 0
+alertmanager_notifications_failed_total{integration="telegram",reason="contextDeadlineExceeded"} 0
+alertmanager_notifications_failed_total{integration="telegram",reason="other"} 0
+alertmanager_notifications_failed_total{integration="telegram",reason="serverError"} 0
+alertmanager_notifications_total{integration="telegram"} 13
+2026-12-21T11:13:02Z

@@ -1,0 +1,6 @@
+        email        |      role       | status 
+---------------------+-----------------+--------
+ admin@assetflow.com | ADMIN           | ACTIVE
+ head@assetflow.com  | DEPARTMENT_HEAD | ACTIVE
+(2 rows)
+

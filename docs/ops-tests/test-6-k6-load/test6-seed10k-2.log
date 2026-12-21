@@ -1,0 +1,7 @@
+--- counts now ---
+1000
+--- insert 1001..10000 with ON_ERROR_STOP ---
+INSERT 0 0
+rc=0
+--- counts after ---
+1000

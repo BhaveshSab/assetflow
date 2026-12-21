@@ -1,0 +1,9 @@
+--- counts now ---
+1001
+--- insert 1002..10000 (email suffix = number, min width 3, no truncation) ---
+INSERT 0 8999
+rc=0
+--- counts after ---
+10000|loadtest-load-20261221t105900z-001@assetflow.test|loadtest-load-20261221t105900z-999@assetflow.test
+10005
+505

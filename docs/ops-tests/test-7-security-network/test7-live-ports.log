@@ -1,0 +1,28 @@
+﻿# Test 7 live port scan - 2026-12-21 (UTC)
+# Target: 13.236.91.151 (staging instance i-0e31125e5b8d8fe49)
+# Method: PowerShell TcpClient connect, 3s timeout per port
+22 open
+80 open
+443 open
+3000 closed/filtered
+3001 closed/filtered
+5432 closed/filtered
+6379 closed/filtered
+8080 closed/filtered
+9090 closed/filtered
+9093 closed/filtered
+9100 closed/filtered
+9101 closed/filtered
+8000 closed/filtered
+5000 closed/filtered
+2375 closed/filtered
+2376 closed/filtered
+3306 closed/filtered
+27017 closed/filtered
+9091 closed/filtered
+9104 closed/filtered
+9256 closed/filtered
+3002 closed/filtered
+4000 closed/filtered
+9000 closed/filtered
+# Open on public IP: 22 (ssh), 80 (http), 443 (https). Matches compose: only nginx publishes public ports.

@@ -1,0 +1,24 @@
+# promtool version
+promtool, version 2.54.1 (branch: HEAD, revision: e6cfa720fbe6280153fab13090a483dbd40bece3)
+  build user:       root@2fbb17fad4cf
+  build date:       20240827-10:58:55
+  go version:       go1.22.6
+  platform:         windows/amd64
+  tags:             builtinassets,stringlabels
+
+# promtool check config prometheus.yml
+Checking ../prometheus.yml
+  WARNING: file "..\\etc\\prometheus\\targets\\https.yml" for file_sd in scrape job "blackbox-https" does not exist
+  WARNING: file "..\\etc\\prometheus\\targets\\jobs.yml" for file_sd in scrape job "assetflow-jobs" does not exist
+ SUCCESS: ../prometheus.yml is valid prometheus config file syntax
+
+check_config_exit=0
+
+# promtool test rules alerts.test.yml legacy-alerts.test.yml
+Unit Testing:  alerts.test.yml
+  SUCCESS
+
+Unit Testing:  legacy-alerts.test.yml
+  SUCCESS
+
+test_rules_exit=0

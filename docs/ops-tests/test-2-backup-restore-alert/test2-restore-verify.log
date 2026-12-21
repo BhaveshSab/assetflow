@@ -1,0 +1,41 @@
++ fetching the newest object s3://assetflow-staging-459252806274/staging/backups/assetflow-20261221T071018Z.dump
+=== restore verification (run 20261221T071237Z.18275.45b4524bf937d5fa4511e462) ===
+dump:      /tmp/tmp.lHsFYQ4jZU/assetflow-20261221T071018Z.dump
+size:      60K
++ verifying the checksum (mandatory)
+  checksum matches
++ creating an owned internal network, volume and database (no published port)
++ restoring the dump
++ applying this release's migrations with prisma migrate deploy
++ checking that every model's table survived
+  all User, PasswordResetToken, Department, AssetCategory, Asset, AssetTagCounter, Allocation, TransferRequest, Booking, MaintenanceRequest, AuditCycle, AuditAssignment, AuditItem, Notification, ActivityLog, JobOutbox, Attachment, AssetImport, CopilotDecision present
+  restored users: 5
++ row counts in the isolated restored database (no live comparison)
+  User: 5
+  PasswordResetToken: 0
+  Department: 3
+  AssetCategory: 3
+  Asset: 5
+  AssetTagCounter: 1
+  Allocation: 0
+  TransferRequest: 0
+  Booking: 0
+  MaintenanceRequest: 0
+  AuditCycle: 0
+  AuditAssignment: 0
+  AuditItem: 0
+  Notification: 0
+  ActivityLog: 0
+  JobOutbox: 0
+  Attachment: 0
+  AssetImport: 0
+  CopilotDecision: 0
++ asserting the business invariants
+  ok: no asset has two ACTIVE allocations (0)
+  ok: no booking ends before it starts (0)
+  ok: no overlapping non-cancelled bookings (0)
+  ok: at least one active admin remains (true)
+2026-12-21T07:13:14Z [WARN] cleanup invoked: regime=sweep migrator=true db=true volume=true network=true status=0
+=== isolated fetch/verify/migrate/check elapsed 35 seconds (not application or host RTO) ===
+the backup can be restored: integrity, content, migration and invariants all passed
+restore_verify_exit=0 wall=38s

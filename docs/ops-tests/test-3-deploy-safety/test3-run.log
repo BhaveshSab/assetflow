@@ -1,0 +1,17 @@
+== images before 2026-12-21T07:22:49Z
+ghcr.io/bhaveshsab/assetflow-web:bf36ec6702ca1b27110192414b85a79ef574b7ee 211ee19e4501
+ghcr.io/bhaveshsab/assetflow-api:bf36ec6702ca1b27110192414b85a79ef574b7ee 20005bb36e3c
+ghcr.io/bhaveshsab/assetflow-migrate:bf36ec6702ca1b27110192414b85a79ef574b7ee 12eb36439deb
+== 1 baseline deploy 2026-12-21T07:22:50Z
+exit=0 seconds=137
+sha256:613ddb1b6ca00d4e8574570e07f58beb063a18a1a3ecffcbec866afc3454a7ca
+health_after_baseline=200
+== 2 failed health + rollback 2026-12-21T07:25:10Z
+exit=1 seconds=46
+sha256:613ddb1b6ca00d4e8574570e07f58beb063a18a1a3ecffcbec866afc3454a7ca
+image_cmp_baseline=same
+health_after_rollback=200
+== 3 missing migration image 2026-12-21T07:25:56Z
+exit=1
+health_after_missing_migrate=200
+== 4 missing env file 2026-12-21T07:26:02Z

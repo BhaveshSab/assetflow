@@ -1,0 +1,66 @@
+# local CI gate: backend lint (no fix)
+backend_lint_exit=0
+
+# local CI gate: backend unit tests
+
+> backend@0.0.1 test:unit
+> jest
+
+PASS src/common/security/reset-token.spec.ts
+PASS src/common/http/cors.spec.ts
+PASS src/common/prisma/database-failure.spec.ts
+PASS src/config/env.validation.spec.ts
+  ● Console
+
+    console.error
+      [assetflow] invalid environment: JWT_SECRET must be at least 32 characters long in production.
+
+    [0m [90m 313 |[39m     [36mconst[39m message [33m=[39m err [36minstanceof[39m [33mError[39m [33m?[39m err[33m.[39mmessage [33m:[39m [33mString[39m(err)[33m;[39m
+     [90m 314 |[39m     startupStatus[33m.[39msetError(message)[33m;[39m
+    [31m[1m>[22m[39m[90m 315 |[39m     console[33m.[39merror([32m`[assetflow] invalid environment: ${message}`[39m)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 316 |[39m     [90m// Keep the raw values so the rest of the app still sees what is set.[39m
+     [90m 317 |[39m     [36mreturn[39m { [33m...[39mraw }[33m;[39m
+     [90m 318 |[39m   }[0m
+
+      at safeValidateEnv (config/env.validation.ts:315:13)
+      at Object.<anonymous> (config/env.validation.spec.ts:79:35)
+
+    console.error
+      [assetflow] invalid environment: DATABASE_URL is not set. Copy backend/.env.example to backend/.env and point it at your Postgres database.
+
+    [0m [90m 313 |[39m     [36mconst[39m message [33m=[39m err [36minstanceof[39m [33mError[39m [33m?[39m err[33m.[39mmessage [33m:[39m [33mString[39m(err)[33m;[39m
+     [90m 314 |[39m     startupStatus[33m.[39msetError(message)[33m;[39m
+    [31m[1m>[22m[39m[90m 315 |[39m     console[33m.[39merror([32m`[assetflow] invalid environment: ${message}`[39m)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 316 |[39m     [90m// Keep the raw values so the rest of the app still sees what is set.[39m
+     [90m 317 |[39m     [36mreturn[39m { [33m...[39mraw }[33m;[39m
+     [90m 318 |[39m   }[0m
+
+      at safeValidateEnv (config/env.validation.ts:315:13)
+      at Object.<anonymous> (config/env.validation.spec.ts:90:20)
+
+PASS src/common/http/normalize-url.spec.ts
+PASS src/jobs/queue-config.spec.ts
+PASS src/common/security/password.spec.ts
+PASS src/mail/smtp-mailer.spec.ts
+PASS src/imports/csv.spec.ts
+PASS src/common/rate-limit/throttle-key.spec.ts
+PASS src/auth/auth-throttle.store.spec.ts
+PASS src/auth/auth-throttle.service.spec.ts
+[33m[Nest] 13864  - [39m20/12/2026, 1:14:26 pm [33m   WARN[39m [38;5;3m[RedisAuthAttemptStore] [39m[33mRedis is unavailable — using the local sign-in limiter[39m
+[33m[Nest] 13864  - [39m20/12/2026, 1:14:26 pm [33m   WARN[39m [38;5;3m[RedisAuthAttemptStore] [39m[33mRedis is unavailable — using the local sign-in limiter[39m
+[33m[Nest] 13864  - [39m20/12/2026, 1:14:26 pm [33m   WARN[39m [38;5;3m[RedisAuthAttemptStore] [39m[33mRedis is unavailable — using the local sign-in limiter[39m
+PASS src/prisma/prisma.service.spec.ts
+PASS src/app.controller.spec.ts
+PASS src/auth/google-auth.service.spec.ts
+PASS src/common/rate-limit/redis-throttler.storage.spec.ts
+PASS src/attachments/object-store.spec.ts
+PASS src/auth/auth.service.spec.ts (5.022 s)
+
+Test Suites: 18 passed, 18 total
+Tests:       123 passed, 123 total
+Snapshots:   0 total
+Time:        6.702 s
+Ran all test suites.
+backend_unit_test_exit=0

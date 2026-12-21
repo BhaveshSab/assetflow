@@ -1,0 +1,448 @@
+# local CI gate: frontend lint
+
+> auth-switch-app@0.0.0 lint
+> eslint src
+
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\auth\google-sign-in-button.tsx
+  39:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\auth\google-sign-in-button.tsx:39:5
+  37 |   useEffect(() => {
+  38 |     let cancelled = false;
+> 39 |     setStatus("loading");
+     |     ^^^^^^^^^ Avoid calling setState() directly within an effect
+  40 |
+  41 |     loadGoogleIdentity()
+  42 |       .then(() => {  react-hooks/set-state-in-effect
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\AllocateAssetModal.tsx
+  262:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\AllocateAssetModal.tsx:262:5
+  260 |   useEffect(() => {
+  261 |     if (!open) return;
+> 262 |     setFetching(true);
+      |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  263 |     setLoadError("");
+  264 |     Promise.all([
+  265 |       allocationService.getAvailableAssets(),  react-hooks/set-state-in-effect
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\AllocationsTransfers.tsx
+  174:7   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\AllocationsTransfers.tsx:174:7
+  172 |   useEffect(() => {
+  173 |     if (open) {
+> 174 |       setCondition("GOOD");
+      |       ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  175 |       setNotes("");
+  176 |     }
+  177 |   }, [open]);                                                                             react-hooks/set-state-in-effect
+  315:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\AllocationsTransfers.tsx:315:5
+  313 |   useEffect(() => {
+  314 |     if (!open || !asset) return;
+> 315 |     setQuery("");
+      |     ^^^^^^^^ Avoid calling setState() directly within an effect
+  316 |     setSelected(null);
+  317 |     setReason("");
+  318 |     setEmpError("");                                                     react-hooks/set-state-in-effect
+  584:26  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\AllocationsTransfers.tsx:584:26
+  582 |   }, [isManager]);
+  583 |
+> 584 |   useEffect(() => { void loadAllocations(); }, [loadAllocations]);
+      |                          ^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  585 |
+  586 |   // ── Action Handlers ──
+  587 |   // ── Open the return/transfer modals ──  react-hooks/set-state-in-effect
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\AssetAttachments.tsx
+  21:10  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\AssetAttachments.tsx:21:10
+  19 |   }, [path]);
+  20 |   useEffect(() => {
+> 21 |     void load().catch((e) => setError((e as Error).message));
+     |          ^^^^ Avoid calling setState() directly within an effect
+  22 |   }, [load]);
+  23 |   const upload = async (file: File) => {
+  24 |     setBusy(true);  react-hooks/set-state-in-effect
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\AssetAudits.tsx
+  186:10  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\AssetAudits.tsx:186:10
+  184 |
+  185 |   useEffect(() => {
+> 186 |     void fetchAudits();
+      |          ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  187 |   }, [fetchAudits]);
+  188 |
+  189 |   /**  react-hooks/set-state-in-effect
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\AuditCycleModal.tsx
+  113:10  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\AuditCycleModal.tsx:113:10
+  111 |
+  112 |   useEffect(() => {
+> 113 |     void load();
+      |          ^^^^ Avoid calling setState() directly within an effect
+  114 |   }, [load]);
+  115 |
+  116 |   const mark = async (itemId: string, result: AuditResult) => {  react-hooks/set-state-in-effect
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\Maintenance.tsx
+  305:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\Maintenance.tsx:305:5
+  303 |   useEffect(() => {
+  304 |     if (!open) return;
+> 305 |     setFetching(true);
+      |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  306 |     void maintenanceService.getAssets().then(setAssets).finally(() => setFetching(false));
+  307 |     setForm({ asset: null, issue: "", priority: "MEDIUM", photo: "" });
+  308 |     setErrors({});  react-hooks/set-state-in-effect
+  565:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\Maintenance.tsx:565:5
+  563 |   useEffect(() => {
+  564 |     if (!open) return;
+> 565 |     setSelected("");
+      |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  566 |     setError("");
+  567 |     setLoadingEmps(true);
+  568 |     maintenanceService                                                                                                                       react-hooks/set-state-in-effect
+  978:26  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\Maintenance.tsx:978:26
+  976 |   // view is open — so it runs once, on mount.
+  977 |   // eslint-disable-next-line react-hooks/exhaustive-deps
+> 978 |   useEffect(() => { void loadRequests(); }, []);
+      |                          ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  979 |
+  980 |   const filtered = useMemo(() => {
+  981 |     return requests.filter(r => {    react-hooks/set-state-in-effect
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\MyAssets.tsx
+   50:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\MyAssets.tsx:50:5
+  48 |   useEffect(() => {
+  49 |     if (!open) return;
+> 50 |     setQuery("");
+     |     ^^^^^^^^ Avoid calling setState() directly within an effect
+  51 |     setSelected(null);
+  52 |     setReason("");
+  53 |     setEmpError("");                                                                 react-hooks/set-state-in-effect
+  341:26  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\MyAssets.tsx:341:26
+  339 |   }, []);
+  340 |
+> 341 |   useEffect(() => { void load(); }, [load]);
+      |                          ^^^^ Avoid calling setState() directly within an effect
+  342 |
+  343 |   // ── Initiate Return — holder may return their own allocation ──
+  344 |   const confirmReturn = async () => {  react-hooks/set-state-in-effect
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\OrganizationSetup.tsx
+  239:7   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\OrganizationSetup.tsx:239:7
+  237 |   useEffect(() => {
+  238 |     if (open) {
+> 239 |       setForm(editingEmployee
+      |       ^^^^^^^ Avoid calling setState() directly within an effect
+  240 |         ? { name: editingEmployee.name, email: editingEmployee.email, department: editingEmployee.department, role: editingEmployee.role, status: editingEmployee.status }
+  241 |         : EMPTY_EMPLOYEE_FORM);
+  242 |       setErrors({});  react-hooks/set-state-in-effect
+  362:43  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\OrganizationSetup.tsx:362:43
+  360 | }) => {
+  361 |   const [selectedRole, setSelectedRole] = useState("");
+> 362 |   useEffect(() => { if (open && employee) setSelectedRole(employee.role); }, [open, employee]);
+      |                                           ^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  363 |
+  364 |   return (
+  365 |     <AnimatePresence>                                                      react-hooks/set-state-in-effect
+  429:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\OrganizationSetup.tsx:429:5
+  427 |
+  428 |   useEffect(() => {
+> 429 |     setLoading(true);
+      |     ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  430 |     setLoadError("");
+  431 |     employeeService.getAll()
+  432 |       .then(setEmployees)                                                                                                                                                                            react-hooks/set-state-in-effect
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\RegisterAssetModal.tsx
+  117:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\RegisterAssetModal.tsx:117:5
+  115 |   useEffect(() => {
+  116 |     if (!open) return;
+> 117 |     setFetching(true);
+      |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  118 |     setLoadError("");
+  119 |     registerService.getCategories()
+  120 |       .then(setCategories)  react-hooks/set-state-in-effect
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\ResourceBooking.tsx
+  226:10  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\ResourceBooking.tsx:226:10
+  224 |
+  225 |   useEffect(() => {
+> 226 |     void fetchBookingData();
+      |          ^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  227 |   }, [fetchBookingData]);
+  228 |
+  229 |   const handleConfirmBooking = async () => {  react-hooks/set-state-in-effect
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\ui\search-dropdown.tsx
+  75:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\ui\search-dropdown.tsx:75:5
+  73 |   // Keep the highlighted option inside the list.
+  74 |   useEffect(() => {
+> 75 |     setActiveIndex(filtered.length > 0 ? 0 : -1);
+     |     ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  76 |   }, [filtered.length, open]);
+  77 |
+  78 |   // The search field takes the focus as soon as the list opens — every time,  react-hooks/set-state-in-effect
+
+✖ 19 problems (0 errors, 19 warnings)
+
+frontend_lint_exit=0
+
+# local CI gate: frontend typecheck
+
+> auth-switch-app@0.0.0 typecheck
+> tsc -b --noEmit
+
+frontend_typecheck_exit=0
+
+# local CI gate: frontend unit tests
+
+> auth-switch-app@0.0.0 test
+> vitest run
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/bhave/.config/freebuff-desktop/local-projects/89c90064-82e7-47d8-be08-dded8dc038a2/assetflow[39m
+
+ [32m✓[39m src/lib/theme.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 27[2mms[22m[39m
+ [32m✓[39m src/lib/auth.spec.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 12[2mms[22m[39m
+ [32m✓[39m src/lib/api.spec.ts [2m([22m[2m16 tests[22m[2m)[22m[90m 20[2mms[22m[39m
+ [32m✓[39m src/hooks/usePolling.spec.tsx [2m([22m[2m6 tests[22m[2m)[22m[90m 36[2mms[22m[39m
+ [32m✓[39m src/components/ui/error-boundary.spec.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 226[2mms[22m[39m
+ [32m✓[39m src/components/dashboard/AuditCopilotPanel.spec.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 255[2mms[22m[39m
+ [32m✓[39m src/components/ui/theme-toggle.spec.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 358[2mms[22m[39m
+[90mstderr[2m | src/pages/ForgotPasswordPage.spec.tsx[2m > [22m[2mForgotPasswordPage[2m > [22m[2masks the API for a link and shows the neutral confirmation
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+[90mstderr[2m | src/pages/ResetPasswordPage.spec.tsx[2m > [22m[2mResetPasswordPage[2m > [22m[2mexplains a link that arrived without its token
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ [32m✓[39m src/lib/qr.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 7[2mms[22m[39m
+[90mstderr[2m | src/pages/ProfilePage.spec.tsx[2m > [22m[2mProfilePage[2m > [22m[2mloads the account and shows the role as read-only information
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+[90mstderr[2m | src/components/ui/auth-switch.spec.tsx[2m > [22m[2mAuthSwitch[2m > [22m[2mlinks 'Forgot password?' to the page that actually resets it
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ [32m✓[39m src/components/dashboard/AssetExtensions.spec.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 439[2mms[22m[39m
+ [32m✓[39m src/components/ui/search-dropdown.spec.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 764[2mms[22m[39m
+ [32m✓[39m src/components/ui/dialog.spec.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 780[2mms[22m[39m
+[90mstderr[2m | src/components/dashboard/TopHeader.spec.tsx[2m > [22m[2mTopHeader avatar[2m > [22m[2mis a real link to the profile page, not a decoration
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+Warning: An update to NotificationBell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at NotificationBell (C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\NotificationBell.tsx:42:49)
+    at div
+    at header
+    at MotionDOMComponent (file:///C:/Users/bhave/.config/freebuff-desktop/local-projects/89c90064-82e7-47d8-be08-dded8dc038a2/assetflow/node_modules/framer-motion/dist/es/motion/index.mjs:45:16)
+    at TopHeader (C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\TopHeader.tsx:21:3)
+    at Router (C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+
+[90mstderr[2m | src/components/dashboard/TopHeader.spec.tsx[2m > [22m[2mTopHeader avatar[2m > [22m[2mshows the picture when the user has one
+[22m[39mWarning: An update to NotificationBell inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at NotificationBell (C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\NotificationBell.tsx:42:49)
+    at div
+    at header
+    at MotionDOMComponent (file:///C:/Users/bhave/.config/freebuff-desktop/local-projects/89c90064-82e7-47d8-be08-dded8dc038a2/assetflow/node_modules/framer-motion/dist/es/motion/index.mjs:45:16)
+    at TopHeader (C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\dashboard\TopHeader.tsx:21:3)
+    at Router (C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+
+ [32m✓[39m src/components/dashboard/TopHeader.spec.tsx [2m([22m[2m6 tests[22m[2m)[22m[90m 160[2mms[22m[39m
+ [32m✓[39m src/components/dashboard/OrganizationSetup.spec.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 141[2mms[22m[39m
+ [32m✓[39m src/pages/ForgotPasswordPage.spec.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1170[2mms[22m[39m
+   [33m[2m✓[22m[39m ForgotPasswordPage[2m > [22masks the API for a link and shows the neutral confirmation [33m515[2mms[22m[39m
+   [33m[2m✓[22m[39m ForgotPasswordPage[2m > [22mdoes not call the API for an address that cannot exist [33m312[2mms[22m[39m
+   [33m[2m✓[22m[39m ForgotPasswordPage[2m > [22mreports a network failure without pretending a mail was sent [33m333[2mms[22m[39m
+ [32m✓[39m src/components/dashboard/AssetDirectory.spec.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 216[2mms[22m[39m
+ [32m✓[39m src/components/ui/auth-switch.spec.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 1422[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthSwitch[2m > [22mkeeps the server's 8-character password rule on the client [33m545[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthSwitch[2m > [22msubmits a valid sign-in through the real form [33m583[2mms[22m[39m
+ [32m✓[39m src/pages/ResetPasswordPage.spec.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 2144[2mms[22m[39m
+   [33m[2m✓[22m[39m ResetPasswordPage[2m > [22msends the token and the new password, then confirms [33m576[2mms[22m[39m
+   [33m[2m✓[22m[39m ResetPasswordPage[2m > [22mrefuses two different passwords before touching the network [33m492[2mms[22m[39m
+   [33m[2m✓[22m[39m ResetPasswordPage[2m > [22menforces the same 8-character minimum as the API [33m410[2mms[22m[39m
+   [33m[2m✓[22m[39m ResetPasswordPage[2m > [22mshows the server's reason when the token is refused [33m540[2mms[22m[39m
+ [32m✓[39m src/components/dashboard/AdminDashboard.spec.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 358[2mms[22m[39m
+ [32m✓[39m src/pages/ProfilePage.spec.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 2988[2mms[22m[39m
+   [33m[2m✓[22m[39m ProfilePage[2m > [22msaves a new name through PATCH /auth/me [33m321[2mms[22m[39m
+   [33m[2m✓[22m[39m ProfilePage[2m > [22mrefuses a non-https picture before sending anything [33m411[2mms[22m[39m
+   [33m[2m✓[22m[39m ProfilePage[2m > [22mchanges the password and says the other devices were signed out [33m1077[2mms[22m[39m
+   [33m[2m✓[22m[39m ProfilePage[2m > [22mkeeps the two new passwords in step before calling the API [33m998[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m19 passed[39m[22m[90m (19)[39m
+[2m      Tests [22m [1m[32m114 passed[39m[22m[90m (114)[39m
+[2m   Start at [22m 13:13:18
+[2m   Duration [22m 10.21s[2m (transform 2.61s, setup 17.42s, collect 24.85s, tests 11.52s, environment 50.89s, prepare 7.39s)[22m
+
+frontend_test_exit=0

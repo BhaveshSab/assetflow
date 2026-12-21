@@ -1,0 +1,99 @@
+=== deploying ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464 ===
+  the image in use before the deployment: ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464
+=== disk before the pull: 15G used of 28G (52%) ===
+  13897 MB free
++ docker pull ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464
+8d1f5aeeef385bdee79903613b0234737f1b5464: Pulling from bhaveshsab/assetflow-api
+Digest: sha256:613ddb1b6ca00d4e8574570e07f58beb063a18a1a3ecffcbec866afc3454a7ca
+Status: Image is up to date for ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464
+ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464
++ docker pull ghcr.io/bhaveshsab/assetflow-migrate:8d1f5aeeef385bdee79903613b0234737f1b5464
+8d1f5aeeef385bdee79903613b0234737f1b5464: Pulling from bhaveshsab/assetflow-migrate
+Digest: sha256:a25a99184d1fdabf7905bd928dbcabe1152b1d4051a2570c95adf660ca6a340c
+Status: Image is up to date for ghcr.io/bhaveshsab/assetflow-migrate:8d1f5aeeef385bdee79903613b0234737f1b5464
+ghcr.io/bhaveshsab/assetflow-migrate:8d1f5aeeef385bdee79903613b0234737f1b5464
++ applying the migrations (one-shot container)
+ Container assetflow-postgres-1 Running 
+ Container assetflow-postgres-1 Waiting 
+ Container assetflow-postgres-1 Healthy 
+ Container assetflow-migrate-run-9e5aeefe1064 Creating 
+ Container assetflow-migrate-run-9e5aeefe1064 Created 
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "assetflow", schema "public" at "postgres:5432"
+
+12 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
++ starting the new version
+ Container assetflow-api-1 Recreate 
+ Container assetflow-api-1 Recreated 
+ Container assetflow-api-1 Starting 
+ Container assetflow-api-1 Started 
++ health check (http://127.0.0.1/api/health/ready)
+  attempt 1/10 — not ready yet
+  attempt 2/10 — not ready yet
+  attempt 3/10 — not ready yet
+  attempt 4/10 — not ready yet
+  attempt 5/10 — not ready yet
+  attempt 6/10 — not ready yet
+  attempt 7/10 — not ready yet
+  attempt 8/10 — not ready yet
+  attempt 9/10 — not ready yet
+  attempt 10/10 — not ready yet
+2026-12-21T07:27:24Z [WARN] the new version did not become healthy — rolling back
++ rolling back to ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464
+ Container assetflow-api-1 Running 
+api-1  | {"ts":"2026-12-21T07:26:40.341Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/maintenance/:id, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.341Z","level":"info","context":"RoutesResolver","message":"AuditsController {/api/audits}:"}
+api-1  | {"ts":"2026-12-21T07:26:40.341Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits, POST} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.341Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id/auditors, POST} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.342Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.342Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/assigned, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.342Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.343Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id/items, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.343Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id/scan, POST} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.344Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id/items/:itemId, PATCH} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.344Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id/items/:itemId/copilot-decisions, POST} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.344Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id/discrepancies, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.345Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id/close, POST} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.345Z","level":"info","context":"RoutesResolver","message":"ReportsController {/api/reports}:"}
+api-1  | {"ts":"2026-12-21T07:26:40.345Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/dashboard, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.345Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/dashboard/employee/kpis, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.346Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/dashboard/employee/activity, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.346Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/dashboard/employee/chart, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.346Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/asset-activity, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.347Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/asset-status, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.347Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/analytics, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.347Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/asset-utilization, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.348Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/maintenance-frequency, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.348Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/due-maintenance, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.348Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/department-allocation, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.348Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/booking-heatmap, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.349Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/export/assets.csv, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.349Z","level":"info","context":"RoutesResolver","message":"HealthController {/api/health}:"}
+api-1  | {"ts":"2026-12-21T07:26:40.349Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/health, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.349Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/health/ready, GET} route"}
+api-1  | {"ts":"2026-12-21T07:26:40.980Z","level":"info","context":"NestApplication","message":"Nest application successfully started"}
+api-1  | {"ts":"2026-12-21T07:26:40.985Z","level":"info","context":"Bootstrap","message":"AssetFlow API running on http://localhost:4000/api"}
+api-1  | {"ts":"2026-12-21T07:26:43.939Z","level":"info","context":"RedisService","message":"Redis is available again"}
+api-1  | {"ts":"2026-12-21T07:26:43.951Z","level":"error","event":"http_request","requestId":"6068ed63-7772-4f5e-a729-823e1ef4eb41","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":64.11,"ip":"127.0.0.1","userAgent":"node"}
+api-1  | {"ts":"2026-12-21T07:26:44.240Z","level":"error","event":"http_request","requestId":"64d782ca-4f5a-4bdc-9b01-dd72a276720f","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":11.31,"ip":"172.19.0.8","userAgent":"curl/8.18.0"}
+api-1  | {"ts":"2026-12-21T07:26:49.293Z","level":"error","event":"http_request","requestId":"5bf6ad5f-1320-4cd8-995d-c88c28bc2bad","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":24.82,"ip":"172.19.0.8","userAgent":"curl/8.18.0"}
+api-1  | {"ts":"2026-12-21T07:26:49.315Z","level":"error","event":"http_request","requestId":"5511dfec-fb7f-49fd-9921-b6a40077759a","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":14.09,"ip":"127.0.0.1","userAgent":"node"}
+api-1  | {"ts":"2026-12-21T07:26:51.184Z","level":"error","event":"http_request","requestId":"b67e41ca-f570-4b77-abe0-6bd097cec20e","method":"GET","route":"/api/metrics","path":"/api/metrics","status":503,"durationMs":3.82,"ip":"172.19.0.5","userAgent":"Prometheus/2.54.1"}
+api-1  | {"ts":"2026-12-21T07:26:54.331Z","level":"error","event":"http_request","requestId":"14e4ccd9-f13a-4dec-9b56-af38191f79de","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":11.5,"ip":"172.19.0.8","userAgent":"curl/8.18.0"}
+api-1  | {"ts":"2026-12-21T07:26:54.641Z","level":"error","event":"http_request","requestId":"3fa93eb2-7a54-4a3b-9341-c1357b2ce4f2","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":8.86,"ip":"127.0.0.1","userAgent":"node"}
+api-1  | {"ts":"2026-12-21T07:26:59.357Z","level":"error","event":"http_request","requestId":"19fb7b75-8316-4989-8a12-89fc84e9f6b6","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":9.98,"ip":"172.19.0.8","userAgent":"curl/8.18.0"}
+api-1  | {"ts":"2026-12-21T07:26:59.991Z","level":"error","event":"http_request","requestId":"aa74f312-d24a-4d2e-b64d-7cb7da51844f","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":32.62,"ip":"127.0.0.1","userAgent":"node"}
+api-1  | {"ts":"2026-12-21T07:27:02.739Z","level":"error","event":"http_request","requestId":"f8860011-5d8c-4e91-8db1-e49036896d9b","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":10.35,"ip":"127.0.0.1","userAgent":"node"}
+api-1  | {"ts":"2026-12-21T07:27:04.383Z","level":"error","event":"http_request","requestId":"f3ab2e35-d6ce-443a-aa34-834bc23d9b18","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":9.12,"ip":"172.19.0.8","userAgent":"curl/8.18.0"}
+api-1  | {"ts":"2026-12-21T07:27:06.176Z","level":"error","event":"http_request","requestId":"49c58a7b-ae23-4f7f-8c31-f4a3f0c11cd1","method":"GET","route":"/api/metrics","path":"/api/metrics","status":503,"durationMs":2.7,"ip":"172.19.0.5","userAgent":"Prometheus/2.54.1"}
+api-1  | {"ts":"2026-12-21T07:27:09.409Z","level":"error","event":"http_request","requestId":"0187e6be-48f5-4d44-b9b7-3e67213869ee","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":8.01,"ip":"172.19.0.8","userAgent":"curl/8.18.0"}
+api-1  | {"ts":"2026-12-21T07:27:14.432Z","level":"error","event":"http_request","requestId":"87172a7d-d113-4385-b5ea-13e678c8a175","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":7.9,"ip":"172.19.0.8","userAgent":"curl/8.18.0"}
+api-1  | {"ts":"2026-12-21T07:27:19.468Z","level":"error","event":"http_request","requestId":"a4c18c69-2768-4044-a411-0e9c8e7789ca","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":9.76,"ip":"172.19.0.8","userAgent":"curl/8.18.0"}
+api-1  | {"ts":"2026-12-21T07:27:21.171Z","level":"error","event":"http_request","requestId":"0b5bf438-64f3-43f2-aa35-01013af70d4b","method":"GET","route":"/api/metrics","path":"/api/metrics","status":503,"durationMs":2,"ip":"172.19.0.5","userAgent":"Prometheus/2.54.1"}
+api-1  | {"ts":"2026-12-21T07:27:24.491Z","level":"error","event":"http_request","requestId":"b0a6fdc3-6103-4e31-b834-e5087655cf58","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":503,"durationMs":8,"ip":"172.19.0.8","userAgent":"curl/8.18.0"}
+exit=1
+-rw------- 1 ubuntu ubuntu 4941 Dec 21 06:51 infra/.env
+health_after_missing_env=503 (measured before env was restored)

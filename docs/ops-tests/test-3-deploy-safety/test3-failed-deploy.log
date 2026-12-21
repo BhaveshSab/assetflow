@@ -1,0 +1,88 @@
+=== deploying ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464 ===
+  the image in use before the deployment: ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464
+=== disk before the pull: 15G used of 28G (52%) ===
+  13897 MB free
++ docker pull ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464
+8d1f5aeeef385bdee79903613b0234737f1b5464: Pulling from bhaveshsab/assetflow-api
+Digest: sha256:613ddb1b6ca00d4e8574570e07f58beb063a18a1a3ecffcbec866afc3454a7ca
+Status: Image is up to date for ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464
+ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464
++ docker pull ghcr.io/bhaveshsab/assetflow-migrate:8d1f5aeeef385bdee79903613b0234737f1b5464
+8d1f5aeeef385bdee79903613b0234737f1b5464: Pulling from bhaveshsab/assetflow-migrate
+Digest: sha256:a25a99184d1fdabf7905bd928dbcabe1152b1d4051a2570c95adf660ca6a340c
+Status: Image is up to date for ghcr.io/bhaveshsab/assetflow-migrate:8d1f5aeeef385bdee79903613b0234737f1b5464
+ghcr.io/bhaveshsab/assetflow-migrate:8d1f5aeeef385bdee79903613b0234737f1b5464
++ applying the migrations (one-shot container)
+ Container assetflow-postgres-1 Running 
+ Container assetflow-postgres-1 Waiting 
+ Container assetflow-postgres-1 Healthy 
+ Container assetflow-migrate-run-e7e966e545f8 Creating 
+ Container assetflow-migrate-run-e7e966e545f8 Created 
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "assetflow", schema "public" at "postgres:5432"
+
+12 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
++ starting the new version
+ Container assetflow-api-1 Running 
++ health check (http://127.0.0.1:9/api/health/ready)
+  attempt 1/2 — not ready yet
+  attempt 2/2 — not ready yet
+2026-12-21T07:25:54Z [WARN] the new version did not become healthy — rolling back
++ rolling back to ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464
+ Container assetflow-api-1 Running 
+api-1  | {"ts":"2026-12-21T07:24:46.808Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/maintenance, POST} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.808Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/maintenance/:id/approve, POST} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.809Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/maintenance/:id/reject, POST} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.809Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/maintenance/:id/assign, POST} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.809Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/maintenance/:id/start, POST} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.810Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/maintenance/:id/resolve, POST} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.810Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/maintenance, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.810Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/maintenance/my, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.811Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/maintenance/:id, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.811Z","level":"info","context":"RoutesResolver","message":"AuditsController {/api/audits}:"}
+api-1  | {"ts":"2026-12-21T07:24:46.811Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits, POST} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.811Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id/auditors, POST} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.812Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.812Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/assigned, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.812Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.813Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id/items, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.813Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id/scan, POST} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.813Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id/items/:itemId, PATCH} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.814Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id/items/:itemId/copilot-decisions, POST} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.814Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id/discrepancies, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.814Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/audits/:id/close, POST} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.838Z","level":"info","context":"RoutesResolver","message":"ReportsController {/api/reports}:"}
+api-1  | {"ts":"2026-12-21T07:24:46.838Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/dashboard, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.840Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/dashboard/employee/kpis, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.840Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/dashboard/employee/activity, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.840Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/dashboard/employee/chart, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.841Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/asset-activity, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.841Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/asset-status, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.841Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/analytics, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.842Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/asset-utilization, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.842Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/maintenance-frequency, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.842Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/due-maintenance, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.843Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/department-allocation, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.843Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/booking-heatmap, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.843Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/reports/export/assets.csv, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.843Z","level":"info","context":"RoutesResolver","message":"HealthController {/api/health}:"}
+api-1  | {"ts":"2026-12-21T07:24:46.844Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/health, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:46.844Z","level":"info","context":"RouterExplorer","message":"Mapped {/api/health/ready, GET} route"}
+api-1  | {"ts":"2026-12-21T07:24:47.403Z","level":"info","context":"NestApplication","message":"Nest application successfully started"}
+api-1  | {"ts":"2026-12-21T07:24:47.408Z","level":"info","context":"Bootstrap","message":"AssetFlow API running on http://localhost:4000/api"}
+api-1  | {"ts":"2026-12-21T07:24:51.407Z","level":"info","event":"http_request","requestId":"8544cd99-c299-40b1-ad3b-bb97c0ccc9c0","method":"GET","route":"/api/metrics","path":"/api/metrics","status":200,"durationMs":57.8,"ip":"172.19.0.5","userAgent":"Prometheus/2.54.1"}
+api-1  | {"ts":"2026-12-21T07:24:51.572Z","level":"info","context":"RedisService","message":"Redis is available again"}
+api-1  | {"ts":"2026-12-21T07:24:52.190Z","level":"info","event":"http_request","requestId":"57348296-a472-4558-a7cc-fed00fdf37de","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":200,"durationMs":360.75,"ip":"127.0.0.1","userAgent":"node"}
+api-1  | {"ts":"2026-12-21T07:24:52.647Z","level":"info","event":"http_request","requestId":"ab76b7a7-d0c9-4a34-bc4c-35f4046950ee","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":200,"durationMs":684.63,"ip":"172.19.0.8","userAgent":"curl/8.18.0"}
+api-1  | {"ts":"2026-12-21T07:25:06.446Z","level":"info","event":"http_request","requestId":"67a84b54-1a3a-433a-bbc4-e90d40707710","method":"GET","route":"/api/metrics","path":"/api/metrics","status":200,"durationMs":51.17,"ip":"172.19.0.5","userAgent":"Prometheus/2.54.1"}
+api-1  | {"ts":"2026-12-21T07:25:09.999Z","level":"info","event":"http_request","requestId":"b38c252c-8765-41dd-aa61-2b4cb2d355d9","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":200,"durationMs":936.53,"ip":"172.19.0.1","userAgent":"curl/8.18.0"}
+api-1  | {"ts":"2026-12-21T07:25:23.023Z","level":"info","event":"http_request","requestId":"d37f566d-6b8c-4b34-b1d6-f3ef6be8030c","method":"GET","route":"/api/metrics","path":"/api/metrics","status":200,"durationMs":1222.45,"ip":"172.19.0.5","userAgent":"Prometheus/2.54.1"}
+api-1  | {"ts":"2026-12-21T07:25:28.792Z","level":"info","event":"http_request","requestId":"619b5212-bcbf-4d1d-9d2b-05ff29b5089a","method":"GET","route":"/api/health/ready","path":"/api/health/ready","status":200,"durationMs":1966.25,"ip":"127.0.0.1","userAgent":"node"}
+api-1  | {"ts":"2026-12-21T07:25:36.223Z","level":"info","event":"http_request","requestId":"acc7b8c9-a1db-4a53-97fe-4a005b34924e","method":"GET","route":"/api/metrics","path":"/api/metrics","status":200,"durationMs":41.67,"ip":"172.19.0.5","userAgent":"Prometheus/2.54.1"}
+api-1  | {"ts":"2026-12-21T07:25:51.296Z","level":"info","event":"http_request","requestId":"2c980a57-fc51-49d8-8ec7-903eaba76d98","method":"GET","route":"/api/metrics","path":"/api/metrics","status":200,"durationMs":95.19,"ip":"172.19.0.5","userAgent":"Prometheus/2.54.1"}
+exit=1 seconds=46
+image_cmp_baseline=same
+health_after_rollback=200

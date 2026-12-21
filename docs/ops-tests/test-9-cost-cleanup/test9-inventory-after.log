@@ -1,0 +1,29 @@
+=== FINAL INVENTORY 2026-12-21T21:14:08 ===
+--- instances tagged assetflow-staging ---
+i-0e31125e5b8d8fe49	terminated
+i-03364f374e39984a2	terminated
+
+--- volumes tagged assetflow-staging ---
+
+--- security groups ---
+sg-012a0191f4e4a9a8c	cap-20261109t0800z-a7f3-sg
+sg-041965e6cb9ae9333	default
+sg-088b1c3707a9eb215	launch-wizard-1
+
+--- key pairs ---
+assetflow-key2	assetflow-key
+
+--- addresses ---
+eipalloc-013fd2f80167e20a9	13.55.90.25
+
+--- bucket check ---
+aws.exe : 
+At line:16 char:10
++ $out += (& $aws s3 ls "s3://assetflow-staging-459252806274" 2>&1 | Ou ...
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+aws: [ERROR]: An error occurred (NoSuchBucket) when calling the ListObjectsV2 operation: The specified bucket does not 
+exist
+

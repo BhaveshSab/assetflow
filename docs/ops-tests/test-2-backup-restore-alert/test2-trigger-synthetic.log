@@ -1,0 +1,5 @@
+→ injecting BackupTooOld — expect a Telegram message
+waiting 45s for Alertmanager → Telegram…
+the alerts were sent to Alertmanager; check the Telegram chat and:
+  docker compose -f infra/docker-compose.yml logs --tail 30 alertmanager
+synthetic_start=1797837343 end=1797837388

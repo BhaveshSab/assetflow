@@ -1,0 +1,37 @@
+== first wrong-bucket attempt log head
+=== AssetFlow backup 20261221T071331Z ===
+destination: assetflow-staging-459252806274/staging/backups
++ pg_dump inside the postgres container
++ sha256sum
++ aws s3 cp (dump)
++ aws s3 cp (checksum)
+== wrong bucket via infra/.env 2026-12-21T07:15:37Z
+exit=1
+S3_BUCKET BACKUP_DIR (restored env keys)
+--- log
+=== AssetFlow backup 20261221T071537Z ===
+destination: assetflow-backups-does-not-exist/staging/backups
++ pg_dump inside the postgres container
++ sha256sum
++ aws s3 cp (dump)
+upload failed: ../../home/ubuntu/backups-fail/assetflow-20261221T071537Z.dump to s3://assetflow-backups-does-not-exist/staging/backups/assetflow-20261221T071537Z.dump An error occurred (NoSuchBucket) when calling the PutObject operation: The specified bucket does not exist
+2026-12-21T07:15:43Z [FAIL] the dump upload failed — the backup is NOT off-host. Local copies were kept.
+exit=1
+--- local fail dir
+total 64
+-rw-rw-r-- 1 ubuntu ubuntu 60611 Dec 21 07:15 assetflow-20261221T071537Z.dump
+-rw-rw-r-- 1 ubuntu ubuntu    98 Dec 21 07:15 assetflow-20261221T071537Z.dump.sha256
+metric_before=[assetflow_backup_last_success_timestamp_seconds 1797837217]
+metric_after=[assetflow_backup_last_success_timestamp_seconds 1797837217]
+== synthetic Telegram delivery 2026-12-21T07:15:43Z
+→ injecting BackupTooOld — expect a Telegram message
+waiting 45s for Alertmanager → Telegram…
+the alerts were sent to Alertmanager; check the Telegram chat and:
+  docker compose -f infra/docker-compose.yml logs --tail 30 alertmanager
+synthetic_start=1797837343 end=1797837388
+== check rendered alertmanager has no placeholder
+1
+== old backup metric for real rule 2026-12-21T07:16:34Z
+1797837394
+2026-12-21T07:16:34Z
+== DONE 2026-12-21T07:16:34Z

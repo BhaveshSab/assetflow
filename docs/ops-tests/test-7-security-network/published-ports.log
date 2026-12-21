@@ -1,0 +1,18 @@
+# published ports from infra/docker-compose.yml
+api: no published ports
+postgres: no published ports
+redis: no published ports
+jobs-redis: no published ports
+worker: no published ports
+migrate: no published ports
+nginx: ${HTTP_PORT:-80}:80 (public bind)
+nginx: ${HTTPS_PORT:-443}:443 (public bind)
+prometheus: 127.0.0.1:9090:9090 (loopback only)
+alertmanager: 127.0.0.1:9093:9093 (loopback only)
+grafana: 127.0.0.1:3001:3000 (loopback only)
+node-exporter: no published ports
+cadvisor: no published ports
+blackbox: no published ports
+postgres-exporter: no published ports
+total published port entries: 5
+networks.backend.internal = true

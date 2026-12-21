@@ -1,0 +1,24 @@
+== heal after missing-env test 2026-12-21T07:31:11Z
+exit=0 seconds=61
+health_after_env_restored=200
+== 5 deploy under request loop 2026-12-21T07:32:12Z
+exit=0 seconds=70
+      1 000
+    202 200
+      1 curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received
+== 6 idempotency 2026-12-21T07:33:22Z
+exit=0 seconds=55
+image_ids:
+sha256:613ddb1b6ca00d4e8574570e07f58beb063a18a1a3ecffcbec866afc3454a7ca
+sha256:613ddb1b6ca00d4e8574570e07f58beb063a18a1a3ecffcbec866afc3454a7ca
+migrations:
+12
+12
+image id same
+migrations same
+== images after
+ghcr.io/bhaveshsab/assetflow-web:bf36ec6702ca1b27110192414b85a79ef574b7ee 211ee19e4501
+ghcr.io/bhaveshsab/assetflow-migrate:bf36ec6702ca1b27110192414b85a79ef574b7ee 12eb36439deb
+ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464 613ddb1b6ca0
+ghcr.io/bhaveshsab/assetflow-migrate:8d1f5aeeef385bdee79903613b0234737f1b5464 a25a99184d1f
+== TEST3B DONE 2026-12-21T07:34:25Z

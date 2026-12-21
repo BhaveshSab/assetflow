@@ -1,0 +1,8 @@
+--- before ---
+80
+--- inserting accounts 81..10000 ---
+INSERT 0 919
+--- after ---
+999
+1004
+505

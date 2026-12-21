@@ -1,0 +1,45 @@
+# local CI gate probes: break lint and test on purpose, then remove probes
+
+## lint probe (src/opsGateProbe.ts with explicit any)
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\components\ui\search-dropdown.tsx:75:5
+  73 |   // Keep the highlighted option inside the list.
+  74 |   useEffect(() => {
+> 75 |     setActiveIndex(filtered.length > 0 ? 0 : -1);
+     |     ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  76 |   }, [filtered.length, open]);
+  77 |
+  78 |   // The search field takes the focus as soon as the list opens — every time,  react-hooks/set-state-in-effect
+
+C:\Users\bhave\.config\freebuff-desktop\local-projects\89c90064-82e7-47d8-be08-dded8dc038a2\assetflow\src\opsGateProbe.ts
+  1:28  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 20 problems (1 error, 19 warnings)
+
+lint_exit=1
+
+## test probe (failing spec)
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m src/opsGateProbe.spec.ts:[2m4:15[22m[39m
+    [90m  2| [39m[34mdescribe[39m([32m'ops gate probe'[39m[33m,[39m () [33m=>[39m {
+    [90m  3| [39m  [34mit[39m([32m'fails on purpose'[39m[33m,[39m () [33m=>[39m {
+    [90m  4| [39m    [34mexpect[39m([34m1[39m)[33m.[39m[34mtoBe[39m([34m2[39m)[33m;[39m
+    [90m   | [39m              [31m^[39m
+    [90m  5| [39m  })[33m;[39m
+    [90m  6| [39m})[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 13:15:16
+[2m   Duration [22m 1.53s[2m (transform 68ms, setup 297ms, collect 36ms, tests 8ms, environment 758ms, prepare 145ms)[22m
+
+test_exit=1
+
+## cleanup probe check
+ls: cannot access 'src/opsGateProbe*': No such file or directory

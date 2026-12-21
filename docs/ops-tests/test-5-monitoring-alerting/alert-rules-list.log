@@ -1,0 +1,37 @@
+# Alert rules in infra/prometheus/rules/assetflow.yml
+count=18
+- alert: AssetflowApiDown
+for: 2m
+- alert: AssetflowHighErrorRate
+for: 10m
+- alert: AssetflowHighLatency
+for: 10m
+- alert: HostDiskAlmostFull
+for: 5m
+- alert: HostDiskFull
+for: 1m
+- alert: HostMemoryPressure
+for: 10m
+- alert: HostCpuSaturated
+for: 15m
+- alert: PostgresDown
+for: 2m
+- alert: PostgresConnectionsHigh
+for: 10m
+- alert: BackupTooOld
+for: 15m
+- alert: ThrottleStoreDegraded
+for: 5m
+- alert: ContainerOomKilled
+- alert: ContainerRestartLoop
+for: 2m
+- alert: HttpsCertificateExpiring
+for: 5m
+- alert: HttpsProbeFailed
+for: 2m
+- alert: ContainerMemoryNearLimit
+for: 10m
+- alert: ApiRestarting
+for: 5m
+- alert: TlsCertificateExpiringSoon
+for: 1h

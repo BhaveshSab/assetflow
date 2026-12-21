@@ -1,0 +1,35 @@
+=== extract repo ===
+QA_REPORT.md
+QA_REPORT_run2.md
+README.md
+backend
+components.json
+docs
+eslint.config.js
+handoff-files
+index.html
+infra
+package-lock.json
+package.json
+postcss.config.js
+scripts
+src
+tailwind.config.ts
+tsconfig.app.json
+tsconfig.app.tsbuildinfo
+tsconfig.json
+tsconfig.node.json
+=== check .env in place ===
+ls: cannot access '/opt/assetflow/infra/.env': No such file or directory
+=== provision-host ===
+2026-12-21T15:12:48Z
+=== provisioning /opt/assetflow ===
+domain:  (self-signed)
+branch:  main
+secrets: staging-infra.env
++ 1. docker is already installed
+PROVISION_STEP name=bootstrap (docker, compose, k6, certbot, awscli, swap) seconds=2
++ 2. the repository at /opt/assetflow
+fatal: destination path '/opt/assetflow' already exists and is not an empty directory.
+provision_exit=0
+2026-12-21T15:12:50Z

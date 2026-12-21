@@ -1,0 +1,1810 @@
+=== clear any leftover /opt/assetflow so git clone can create it ===
+ls: cannot access '/opt/assetflow': No such file or directory
+=== provision-host (run from the tarball copy of the scripts) ===
+2026-12-21T15:16:20Z
+=== provisioning /opt/assetflow ===
+domain:  (self-signed)
+branch:  main
+secrets: staging-infra.env
++ 1. docker is already installed
+PROVISION_STEP name=bootstrap (docker, compose, k6, certbot, awscli, swap) seconds=0
++ 2. the repository at /opt/assetflow
+  cloned main → 8d1f5ae
+PROVISION_STEP name=the repository (clone/pull main) seconds=2
++ 3. infra/.env from the private copy
+  installed (mode 0600)
+PROVISION_STEP name=the configuration (infra/.env, 0600) seconds=0
++ 4. hardening skipped (--skip-harden)
+PROVISION_STEP name=hardening (SSH, firewall, unattended upgrades) seconds=0
++ 5. a self-signed certificate
+=== creating a self-signed certificate ===
+it is only useful for the local demo — a browser will show a warning
+certificate written to /opt/assetflow/infra/certs/live/assetflow
+PROVISION_STEP name=the TLS certificate seconds=0
++ 6. the stack
+ Image prom/blackbox-exporter:v0.25.0 Pulling 
+ Image ghcr.io/google/cadvisor:v0.60.6 Pulling 
+ Image prometheuscommunity/postgres-exporter:v0.15.0 Pulling 
+ Image grafana/grafana:11.2.0 Pulling 
+ Image redis:7.4-alpine Pulling 
+ Image prom/alertmanager:v0.27.0 Pulling 
+ Image prom/prometheus:v2.54.1 Pulling 
+ Image postgres:16.4-alpine Pulling 
+ Image prom/node-exporter:v1.8.2 Pulling 
+ 4a603bc2424c Pulling fs layer 0B
+ 710f3da1112f Pulling fs layer 0B
+ 6c0bde7286d0 Pulling fs layer 0B
+ ad83137ff0b2 Pulling fs layer 0B
+ f55179448640 Pulling fs layer 0B
+ 0e50696bc150 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ bcd1ef44e061 Pulling fs layer 0B
+ 1617e25568b2 Pulling fs layer 0B
+ 9fa9226be034 Pulling fs layer 0B
+ 692bab6142b7 Pulling fs layer 0B
+ 9fa9226be034 Pulling fs layer 0B
+ b09316e948c6 Pulling fs layer 0B
+ ceaeea15c1bf Pulling fs layer 0B
+ 1617e25568b2 Pulling fs layer 0B
+ 02203e3d6934 Pulling fs layer 0B
+ 8be4b7271108 Pulling fs layer 0B
+ 8becc689631f Pulling fs layer 0B
+ 1afe4a0d7329 Pulling fs layer 0B
+ 564720d6ed13 Pulling fs layer 0B
+ 1fd5d47e09da Pulling fs layer 0B
+ bd55ccfa5aad Pulling fs layer 0B
+ 54f884861fc1 Pulling fs layer 0B
+ 7c35d0b2112f Pulling fs layer 0B
+ 6886cb0fa181 Pulling fs layer 0B
+ 4f90fd4705e0 Pulling fs layer 0B
+ d68e4f14dc32 Pulling fs layer 0B
+ 5b2b0e42c692 Pulling fs layer 0B
+ b6fcda863f21 Pulling fs layer 0B
+ 09852ea151b6 Pulling fs layer 0B
+ 754dcd3183db Pulling fs layer 0B
+ da9db072f522 Pulling fs layer 0B
+ 500aaa681781 Pulling fs layer 0B
+ 3c23ffc3610d Pulling fs layer 0B
+ 66aec874ce0c Pulling fs layer 0B
+ bde37282dfba Pulling fs layer 0B
+ b6982d0733af Pulling fs layer 0B
+ ab3c28da242b Pulling fs layer 0B
+ 592f1e71407c Pulling fs layer 0B
+ e4892977d944 Pulling fs layer 0B
+ ef2b3f3f597e Pulling fs layer 0B
+ 39aee5fd3406 Pulling fs layer 0B
+ 4abcf2066143 Pulling fs layer 0B
+ 27a3c8ebdfbf Pulling fs layer 0B
+ 4f3aa30077cb Pulling fs layer 0B
+ 2abcce694348 Pulling fs layer 0B
+ 455fd88e5221 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ e769c9462d1b Pulling fs layer 0B
+ 9fa9226be034 Pulling fs layer 0B
+ 1617e25568b2 Pulling fs layer 0B
+ 27aac892fbe9 Pulling fs layer 0B
+ 697c2f9afe54 Pulling fs layer 0B
+ 5c5751833485 Pulling fs layer 0B
+ 0e50696bc150 Download complete 0B
+ 4f4fb700ef54 Download complete 0B
+ 4f4fb700ef54 Download complete 0B
+ 4a603bc2424c Download complete 0B
+ 710f3da1112f Downloading 3.794MB
+ 710f3da1112f Download complete 0B
+ 710f3da1112f Extracting 1B
+ 6c0bde7286d0 Download complete 0B
+ ad83137ff0b2 Download complete 0B
+ 710f3da1112f Extracting 1B
+ f55179448640 Downloading 2.097MB
+ 710f3da1112f Extracting 1B
+ 2fea5a243a46 Pulling fs layer 0B
+ ef4c3b81306e Pulling fs layer 0B
+ dfecceb8fdfa Pulling fs layer 0B
+ d0c1d894c237 Pulling fs layer 0B
+ 9661b918016b Pulling fs layer 0B
+ 369822488070 Pulling fs layer 0B
+ 6cd23b2ca52b Pulling fs layer 0B
+ 90862d9f1aca Pulling fs layer 0B
+ f55179448640 Downloading 10.49MB
+ 710f3da1112f Extracting 1B
+ a7193bcb1fb2 Pulling fs layer 0B
+ 9fa9226be034 Pulling fs layer 0B
+ 1617e25568b2 Pulling fs layer 0B
+ 44136fa355b3 Downloading 2B
+ f55179448640 Download complete 0B
+ 710f3da1112f Extracting 1B
+ 44136fa355b3 Download complete 0B
+ 710f3da1112f Extracting 1B
+ 692bab6142b7 Downloading 6.291MB
+ 710f3da1112f Extracting 1B
+ 692bab6142b7 Downloading 11.37MB
+ 710f3da1112f Extracting 1B
+ 1617e25568b2 Downloading 480.9kB
+ 1617e25568b2 Download complete 0B
+ 1617e25568b2 Download complete 0B
+ 692bab6142b7 Download complete 0B
+ 1617e25568b2 Download complete 0B
+ 710f3da1112f Extracting 1B
+ 1617e25568b2 Download complete 0B
+ 9fa9226be034 Downloading 783kB
+ 9fa9226be034 Downloading 783kB
+ 8becc689631f Downloading 604B
+ 710f3da1112f Pull complete 0B
+ 6c0bde7286d0 Pull complete 0B
+ ad83137ff0b2 Extracting 1B
+ 9fa9226be034 Download complete 0B
+ bcd1ef44e061 Download complete 0B
+ 9fa9226be034 Download complete 0B
+ 9fa9226be034 Download complete 0B
+ 9fa9226be034 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ ad83137ff0b2 Pull complete 0B
+ 8becc689631f Download complete 0B
+ 9fa9226be034 Download complete 0B
+ 9fa9226be034 Extracting 1B
+ f55179448640 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ 1617e25568b2 Extracting 1B
+ 9fa9226be034 Pull complete 0B
+ f55179448640 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ 1617e25568b2 Extracting 1B
+ 8be4b7271108 Downloading 3.146MB
+ f55179448640 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ ceaeea15c1bf Downloading 2.678kB
+ 8be4b7271108 Downloading 5.243MB
+ 1617e25568b2 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ f55179448640 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ 1617e25568b2 Pull complete 0B
+ ceaeea15c1bf Download complete 0B
+ 8be4b7271108 Downloading 8.389MB
+ f55179448640 Extracting 1B
+ 692bab6142b7 Extracting 1B
+ 02203e3d6934 Downloading 2.097MB
+ 8be4b7271108 Downloading 11.53MB
+ 9fa9226be034 Extracting 1B
+ f55179448640 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ 692bab6142b7 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ 02203e3d6934 Downloading 4.194MB
+ 8be4b7271108 Downloading 13.63MB
+ 692bab6142b7 Extracting 1B
+ b09316e948c6 Download complete 0B
+ 9fa9226be034 Extracting 1B
+ f55179448640 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ 692bab6142b7 Extracting 1B
+ f55179448640 Extracting 1B
+ 54f884861fc1 Download complete 0B
+ 02203e3d6934 Downloading 7.34MB
+ 8be4b7271108 Downloading 15.73MB
+ 692bab6142b7 Extracting 1B
+ 9fa9226be034 Extracting 1B
+ f55179448640 Extracting 1B
+ 692bab6142b7 Extracting 1B
+ 9fa9226be034 Extracting 2B
+ 02203e3d6934 Downloading 13.63MB
+ f55179448640 Extracting 2B
+ 8be4b7271108 Downloading 22.02MB
+ 564720d6ed13 Download complete 0B
+ 692bab6142b7 Extracting 1B
+ 9fa9226be034 Extracting 2B
+ f55179448640 Extracting 2B
+ 9fa9226be034 Extracting 2B
+ 692bab6142b7 Extracting 1B
+ 02203e3d6934 Downloading 17.83MB
+ 8be4b7271108 Downloading 26.21MB
+ 1afe4a0d7329 Downloading 1.438kB
+ f55179448640 Extracting 2B
+ 9fa9226be034 Extracting 2B
+ 692bab6142b7 Extracting 1B
+ 02203e3d6934 Downloading 19.92MB
+ 8be4b7271108 Downloading 27.26MB
+ 1afe4a0d7329 Download complete 0B
+ f55179448640 Extracting 2B
+ 692bab6142b7 Extracting 1B
+ 02203e3d6934 Downloading 23.07MB
+ 8be4b7271108 Downloading 31.46MB
+ f55179448640 Extracting 2B
+ 1fd5d47e09da Download complete 0B
+ 692bab6142b7 Extracting 1B
+ f55179448640 Extracting 2B
+ 02203e3d6934 Downloading 26.21MB
+ 8be4b7271108 Downloading 34.6MB
+ 692bab6142b7 Extracting 2B
+ f55179448640 Extracting 2B
+ 8be4b7271108 Downloading 37.75MB
+ bd55ccfa5aad Download complete 0B
+ 02203e3d6934 Downloading 29.36MB
+ 692bab6142b7 Extracting 2B
+ f55179448640 Extracting 2B
+ 692bab6142b7 Extracting 2B
+ 02203e3d6934 Downloading 33.55MB
+ 8be4b7271108 Downloading 41.94MB
+ f55179448640 Pull complete 0B
+ 692bab6142b7 Extracting 2B
+ 0e50696bc150 Pull complete 0B
+ 5b2b0e42c692 Download complete 0B
+ 02203e3d6934 Downloading 36.7MB
+ 8be4b7271108 Downloading 44.04MB
+ 692bab6142b7 Pull complete 0B
+ 4f4fb700ef54 Pull complete 0B
+ 02203e3d6934 Downloading 39.85MB
+ 8be4b7271108 Downloading 47.19MB
+ 4a603bc2424c Extracting 1B
+ bcd1ef44e061 Extracting 1B
+ 4a603bc2424c Pull complete 0B
+ 02203e3d6934 Downloading 45.09MB
+ 8be4b7271108 Downloading 50.33MB
+ 7c35d0b2112f Download complete 0B
+ bcd1ef44e061 Pull complete 0B
+ Image prom/blackbox-exporter:v0.25.0 Pulled 
+ 02203e3d6934 Downloading 51.38MB
+ 8be4b7271108 Download complete 0B
+ 6886cb0fa181 Download complete 0B
+ 02203e3d6934 Download complete 0B
+ 02203e3d6934 Extracting 1B
+ 4f90fd4705e0 Download complete 0B
+ 02203e3d6934 Extracting 1B
+ d68e4f14dc32 Downloading 1.049MB
+ 02203e3d6934 Extracting 1B
+ d68e4f14dc32 Downloading 7.34MB
+ 500aaa681781 Download complete 0B
+ 02203e3d6934 Extracting 1B
+ d68e4f14dc32 Downloading 13.63MB
+ b6fcda863f21 Download complete 0B
+ 02203e3d6934 Extracting 1B
+ d68e4f14dc32 Downloading 20.97MB
+ 09852ea151b6 Download complete 0B
+ 02203e3d6934 Extracting 1B
+ d68e4f14dc32 Downloading 28.31MB
+ 754dcd3183db Download complete 0B
+ 02203e3d6934 Extracting 1B
+ da9db072f522 Downloading 1.049MB
+ d68e4f14dc32 Downloading 33.55MB
+ 02203e3d6934 Extracting 1B
+ da9db072f522 Download complete 0B
+ d68e4f14dc32 Downloading 37.75MB
+ da9db072f522 Extracting 1B
+ 02203e3d6934 Extracting 1B
+ d68e4f14dc32 Downloading 44.04MB
+ 3c23ffc3610d Download complete 0B
+ da9db072f522 Extracting 1B
+ 02203e3d6934 Extracting 1B
+ ef2b3f3f597e Download complete 0B
+ d68e4f14dc32 Downloading 51.38MB
+ da9db072f522 Extracting 1B
+ 02203e3d6934 Extracting 2B
+ d68e4f14dc32 Downloading 57.67MB
+ da9db072f522 Extracting 1B
+ 02203e3d6934 Extracting 2B
+ d68e4f14dc32 Downloading 65.01MB
+ da9db072f522 Extracting 1B
+ 02203e3d6934 Extracting 2B
+ d68e4f14dc32 Downloading 69.21MB
+ 66aec874ce0c Downloading 4.333MB
+ da9db072f522 Extracting 1B
+ 02203e3d6934 Extracting 2B
+ d68e4f14dc32 Downloading 74.45MB
+ 66aec874ce0c Download complete 0B
+ da9db072f522 Extracting 1B
+ 02203e3d6934 Extracting 2B
+ d68e4f14dc32 Downloading 81.79MB
+ bde37282dfba Download complete 0B
+ b6982d0733af Download complete 0B
+ da9db072f522 Extracting 1B
+ 02203e3d6934 Extracting 2B
+ d68e4f14dc32 Downloading 87.03MB
+ da9db072f522 Extracting 1B
+ 02203e3d6934 Extracting 2B
+ ab3c28da242b Downloading 4.194MB
+ d68e4f14dc32 Downloading 92.27MB
+ ab3c28da242b Downloading 7.34MB
+ e4892977d944 Downloading 3.146MB
+ da9db072f522 Extracting 2B
+ 02203e3d6934 Extracting 2B
+ d68e4f14dc32 Downloading 94.39MB
+ ab3c28da242b Downloading 12.58MB
+ e4892977d944 Downloading 6.291MB
+ da9db072f522 Extracting 2B
+ d68e4f14dc32 Download complete 0B
+ 02203e3d6934 Extracting 2B
+ ab3c28da242b Downloading 16.78MB
+ e4892977d944 Downloading 11.53MB
+ da9db072f522 Extracting 2B
+ 02203e3d6934 Extracting 3B
+ ab3c28da242b Downloading 19.92MB
+ e4892977d944 Downloading 15.73MB
+ 592f1e71407c Downloading 3.184MB
+ da9db072f522 Extracting 2B
+ 02203e3d6934 Extracting 3B
+ 592f1e71407c Download complete 0B
+ ab3c28da242b Downloading 25.17MB
+ e4892977d944 Downloading 20.97MB
+ da9db072f522 Extracting 2B
+ ab3c28da242b Downloading 29.36MB
+ e4892977d944 Downloading 25.17MB
+ 02203e3d6934 Extracting 3B
+ da9db072f522 Extracting 2B
+ ab3c28da242b Downloading 33.55MB
+ e4892977d944 Downloading 28.31MB
+ 27a3c8ebdfbf Download complete 0B
+ 02203e3d6934 Extracting 3B
+ da9db072f522 Extracting 2B
+ ab3c28da242b Downloading 36.7MB
+ e4892977d944 Downloading 32.51MB
+ 02203e3d6934 Extracting 3B
+ da9db072f522 Extracting 2B
+ 39aee5fd3406 Download complete 0B
+ ab3c28da242b Downloading 39.85MB
+ e4892977d944 Downloading 35.65MB
+ da9db072f522 Extracting 2B
+ 02203e3d6934 Extracting 3B
+ ab3c28da242b Downloading 42.99MB
+ e4892977d944 Downloading 40.89MB
+ ab3c28da242b Downloading 47.19MB
+ e4892977d944 Downloading 44.04MB
+ 4abcf2066143 Downloading 2.097MB
+ da9db072f522 Extracting 2B
+ 02203e3d6934 Extracting 3B
+ ab3c28da242b Downloading 51.38MB
+ e4892977d944 Downloading 48.23MB
+ 4abcf2066143 Download complete 0B
+ 02203e3d6934 Extracting 3B
+ da9db072f522 Extracting 3B
+ 4abcf2066143 Extracting 1B
+ ab3c28da242b Downloading 55.57MB
+ e4892977d944 Downloading 51.58MB
+ 02203e3d6934 Extracting 4B
+ da9db072f522 Extracting 3B
+ 4abcf2066143 Extracting 1B
+ ab3c28da242b Downloading 58.72MB
+ e4892977d944 Download complete 0B
+ 4abcf2066143 Extracting 1B
+ 02203e3d6934 Extracting 4B
+ ab3c28da242b Downloading 62.91MB
+ da9db072f522 Extracting 3B
+ 4abcf2066143 Extracting 1B
+ ab3c28da242b Downloading 65.84MB
+ 455fd88e5221 Download complete 0B
+ 02203e3d6934 Extracting 4B
+ da9db072f522 Extracting 3B
+ 4abcf2066143 Pull complete 0B
+ ab3c28da242b Download complete 0B
+ 02203e3d6934 Extracting 4B
+ da9db072f522 Extracting 3B
+ 592f1e71407c Extracting 1B
+ 39aee5fd3406 Pull complete 0B
+ 2abcce694348 Download complete 0B
+ 2abcce694348 Extracting 1B
+ 02203e3d6934 Extracting 4B
+ da9db072f522 Extracting 3B
+ 592f1e71407c Extracting 1B
+ 5c5751833485 Download complete 0B
+ 2abcce694348 Extracting 1B
+ 02203e3d6934 Extracting 4B
+ da9db072f522 Extracting 3B
+ 592f1e71407c Extracting 1B
+ 4f3aa30077cb Downloading 2.097MB
+ 2abcce694348 Pull complete 0B
+ 592f1e71407c Extracting 1B
+ da9db072f522 Pull complete 0B
+ e769c9462d1b Downloading 2.097MB
+ 4f3aa30077cb Downloading 6.291MB
+ 02203e3d6934 Extracting 4B
+ 455fd88e5221 Extracting 1B
+ 7c35d0b2112f Pull complete 0B
+ e769c9462d1b Downloading 4.194MB
+ 4f3aa30077cb Downloading 7.34MB
+ 455fd88e5221 Extracting 1B
+ 592f1e71407c Extracting 1B
+ 3c23ffc3610d Extracting 1B
+ 27aac892fbe9 Download complete 0B
+ e769c9462d1b Downloading 8.389MB
+ 4f3aa30077cb Download complete 0B
+ 02203e3d6934 Extracting 5B
+ 455fd88e5221 Extracting 1B
+ 592f1e71407c Extracting 1B
+ e769c9462d1b Downloading 10.49MB
+ 3c23ffc3610d Extracting 1B
+ 455fd88e5221 Extracting 1B
+ 697c2f9afe54 Downloading 2.097MB
+ e769c9462d1b Downloading 12.58MB
+ 592f1e71407c Extracting 1B
+ 455fd88e5221 Extracting 1B
+ 6886cb0fa181 Extracting 1B
+ 02203e3d6934 Extracting 5B
+ 455fd88e5221 Pull complete 0B
+ 4f3aa30077cb Extracting 1B
+ e769c9462d1b Download complete 0B
+ 697c2f9afe54 Downloading 4.194MB
+ 3c23ffc3610d Pull complete 0B
+ 592f1e71407c Pull complete 0B
+ 6cd23b2ca52b Downloading 601B
+ e769c9462d1b Extracting 1B
+ 6886cb0fa181 Pull complete 0B
+ 4f90fd4705e0 Extracting 1B
+ 697c2f9afe54 Downloading 7.34MB
+ 4f3aa30077cb Extracting 1B
+ 02203e3d6934 Extracting 5B
+ 66aec874ce0c Extracting 1B
+ d68e4f14dc32 Extracting 1B
+ 6cd23b2ca52b Download complete 0B
+ e769c9462d1b Extracting 1B
+ 4f3aa30077cb Extracting 1B
+ 4f90fd4705e0 Pull complete 0B
+ 697c2f9afe54 Downloading 11.53MB
+ 66aec874ce0c Extracting 1B
+ d68e4f14dc32 Extracting 1B
+ e769c9462d1b Extracting 1B
+ 4f3aa30077cb Extracting 1B
+ 697c2f9afe54 Downloading 13.63MB
+ 02203e3d6934 Extracting 5B
+ 2fea5a243a46 Downloading 790B
+ 66aec874ce0c Extracting 1B
+ 4f3aa30077cb Extracting 1B
+ d68e4f14dc32 Extracting 1B
+ e769c9462d1b Extracting 1B
+ 697c2f9afe54 Download complete 0B
+ 2fea5a243a46 Download complete 0B
+ 66aec874ce0c Extracting 1B
+ 02203e3d6934 Extracting 5B
+ d68e4f14dc32 Extracting 1B
+ e769c9462d1b Extracting 1B
+ 4f3aa30077cb Extracting 1B
+ ef4c3b81306e Downloading 2.065MB
+ 66aec874ce0c Extracting 1B
+ 4f3aa30077cb Extracting 1B
+ d68e4f14dc32 Extracting 1B
+ e769c9462d1b Extracting 1B
+ 02203e3d6934 Extracting 5B
+ ef4c3b81306e Download complete 0B
+ 66aec874ce0c Extracting 1B
+ d68e4f14dc32 Extracting 1B
+ 4f3aa30077cb Extracting 1B
+ e769c9462d1b Extracting 1B
+ d68e4f14dc32 Extracting 1B
+ 66aec874ce0c Extracting 1B
+ 02203e3d6934 Extracting 6B
+ 4f3aa30077cb Extracting 1B
+ e769c9462d1b Extracting 1B
+ d0c1d894c237 Downloading 1.049MB
+ dfecceb8fdfa Downloading 2.097MB
+ 4f3aa30077cb Extracting 1B
+ d68e4f14dc32 Extracting 1B
+ 66aec874ce0c Pull complete 0B
+ d0c1d894c237 Downloading 2.097MB
+ dfecceb8fdfa Downloading 4.194MB
+ bde37282dfba Pull complete 0B
+ 4f3aa30077cb Extracting 2B
+ e769c9462d1b Extracting 1B
+ dfecceb8fdfa Downloading 6.291MB
+ 02203e3d6934 Extracting 6B
+ 369822488070 Download complete 0B
+ d0c1d894c237 Downloading 3.849MB
+ 4f3aa30077cb Pull complete 0B
+ d68e4f14dc32 Extracting 1B
+ b6982d0733af Pull complete 0B
+ e769c9462d1b Extracting 2B
+ d68e4f14dc32 Extracting 1B
+ d0c1d894c237 Download complete 0B
+ dfecceb8fdfa Downloading 9.437MB
+ e769c9462d1b Extracting 2B
+ d0c1d894c237 Extracting 1B
+ 02203e3d6934 Extracting 6B
+ dfecceb8fdfa Downloading 10.49MB
+ ab3c28da242b Extracting 1B
+ d68e4f14dc32 Extracting 2B
+ e769c9462d1b Extracting 2B
+ ab3c28da242b Extracting 1B
+ d0c1d894c237 Extracting 1B
+ dfecceb8fdfa Downloading 13.63MB
+ ab3c28da242b Extracting 1B
+ d68e4f14dc32 Extracting 2B
+ Image prometheuscommunity/postgres-exporter:v0.15.0 Pulled 
+ e769c9462d1b Extracting 2B
+ 02203e3d6934 Extracting 6B
+ d0c1d894c237 Extracting 1B
+ 90862d9f1aca Download complete 0B
+ dfecceb8fdfa Downloading 13.63MB
+ ab3c28da242b Extracting 1B
+ d68e4f14dc32 Extracting 2B
+ d0c1d894c237 Extracting 1B
+ e769c9462d1b Extracting 2B
+ dfecceb8fdfa Downloading 16.78MB
+ d68e4f14dc32 Extracting 2B
+ 02203e3d6934 Extracting 6B
+ ab3c28da242b Extracting 1B
+ d0c1d894c237 Extracting 1B
+ dfecceb8fdfa Downloading 18.14MB
+ e769c9462d1b Extracting 2B
+ d68e4f14dc32 Extracting 2B
+ d0c1d894c237 Extracting 1B
+ ab3c28da242b Extracting 1B
+ e769c9462d1b Extracting 2B
+ dfecceb8fdfa Download complete 0B
+ d68e4f14dc32 Extracting 2B
+ 02203e3d6934 Extracting 7B
+ ab3c28da242b Extracting 1B
+ d0c1d894c237 Pull complete 0B
+ 9661b918016b Downloading 2.097MB
+ e769c9462d1b Pull complete 0B
+ d68e4f14dc32 Extracting 2B
+ ab3c28da242b Extracting 1B
+ 02203e3d6934 Extracting 7B
+ a7193bcb1fb2 Downloading 2.097MB
+ 9661b918016b Downloading 4.194MB
+ 697c2f9afe54 Extracting 1B
+ d68e4f14dc32 Extracting 2B
+ 0f64bbecf1c8 Download complete 0B
+ ab3c28da242b Extracting 1B
+ a7193bcb1fb2 Downloading 4.194MB
+ ab3c28da242b Extracting 1B
+ a7193bcb1fb2 Downloading 6.291MB
+ 697c2f9afe54 Extracting 1B
+ 9661b918016b Downloading 6.634MB
+ 02203e3d6934 Extracting 7B
+ d68e4f14dc32 Extracting 3B
+ 5864e364268f Download complete 0B
+ ab3c28da242b Extracting 1B
+ d68e4f14dc32 Extracting 3B
+ 697c2f9afe54 Extracting 1B
+ a7193bcb1fb2 Downloading 9.437MB
+ 9661b918016b Download complete 0B
+ a7193bcb1fb2 Downloading 10.77MB
+ dfed3a5d50b9 Downloading 24.69kB
+ ab3c28da242b Extracting 2B
+ 697c2f9afe54 Extracting 1B
+ 02203e3d6934 Extracting 7B
+ d68e4f14dc32 Extracting 3B
+ 9661b918016b Extracting 1B
+ ab3c28da242b Extracting 2B
+ dfed3a5d50b9 Download complete 0B
+ a7193bcb1fb2 Download complete 0B
+ 697c2f9afe54 Extracting 1B
+ d68e4f14dc32 Extracting 3B
+ a7193bcb1fb2 Extracting 1B
+ 9661b918016b Extracting 1B
+ ab3c28da242b Extracting 2B
+ 02203e3d6934 Extracting 7B
+ a7193bcb1fb2 Extracting 1B
+ 697c2f9afe54 Extracting 1B
+ d68e4f14dc32 Extracting 3B
+ ab3c28da242b Extracting 2B
+ 8c562a277ca2 Download complete 0B
+ a7193bcb1fb2 Extracting 1B
+ 9661b918016b Extracting 1B
+ ab3c28da242b Extracting 2B
+ d68e4f14dc32 Extracting 3B
+ 697c2f9afe54 Extracting 1B
+ b08f8b45cd60 Download complete 0B
+ a7193bcb1fb2 Extracting 1B
+ 9661b918016b Extracting 1B
+ ab3c28da242b Extracting 2B
+ 02203e3d6934 Pull complete 0B
+ a7193bcb1fb2 Extracting 1B
+ 697c2f9afe54 Extracting 1B
+ d68e4f14dc32 Extracting 3B
+ ab3c28da242b Extracting 2B
+ 9661b918016b Extracting 1B
+ 697c2f9afe54 Extracting 1B
+ d68e4f14dc32 Extracting 3B
+ a7193bcb1fb2 Extracting 1B
+ ab3c28da242b Extracting 2B
+ 8be4b7271108 Extracting 1B
+ 697c2f9afe54 Extracting 2B
+ a7193bcb1fb2 Extracting 1B
+ d68e4f14dc32 Extracting 3B
+ 9661b918016b Extracting 1B
+ ab3c28da242b Extracting 2B
+ Image redis:7.4-alpine Pulled 
+ 697c2f9afe54 Extracting 2B
+ a7193bcb1fb2 Extracting 1B
+ d68e4f14dc32 Extracting 4B
+ 9661b918016b Extracting 1B
+ 8be4b7271108 Extracting 1B
+ ab3c28da242b Extracting 2B
+ 697c2f9afe54 Extracting 2B
+ a7193bcb1fb2 Extracting 1B
+ d68e4f14dc32 Extracting 4B
+ 9661b918016b Pull complete 0B
+ ab3c28da242b Extracting 3B
+ 697c2f9afe54 Extracting 2B
+ 8be4b7271108 Extracting 1B
+ ef4c3b81306e Extracting 1B
+ d68e4f14dc32 Extracting 4B
+ a7193bcb1fb2 Extracting 1B
+ ab3c28da242b Extracting 3B
+ 697c2f9afe54 Extracting 2B
+ a7193bcb1fb2 Extracting 2B
+ ab3c28da242b Extracting 3B
+ ef4c3b81306e Extracting 1B
+ d68e4f14dc32 Extracting 4B
+ a7193bcb1fb2 Extracting 2B
+ 697c2f9afe54 Extracting 2B
+ ab3c28da242b Extracting 3B
+ 8be4b7271108 Extracting 1B
+ d68e4f14dc32 Extracting 4B
+ a7193bcb1fb2 Extracting 2B
+ ef4c3b81306e Extracting 1B
+ ab3c28da242b Extracting 3B
+ d68e4f14dc32 Extracting 4B
+ 697c2f9afe54 Extracting 2B
+ ef4c3b81306e Extracting 1B
+ a7193bcb1fb2 Extracting 2B
+ ab3c28da242b Extracting 3B
+ 8be4b7271108 Extracting 1B
+ d68e4f14dc32 Extracting 4B
+ 697c2f9afe54 Extracting 2B
+ a7193bcb1fb2 Extracting 2B
+ ef4c3b81306e Pull complete 0B
+ ab3c28da242b Extracting 3B
+ dfecceb8fdfa Extracting 1B
+ d68e4f14dc32 Extracting 4B
+ 697c2f9afe54 Extracting 2B
+ dfecceb8fdfa Extracting 1B
+ 8be4b7271108 Extracting 1B
+ a7193bcb1fb2 Extracting 2B
+ d68e4f14dc32 Extracting 4B
+ 697c2f9afe54 Extracting 3B
+ ab3c28da242b Extracting 3B
+ a7193bcb1fb2 Pull complete 0B
+ ab3c28da242b Extracting 3B
+ dfecceb8fdfa Extracting 1B
+ d68e4f14dc32 Extracting 4B
+ 697c2f9afe54 Extracting 3B
+ 8be4b7271108 Extracting 2B
+ ab3c28da242b Extracting 3B
+ dfecceb8fdfa Extracting 1B
+ 697c2f9afe54 Extracting 3B
+ d68e4f14dc32 Extracting 5B
+ dfecceb8fdfa Extracting 1B
+ 697c2f9afe54 Extracting 3B
+ ab3c28da242b Extracting 4B
+ 8be4b7271108 Extracting 2B
+ d68e4f14dc32 Extracting 5B
+ Image prom/node-exporter:v1.8.2 Pulled 
+ dfecceb8fdfa Extracting 1B
+ ab3c28da242b Extracting 4B
+ 697c2f9afe54 Extracting 3B
+ d68e4f14dc32 Extracting 5B
+ dfecceb8fdfa Extracting 1B
+ 8be4b7271108 Extracting 2B
+ 697c2f9afe54 Extracting 3B
+ ab3c28da242b Extracting 4B
+ d68e4f14dc32 Extracting 5B
+ dfecceb8fdfa Extracting 1B
+ ab3c28da242b Extracting 4B
+ 697c2f9afe54 Extracting 3B
+ d68e4f14dc32 Extracting 5B
+ 8be4b7271108 Extracting 2B
+ dfecceb8fdfa Extracting 1B
+ ab3c28da242b Extracting 4B
+ 697c2f9afe54 Pull complete 0B
+ d68e4f14dc32 Extracting 5B
+ dfecceb8fdfa Extracting 1B
+ ab3c28da242b Extracting 4B
+ 27aac892fbe9 Pull complete 0B
+ 8be4b7271108 Extracting 2B
+ d68e4f14dc32 Extracting 5B
+ dfecceb8fdfa Extracting 1B
+ ab3c28da242b Extracting 4B
+ d68e4f14dc32 Extracting 5B
+ 8be4b7271108 Extracting 2B
+ 5c5751833485 Pull complete 0B
+ ab3c28da242b Extracting 4B
+ dfecceb8fdfa Extracting 2B
+ 8be4b7271108 Extracting 2B
+ d68e4f14dc32 Extracting 5B
+ dfecceb8fdfa Extracting 2B
+ ab3c28da242b Extracting 4B
+ 8be4b7271108 Extracting 3B
+ d68e4f14dc32 Extracting 5B
+ 4f4fb700ef54 Pull complete 0B
+ dfecceb8fdfa Extracting 2B
+ ab3c28da242b Extracting 4B
+ d68e4f14dc32 Extracting 6B
+ 8be4b7271108 Extracting 3B
+ dfecceb8fdfa Extracting 2B
+ ab3c28da242b Extracting 5B
+ d68e4f14dc32 Extracting 6B
+ dfecceb8fdfa Extracting 2B
+ 8be4b7271108 Extracting 3B
+ ab3c28da242b Extracting 5B
+ Image prom/alertmanager:v0.27.0 Pulled 
+ d68e4f14dc32 Extracting 6B
+ dfecceb8fdfa Extracting 2B
+ 8be4b7271108 Extracting 3B
+ ab3c28da242b Extracting 5B
+ d68e4f14dc32 Extracting 6B
+ 8be4b7271108 Extracting 3B
+ dfecceb8fdfa Extracting 2B
+ ab3c28da242b Extracting 5B
+ d68e4f14dc32 Extracting 6B
+ 8be4b7271108 Extracting 3B
+ dfecceb8fdfa Extracting 2B
+ ab3c28da242b Extracting 5B
+ d68e4f14dc32 Extracting 6B
+ dfecceb8fdfa Extracting 2B
+ ab3c28da242b Extracting 5B
+ 8be4b7271108 Extracting 3B
+ d68e4f14dc32 Extracting 6B
+ 8be4b7271108 Extracting 3B
+ dfecceb8fdfa Extracting 2B
+ ab3c28da242b Extracting 5B
+ d68e4f14dc32 Extracting 6B
+ ab3c28da242b Extracting 5B
+ dfecceb8fdfa Extracting 3B
+ 8be4b7271108 Extracting 3B
+ d68e4f14dc32 Extracting 6B
+ 8be4b7271108 Extracting 3B
+ dfecceb8fdfa Extracting 3B
+ ab3c28da242b Extracting 5B
+ d68e4f14dc32 Extracting 6B
+ 8be4b7271108 Extracting 4B
+ dfecceb8fdfa Extracting 3B
+ ab3c28da242b Extracting 5B
+ d68e4f14dc32 Extracting 7B
+ 369822488070 Extracting 1B
+ 8be4b7271108 Extracting 4B
+ dfecceb8fdfa Pull complete 0B
+ ab3c28da242b Extracting 6B
+ d68e4f14dc32 Extracting 7B
+ 6cd23b2ca52b Extracting 1B
+ 369822488070 Pull complete 0B
+ 8be4b7271108 Extracting 4B
+ ab3c28da242b Extracting 6B
+ d68e4f14dc32 Extracting 7B
+ 8be4b7271108 Extracting 4B
+ 6cd23b2ca52b Pull complete 0B
+ ab3c28da242b Extracting 6B
+ d68e4f14dc32 Extracting 7B
+ 2fea5a243a46 Pull complete 0B
+ 8be4b7271108 Extracting 4B
+ 90862d9f1aca Pull complete 0B
+ ab3c28da242b Extracting 6B
+ d68e4f14dc32 Extracting 7B
+ 8be4b7271108 Extracting 4B
+ ab3c28da242b Extracting 6B
+ d68e4f14dc32 Extracting 7B
+ Image ghcr.io/google/cadvisor:v0.60.6 Pulled 
+ 8be4b7271108 Extracting 4B
+ ab3c28da242b Extracting 6B
+ d68e4f14dc32 Extracting 7B
+ 8be4b7271108 Extracting 4B
+ ab3c28da242b Extracting 6B
+ d68e4f14dc32 Extracting 7B
+ ab3c28da242b Extracting 6B
+ 8be4b7271108 Extracting 4B
+ d68e4f14dc32 Extracting 7B
+ ab3c28da242b Extracting 6B
+ 8be4b7271108 Extracting 4B
+ d68e4f14dc32 Extracting 7B
+ 8be4b7271108 Extracting 5B
+ ab3c28da242b Extracting 6B
+ d68e4f14dc32 Extracting 8B
+ 8be4b7271108 Extracting 5B
+ ab3c28da242b Extracting 7B
+ d68e4f14dc32 Extracting 8B
+ 8be4b7271108 Extracting 5B
+ ab3c28da242b Extracting 7B
+ d68e4f14dc32 Extracting 8B
+ 8be4b7271108 Extracting 5B
+ ab3c28da242b Extracting 7B
+ d68e4f14dc32 Extracting 8B
+ 8be4b7271108 Extracting 5B
+ ab3c28da242b Extracting 7B
+ d68e4f14dc32 Extracting 8B
+ 8be4b7271108 Extracting 5B
+ ab3c28da242b Extracting 7B
+ d68e4f14dc32 Extracting 8B
+ 8be4b7271108 Extracting 5B
+ ab3c28da242b Extracting 7B
+ d68e4f14dc32 Extracting 8B
+ 8be4b7271108 Extracting 5B
+ ab3c28da242b Extracting 7B
+ d68e4f14dc32 Extracting 8B
+ ab3c28da242b Extracting 7B
+ 8be4b7271108 Extracting 5B
+ d68e4f14dc32 Extracting 8B
+ 8be4b7271108 Extracting 5B
+ ab3c28da242b Extracting 7B
+ d68e4f14dc32 Extracting 8B
+ 8be4b7271108 Extracting 6B
+ ab3c28da242b Extracting 7B
+ d68e4f14dc32 Extracting 9B
+ ab3c28da242b Extracting 8B
+ 8be4b7271108 Pull complete 0B
+ d68e4f14dc32 Extracting 9B
+ 8becc689631f Pull complete 0B
+ ceaeea15c1bf Extracting 1B
+ ab3c28da242b Extracting 8B
+ ceaeea15c1bf Pull complete 0B
+ 564720d6ed13 Extracting 1B
+ d68e4f14dc32 Extracting 9B
+ ab3c28da242b Extracting 8B
+ 564720d6ed13 Pull complete 0B
+ d68e4f14dc32 Extracting 9B
+ 1afe4a0d7329 Pull complete 0B
+ 1fd5d47e09da Pull complete 0B
+ bd55ccfa5aad Extracting 1B
+ ab3c28da242b Extracting 8B
+ 54f884861fc1 Extracting 1B
+ bd55ccfa5aad Pull complete 0B
+ d68e4f14dc32 Extracting 9B
+ ab3c28da242b Extracting 8B
+ b09316e948c6 Pull complete 0B
+ 54f884861fc1 Pull complete 0B
+ d68e4f14dc32 Extracting 9B
+ Image prom/prometheus:v2.54.1 Pulled 
+ ab3c28da242b Extracting 8B
+ d68e4f14dc32 Extracting 9B
+ ab3c28da242b Extracting 8B
+ d68e4f14dc32 Extracting 9B
+ ab3c28da242b Extracting 8B
+ d68e4f14dc32 Extracting 9B
+ ab3c28da242b Extracting 8B
+ d68e4f14dc32 Extracting 9B
+ ab3c28da242b Extracting 8B
+ d68e4f14dc32 Extracting 10B
+ e4892977d944 Extracting 1B
+ ab3c28da242b Pull complete 0B
+ d68e4f14dc32 Extracting 10B
+ e4892977d944 Extracting 1B
+ d68e4f14dc32 Extracting 10B
+ e4892977d944 Extracting 1B
+ d68e4f14dc32 Extracting 10B
+ e4892977d944 Extracting 1B
+ d68e4f14dc32 Extracting 10B
+ e4892977d944 Extracting 1B
+ d68e4f14dc32 Extracting 10B
+ e4892977d944 Extracting 1B
+ d68e4f14dc32 Extracting 10B
+ e4892977d944 Extracting 1B
+ d68e4f14dc32 Extracting 10B
+ e4892977d944 Extracting 1B
+ 5b2b0e42c692 Pull complete 0B
+ b6fcda863f21 Pull complete 0B
+ d68e4f14dc32 Pull complete 0B
+ 500aaa681781 Pull complete 0B
+ e4892977d944 Extracting 1B
+ 09852ea151b6 Pull complete 0B
+ 754dcd3183db Pull complete 0B
+ Image postgres:16.4-alpine Pulled 
+ e4892977d944 Extracting 1B
+ e4892977d944 Extracting 1B
+ e4892977d944 Extracting 2B
+ e4892977d944 Extracting 2B
+ e4892977d944 Extracting 2B
+ e4892977d944 Extracting 2B
+ e4892977d944 Extracting 2B
+ e4892977d944 Extracting 2B
+ e4892977d944 Extracting 2B
+ e4892977d944 Extracting 2B
+ e4892977d944 Extracting 2B
+ e4892977d944 Extracting 2B
+ e4892977d944 Extracting 3B
+ e4892977d944 Extracting 3B
+ e4892977d944 Extracting 3B
+ e4892977d944 Extracting 3B
+ e4892977d944 Extracting 3B
+ e4892977d944 Extracting 3B
+ e4892977d944 Extracting 3B
+ e4892977d944 Extracting 3B
+ e4892977d944 Extracting 3B
+ e4892977d944 Extracting 3B
+ ef2b3f3f597e Pull complete 0B
+ 27a3c8ebdfbf Pull complete 0B
+ e4892977d944 Pull complete 0B
+ Image grafana/grafana:11.2.0 Pulled 
+ Image ghcr.io/bhaveshsab/assetflow-web:latest Building 
+ Image ghcr.io/bhaveshsab/assetflow-api:latest Building 
+ Image ghcr.io/bhaveshsab/assetflow-migrate:latest Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.56kB done
+#1 DONE 0.0s
+
+#2 [nginx internal] load build definition from Dockerfile.nginx
+#2 transferring dockerfile: 1.51kB done
+#2 DONE 0.1s
+
+#3 [migrate internal] load build definition from Dockerfile.api
+#3 transferring dockerfile: 3.31kB done
+#3 DONE 0.1s
+
+#4 [migrate] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 DONE 2.0s
+
+#5 [api] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#5 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#5 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0B / 15.19MB 0.2s
+#5 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 9.44MB / 15.19MB 0.3s
+#5 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 15.19MB / 15.19MB 0.4s done
+#5 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315
+#5 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0.3s done
+#5 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0.3s done
+#5 DONE 0.7s
+
+#6 [migrate internal] load metadata for docker.io/library/node:22-bookworm-slim
+#6 ...
+
+#7 [nginx internal] load metadata for docker.io/library/node:22-alpine
+#7 DONE 2.0s
+
+#6 [migrate internal] load metadata for docker.io/library/node:22-bookworm-slim
+#6 DONE 2.0s
+
+#8 [nginx internal] load metadata for docker.io/library/nginx:1.27-alpine
+#8 DONE 2.1s
+
+#9 [migrate internal] load .dockerignore
+#9 transferring context: 310B done
+#9 DONE 0.0s
+
+#10 [migrate builder  1/11] FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#10 resolve docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e 0.0s done
+#10 ...
+
+#11 [migrate internal] load build context
+#11 transferring context: 1.02MB 0.2s done
+#11 DONE 0.3s
+
+#12 [nginx internal] load build context
+#12 transferring context: 4.36MB 0.5s done
+#12 DONE 0.6s
+
+#13 [nginx runtime 1/5] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#13 resolve docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 0.0s done
+#13 DONE 0.7s
+
+#10 [migrate builder  1/11] FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#10 sha256:08f88a020ab2aa499fe1285c8239510cdb62974eefd970cd5acad5a07137210e 0B / 448B 0.2s
+#10 sha256:3a21b1da1e879122821b091554e5218090a8978a64b42721cc9612e65ef243e4 0B / 50.00MB 0.2s
+#10 sha256:08f88a020ab2aa499fe1285c8239510cdb62974eefd970cd5acad5a07137210e 448B / 448B 0.4s done
+#10 sha256:08f88a020ab2aa499fe1285c8239510cdb62974eefd970cd5acad5a07137210e 448B / 448B 0.4s done
+#10 sha256:3a21b1da1e879122821b091554e5218090a8978a64b42721cc9612e65ef243e4 3.15MB / 50.00MB 0.5s
+#10 sha256:9fb583cfce918342f95eb37ced36585d1e619d57753d5866acdebc7b86930e02 1.71MB / 1.71MB 0.3s done
+#10 sha256:3a21b1da1e879122821b091554e5218090a8978a64b42721cc9612e65ef243e4 10.49MB / 50.00MB 0.6s
+#10 sha256:9fb583cfce918342f95eb37ced36585d1e619d57753d5866acdebc7b86930e02 1.71MB / 1.71MB 0.3s done
+#10 sha256:a76610da949385a14f92836dcb9219d93795bf95be19e838f824337ce93202fd 3.31kB / 3.31kB 0.2s done
+#10 sha256:3a21b1da1e879122821b091554e5218090a8978a64b42721cc9612e65ef243e4 28.31MB / 50.00MB 0.9s
+#10 sha256:a76610da949385a14f92836dcb9219d93795bf95be19e838f824337ce93202fd 3.31kB / 3.31kB 0.2s done
+#10 sha256:4f533ded413922a274cb1da49863b31e97ccade8007d1238b7644a7534bc3200 0B / 28.25MB 0.2s
+#10 sha256:3a21b1da1e879122821b091554e5218090a8978a64b42721cc9612e65ef243e4 33.55MB / 50.00MB 1.1s
+#10 sha256:4f533ded413922a274cb1da49863b31e97ccade8007d1238b7644a7534bc3200 2.10MB / 28.25MB 0.3s
+#10 sha256:4f533ded413922a274cb1da49863b31e97ccade8007d1238b7644a7534bc3200 9.44MB / 28.25MB 0.5s
+#10 sha256:3a21b1da1e879122821b091554e5218090a8978a64b42721cc9612e65ef243e4 45.09MB / 50.00MB 1.4s
+#10 sha256:4f533ded413922a274cb1da49863b31e97ccade8007d1238b7644a7534bc3200 14.68MB / 28.25MB 0.6s
+#10 sha256:3a21b1da1e879122821b091554e5218090a8978a64b42721cc9612e65ef243e4 50.00MB / 50.00MB 1.4s done
+#10 sha256:4f533ded413922a274cb1da49863b31e97ccade8007d1238b7644a7534bc3200 28.25MB / 28.25MB 0.9s done
+#10 sha256:4f533ded413922a274cb1da49863b31e97ccade8007d1238b7644a7534bc3200 28.25MB / 28.25MB 0.9s done
+#10 extracting sha256:4f533ded413922a274cb1da49863b31e97ccade8007d1238b7644a7534bc3200
+#10 ...
+
+#13 [nginx runtime 1/5] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#13 sha256:39c2ddfd6010082a4a646e7ca44e95aca9bf3eaebc00f17f7ccc2954004f2a7d 15.52MB / 15.52MB 0.6s done
+#13 sha256:34a64644b756511a2e217f0508e11d1a572085d66cd6dc9a555a082ad49a3102 1.40kB / 1.40kB 0.2s done
+#13 sha256:197eb75867ef4fcecd4724f17b0972ab0489436860a594a9445f8eaff8155053 1.21kB / 1.21kB 0.4s done
+#13 sha256:81bd8ed7ec6789b0cb7f1b47ee731c522f6dba83201ec73cd6bca1350f582948 0B / 402B 0.5s
+#13 sha256:d7e5070240863957ebb0b5a44a5729963c3462666baa2947d00628cb5f2d5773 955B / 955B 0.6s done
+#13 sha256:b464cfdf2a6319875aeb27359ec549790ce14d8214fcb16ef915e4530e5ed235 629B / 629B 0.5s done
+#13 sha256:61ca4f733c802afd9e05a32f0de0361b6d713b8b53292dc15fb093229f648674 1.79MB / 1.79MB 0.3s done
+#13 sha256:f18232174bc91741fdf3da96d85011092101a032a93a388b79e99e69c2d5c870 3.64MB / 3.64MB 0.3s done
+#13 extracting sha256:f18232174bc91741fdf3da96d85011092101a032a93a388b79e99e69c2d5c870 0.3s done
+#13 extracting sha256:61ca4f733c802afd9e05a32f0de0361b6d713b8b53292dc15fb093229f648674
+#13 extracting sha256:61ca4f733c802afd9e05a32f0de0361b6d713b8b53292dc15fb093229f648674 0.3s done
+#13 DONE 3.9s
+
+#14 [nginx spa 1/6] FROM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+#14 resolve docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 0.0s done
+#14 sha256:b010ad9adf5f04721b3d939e2f79006fb3dd308516cd46b158ea4a160e6b619b 443B / 443B 0.2s done
+#14 sha256:34f7e5454db8005f1bf9cb55b9ae2c677913e09b69ffe9ff96b079a45ccc01ec 1.26MB / 1.26MB 0.3s done
+#14 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 56.41MB / 56.41MB 1.6s done
+#14 sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1 3.87MB / 3.87MB 0.5s done
+#14 extracting sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1 0.4s done
+#14 extracting sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae
+#14 ...
+
+#13 [nginx runtime 1/5] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#13 extracting sha256:b464cfdf2a6319875aeb27359ec549790ce14d8214fcb16ef915e4530e5ed235 0.0s done
+#13 extracting sha256:d7e5070240863957ebb0b5a44a5729963c3462666baa2947d00628cb5f2d5773 0.0s done
+#13 extracting sha256:81bd8ed7ec6789b0cb7f1b47ee731c522f6dba83201ec73cd6bca1350f582948 0.0s done
+#13 DONE 4.0s
+
+#13 [nginx runtime 1/5] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#13 extracting sha256:197eb75867ef4fcecd4724f17b0972ab0489436860a594a9445f8eaff8155053 0.0s done
+#13 extracting sha256:34a64644b756511a2e217f0508e11d1a572085d66cd6dc9a555a082ad49a3102 0.0s done
+#13 extracting sha256:39c2ddfd6010082a4a646e7ca44e95aca9bf3eaebc00f17f7ccc2954004f2a7d
+#13 extracting sha256:39c2ddfd6010082a4a646e7ca44e95aca9bf3eaebc00f17f7ccc2954004f2a7d 1.1s done
+#13 DONE 5.2s
+
+#10 [api builder  1/11] FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#10 extracting sha256:4f533ded413922a274cb1da49863b31e97ccade8007d1238b7644a7534bc3200 2.6s done
+#10 extracting sha256:a76610da949385a14f92836dcb9219d93795bf95be19e838f824337ce93202fd 0.1s done
+#10 extracting sha256:3a21b1da1e879122821b091554e5218090a8978a64b42721cc9612e65ef243e4
+#10 ...
+
+#14 [nginx spa 1/6] FROM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+#14 extracting sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 4.1s done
+#14 DONE 6.4s
+
+#14 [nginx spa 1/6] FROM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+#14 extracting sha256:34f7e5454db8005f1bf9cb55b9ae2c677913e09b69ffe9ff96b079a45ccc01ec 0.1s done
+#14 DONE 6.5s
+
+#15 [nginx runtime 2/5] RUN apk add --no-cache curl tzdata     && cp /usr/share/zoneinfo/UTC /etc/localtime     && echo "UTC" > /etc/timezone
+#15 1.236 fetch https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64/APKINDEX.tar.gz
+#15 ...
+
+#14 [nginx spa 1/6] FROM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+#14 extracting sha256:b010ad9adf5f04721b3d939e2f79006fb3dd308516cd46b158ea4a160e6b619b 0.0s done
+#14 DONE 6.5s
+
+#15 [nginx runtime 2/5] RUN apk add --no-cache curl tzdata     && cp /usr/share/zoneinfo/UTC /etc/localtime     && echo "UTC" > /etc/timezone
+#15 1.434 fetch https://dl-cdn.alpinelinux.org/alpine/v3.21/community/x86_64/APKINDEX.tar.gz
+#15 ...
+
+#16 [nginx spa 2/6] WORKDIR /app
+#16 DONE 0.2s
+
+#17 [nginx spa 3/6] COPY package.json package-lock.json ./
+#17 DONE 0.1s
+
+#18 [nginx spa 4/6] RUN npm ci
+#18 ...
+
+#15 [nginx runtime 2/5] RUN apk add --no-cache curl tzdata     && cp /usr/share/zoneinfo/UTC /etc/localtime     && echo "UTC" > /etc/timezone
+#15 2.222 OK: 45 MiB in 68 packages
+#15 DONE 2.6s
+
+#19 [nginx runtime 3/5] COPY infra/nginx/nginx.conf /etc/nginx/nginx.conf
+#19 DONE 0.2s
+
+#18 [nginx spa 4/6] RUN npm ci
+#18 ...
+
+#20 [nginx runtime 4/5] COPY infra/nginx/conf.d/ /etc/nginx/conf.d/
+#20 DONE 0.1s
+
+#18 [nginx spa 4/6] RUN npm ci
+#18 ...
+
+#10 [migrate builder  1/11] FROM docker.io/library/node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+#10 extracting sha256:3a21b1da1e879122821b091554e5218090a8978a64b42721cc9612e65ef243e4 3.3s done
+#10 extracting sha256:9fb583cfce918342f95eb37ced36585d1e619d57753d5866acdebc7b86930e02 0.1s done
+#10 extracting sha256:08f88a020ab2aa499fe1285c8239510cdb62974eefd970cd5acad5a07137210e 0.0s done
+#10 DONE 8.5s
+
+#21 [migrate builder  2/11] RUN apt-get update     && apt-get install -y --no-install-recommends python3 make g++     && rm -rf /var/lib/apt/lists/*
+#21 ...
+
+#22 [api runtime 2/9] RUN groupadd --system --gid 10001 assetflow     && useradd --system --uid 10001 --gid assetflow --home /app assetflow
+#22 0.693 useradd warning: assetflow's uid 10001 is greater than SYS_UID_MAX 999
+#22 DONE 0.8s
+
+#23 [api runtime 3/9] WORKDIR /app
+#23 DONE 0.1s
+
+#18 [nginx spa 4/6] RUN npm ci
+#18 ...
+
+#21 [migrate builder  2/11] RUN apt-get update     && apt-get install -y --no-install-recommends python3 make g++     && rm -rf /var/lib/apt/lists/*
+#21 1.096 Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+#21 1.112 Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+#21 1.114 Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+#21 1.289 Get:4 http://deb.debian.org/debian bookworm/main amd64 Packages [8790 kB]
+#21 1.469 Get:5 http://deb.debian.org/debian bookworm-updates/main amd64 Packages [6924 B]
+#21 1.693 Get:6 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages [396 kB]
+#21 3.173 Fetched 9435 kB in 2s (4526 kB/s)
+#21 3.173 Reading package lists...
+#21 4.358 Reading package lists...
+#21 5.381 Building dependency tree...
+#21 5.689 Reading state information...
+#21 6.079 The following additional packages will be installed:
+#21 6.080   binutils binutils-common binutils-x86-64-linux-gnu cpp cpp-12 g++-12 gcc
+#21 6.081   gcc-12 libasan8 libatomic1 libbinutils libc-dev-bin libc6-dev libcc1-0
+#21 6.081   libcrypt-dev libctf-nobfd0 libctf0 libexpat1 libgcc-12-dev libgomp1
+#21 6.081   libgprofng0 libgssapi-krb5-2 libisl23 libitm1 libjansson4 libk5crypto3
+#21 6.081   libkeyutils1 libkrb5-3 libkrb5support0 liblsan0 libmpc3 libmpfr6
+#21 6.081   libncursesw6 libnsl-dev libnsl2 libpython3-stdlib libpython3.11-minimal
+#21 6.082   libpython3.11-stdlib libquadmath0 libreadline8 libsqlite3-0 libssl3
+#21 6.082   libstdc++-12-dev libtirpc-common libtirpc-dev libtirpc3 libtsan2 libubsan1
+#21 6.083   linux-libc-dev media-types python3-minimal python3.11 python3.11-minimal
+#21 6.084   readline-common rpcsvc-proto
+#21 6.091 Suggested packages:
+#21 6.091   binutils-doc cpp-doc gcc-12-locales cpp-12-doc g++-multilib g++-12-multilib
+#21 6.091   gcc-12-doc gcc-multilib manpages-dev autoconf automake libtool flex bison
+#21 6.092   gdb gcc-doc gcc-12-multilib glibc-doc krb5-doc krb5-user libstdc++-12-doc
+#21 6.092   make-doc python3-doc python3-tk python3-venv python3.11-venv python3.11-doc
+#21 6.092   binfmt-support readline-doc
+#21 6.092 Recommended packages:
+#21 6.092   manpages manpages-dev libc-devtools krb5-locales libgpm2 ca-certificates
+#21 6.635 The following NEW packages will be installed:
+#21 6.635   binutils binutils-common binutils-x86-64-linux-gnu cpp cpp-12 g++ g++-12 gcc
+#21 6.635   gcc-12 libasan8 libatomic1 libbinutils libc-dev-bin libc6-dev libcc1-0
+#21 6.636   libcrypt-dev libctf-nobfd0 libctf0 libexpat1 libgcc-12-dev libgomp1
+#21 6.636   libgprofng0 libgssapi-krb5-2 libisl23 libitm1 libjansson4 libk5crypto3
+#21 6.637   libkeyutils1 libkrb5-3 libkrb5support0 liblsan0 libmpc3 libmpfr6
+#21 6.637   libncursesw6 libnsl-dev libnsl2 libpython3-stdlib libpython3.11-minimal
+#21 6.638   libpython3.11-stdlib libquadmath0 libreadline8 libsqlite3-0 libssl3
+#21 6.638   libstdc++-12-dev libtirpc-common libtirpc-dev libtirpc3 libtsan2 libubsan1
+#21 6.639   linux-libc-dev make media-types python3 python3-minimal python3.11
+#21 6.639   python3.11-minimal readline-common rpcsvc-proto
+#21 6.690 0 upgraded, 58 newly installed, 0 to remove and 0 not upgraded.
+#21 6.690 Need to get 73.5 MB of archives.
+#21 6.690 After this operation, 294 MB of additional disk space will be used.
+#21 6.690 Get:1 http://deb.debian.org/debian-security bookworm-security/main amd64 libssl3 amd64 3.0.22-1~deb12u2 [2040 kB]
+#21 6.722 Get:2 http://deb.debian.org/debian-security bookworm-security/main amd64 libpython3.11-minimal amd64 3.11.2-6+deb12u9 [821 kB]
+#21 6.729 Get:3 http://deb.debian.org/debian-security bookworm-security/main amd64 libexpat1 amd64 2.5.0-1+deb12u6 [111 kB]
+#21 6.730 Get:4 http://deb.debian.org/debian-security bookworm-security/main amd64 python3.11-minimal amd64 3.11.2-6+deb12u9 [2055 kB]
+#21 6.746 Get:5 http://deb.debian.org/debian bookworm/main amd64 python3-minimal amd64 3.11.2-1+b1 [26.3 kB]
+#21 6.747 Get:6 http://deb.debian.org/debian bookworm/main amd64 media-types all 10.0.0 [26.1 kB]
+#21 6.748 Get:7 http://deb.debian.org/debian bookworm/main amd64 libncursesw6 amd64 6.4-4 [134 kB]
+#21 6.750 Get:8 http://deb.debian.org/debian bookworm/main amd64 libkrb5support0 amd64 1.20.1-2+deb12u5 [33.2 kB]
+#21 6.751 Get:9 http://deb.debian.org/debian bookworm/main amd64 libk5crypto3 amd64 1.20.1-2+deb12u5 [79.7 kB]
+#21 6.752 Get:10 http://deb.debian.org/debian bookworm/main amd64 libkeyutils1 amd64 1.6.3-2 [8808 B]
+#21 6.752 Get:11 http://deb.debian.org/debian bookworm/main amd64 libkrb5-3 amd64 1.20.1-2+deb12u5 [332 kB]
+#21 6.756 Get:12 http://deb.debian.org/debian bookworm/main amd64 libgssapi-krb5-2 amd64 1.20.1-2+deb12u5 [135 kB]
+#21 6.758 Get:13 http://deb.debian.org/debian bookworm/main amd64 libtirpc-common all 1.3.3+ds-1 [14.0 kB]
+#21 6.758 Get:14 http://deb.debian.org/debian bookworm/main amd64 libtirpc3 amd64 1.3.3+ds-1 [85.2 kB]
+#21 6.760 Get:15 http://deb.debian.org/debian bookworm/main amd64 libnsl2 amd64 1.3.0-2 [39.5 kB]
+#21 6.761 Get:16 http://deb.debian.org/debian bookworm/main amd64 readline-common all 8.2-1.3 [69.0 kB]
+#21 6.762 Get:17 http://deb.debian.org/debian bookworm/main amd64 libreadline8 amd64 8.2-1.3 [166 kB]
+#21 6.764 Get:18 http://deb.debian.org/debian bookworm/main amd64 libsqlite3-0 amd64 3.40.1-2+deb12u2 [839 kB]
+#21 6.771 Get:19 http://deb.debian.org/debian-security bookworm-security/main amd64 libpython3.11-stdlib amd64 3.11.2-6+deb12u9 [1798 kB]
+#21 6.786 Get:20 http://deb.debian.org/debian-security bookworm-security/main amd64 python3.11 amd64 3.11.2-6+deb12u9 [575 kB]
+#21 6.791 Get:21 http://deb.debian.org/debian bookworm/main amd64 libpython3-stdlib amd64 3.11.2-1+b1 [9312 B]
+#21 6.791 Get:22 http://deb.debian.org/debian bookworm/main amd64 python3 amd64 3.11.2-1+b1 [26.3 kB]
+#21 6.792 Get:23 http://deb.debian.org/debian bookworm/main amd64 binutils-common amd64 2.40-2 [2487 kB]
+#21 6.815 Get:24 http://deb.debian.org/debian bookworm/main amd64 libbinutils amd64 2.40-2 [572 kB]
+#21 6.822 Get:25 http://deb.debian.org/debian bookworm/main amd64 libctf-nobfd0 amd64 2.40-2 [153 kB]
+#21 6.824 Get:26 http://deb.debian.org/debian bookworm/main amd64 libctf0 amd64 2.40-2 [89.8 kB]
+#21 6.825 Get:27 http://deb.debian.org/debian bookworm/main amd64 libgprofng0 amd64 2.40-2 [812 kB]
+#21 6.834 Get:28 http://deb.debian.org/debian bookworm/main amd64 libjansson4 amd64 2.14-2 [40.8 kB]
+#21 6.836 Get:29 http://deb.debian.org/debian bookworm/main amd64 binutils-x86-64-linux-gnu amd64 2.40-2 [2246 kB]
+#21 6.877 Get:30 http://deb.debian.org/debian bookworm/main amd64 binutils amd64 2.40-2 [65.0 kB]
+#21 6.878 Get:31 http://deb.debian.org/debian bookworm/main amd64 libisl23 amd64 0.25-1.1 [683 kB]
+#21 6.885 Get:32 http://deb.debian.org/debian bookworm/main amd64 libmpfr6 amd64 4.2.0-1 [701 kB]
+#21 6.892 Get:33 http://deb.debian.org/debian bookworm/main amd64 libmpc3 amd64 1.3.1-1 [51.5 kB]
+#21 6.892 Get:34 http://deb.debian.org/debian bookworm/main amd64 cpp-12 amd64 12.2.0-14+deb12u1 [9768 kB]
+#21 7.033 Get:35 http://deb.debian.org/debian bookworm/main amd64 cpp amd64 4:12.2.0-3 [6836 B]
+#21 7.033 Get:36 http://deb.debian.org/debian bookworm/main amd64 libcc1-0 amd64 12.2.0-14+deb12u1 [41.7 kB]
+#21 7.036 Get:37 http://deb.debian.org/debian bookworm/main amd64 libgomp1 amd64 12.2.0-14+deb12u1 [116 kB]
+#21 7.039 Get:38 http://deb.debian.org/debian bookworm/main amd64 libitm1 amd64 12.2.0-14+deb12u1 [26.1 kB]
+#21 7.043 Get:39 http://deb.debian.org/debian bookworm/main amd64 libatomic1 amd64 12.2.0-14+deb12u1 [9376 B]
+#21 7.044 Get:40 http://deb.debian.org/debian bookworm/main amd64 libasan8 amd64 12.2.0-14+deb12u1 [2193 kB]
+#21 7.071 Get:41 http://deb.debian.org/debian bookworm/main amd64 liblsan0 amd64 12.2.0-14+deb12u1 [969 kB]
+#21 7.080 Get:42 http://deb.debian.org/debian bookworm/main amd64 libtsan2 amd64 12.2.0-14+deb12u1 [2197 kB]
+#21 7.100 Get:43 http://deb.debian.org/debian bookworm/main amd64 libubsan1 amd64 12.2.0-14+deb12u1 [883 kB]
+#21 7.109 Get:44 http://deb.debian.org/debian bookworm/main amd64 libquadmath0 amd64 12.2.0-14+deb12u1 [145 kB]
+#21 7.112 Get:45 http://deb.debian.org/debian bookworm/main amd64 libgcc-12-dev amd64 12.2.0-14+deb12u1 [2437 kB]
+#21 7.141 Get:46 http://deb.debian.org/debian bookworm/main amd64 gcc-12 amd64 12.2.0-14+deb12u1 [19.3 MB]
+#21 7.357 Get:47 http://deb.debian.org/debian bookworm/main amd64 gcc amd64 4:12.2.0-3 [5216 B]
+#21 7.357 Get:48 http://deb.debian.org/debian-security bookworm-security/main amd64 libc-dev-bin amd64 2.36-9+deb12u15 [48.4 kB]
+#21 7.363 Get:49 http://deb.debian.org/debian-security bookworm-security/main amd64 linux-libc-dev amd64 6.1.195-1 [2563 kB]
+#21 7.384 Get:50 http://deb.debian.org/debian bookworm/main amd64 libcrypt-dev amd64 1:4.4.33-2 [118 kB]
+#21 7.389 Get:51 http://deb.debian.org/debian bookworm/main amd64 libtirpc-dev amd64 1.3.3+ds-1 [191 kB]
+#21 7.394 Get:52 http://deb.debian.org/debian bookworm/main amd64 libnsl-dev amd64 1.3.0-2 [66.4 kB]
+#21 7.395 Get:53 http://deb.debian.org/debian bookworm/main amd64 rpcsvc-proto amd64 1.4.3-1 [63.3 kB]
+#21 7.400 Get:54 http://deb.debian.org/debian-security bookworm-security/main amd64 libc6-dev amd64 2.36-9+deb12u15 [1904 kB]
+#21 7.429 Get:55 http://deb.debian.org/debian bookworm/main amd64 libstdc++-12-dev amd64 12.2.0-14+deb12u1 [2047 kB]
+#21 7.452 Get:56 http://deb.debian.org/debian bookworm/main amd64 g++-12 amd64 12.2.0-14+deb12u1 [10.7 MB]
+#21 7.568 Get:57 http://deb.debian.org/debian bookworm/main amd64 g++ amd64 4:12.2.0-3 [1356 B]
+#21 7.569 Get:58 http://deb.debian.org/debian bookworm/main amd64 make amd64 4.3-4.1 [396 kB]
+#21 8.087 debconf: delaying package configuration, since apt-utils is not installed
+#21 8.180 Fetched 73.5 MB in 1s (80.2 MB/s)
+#21 8.322 Selecting previously unselected package libssl3:amd64.
+#21 8.322 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 6096 files and directories currently installed.)
+#21 8.385 Preparing to unpack .../libssl3_3.0.22-1~deb12u2_amd64.deb ...
+#21 8.406 Unpacking libssl3:amd64 (3.0.22-1~deb12u2) ...
+#21 8.779 Selecting previously unselected package libpython3.11-minimal:amd64.
+#21 8.781 Preparing to unpack .../libpython3.11-minimal_3.11.2-6+deb12u9_amd64.deb ...
+#21 8.792 Unpacking libpython3.11-minimal:amd64 (3.11.2-6+deb12u9) ...
+#21 9.028 Selecting previously unselected package libexpat1:amd64.
+#21 9.028 Preparing to unpack .../libexpat1_2.5.0-1+deb12u6_amd64.deb ...
+#21 9.037 Unpacking libexpat1:amd64 (2.5.0-1+deb12u6) ...
+#21 9.134 Selecting previously unselected package python3.11-minimal.
+#21 9.138 Preparing to unpack .../python3.11-minimal_3.11.2-6+deb12u9_amd64.deb ...
+#21 9.157 Unpacking python3.11-minimal (3.11.2-6+deb12u9) ...
+#21 9.533 Setting up libssl3:amd64 (3.0.22-1~deb12u2) ...
+#21 9.556 Setting up libpython3.11-minimal:amd64 (3.11.2-6+deb12u9) ...
+#21 9.593 Setting up libexpat1:amd64 (2.5.0-1+deb12u6) ...
+#21 9.622 Setting up python3.11-minimal (3.11.2-6+deb12u9) ...
+#21 11.01 Selecting previously unselected package python3-minimal.
+#21 11.01 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 6424 files and directories currently installed.)
+#21 11.02 Preparing to unpack .../00-python3-minimal_3.11.2-1+b1_amd64.deb ...
+#21 11.03 Unpacking python3-minimal (3.11.2-1+b1) ...
+#21 11.12 Selecting previously unselected package media-types.
+#21 11.12 Preparing to unpack .../01-media-types_10.0.0_all.deb ...
+#21 11.15 Unpacking media-types (10.0.0) ...
+#21 11.25 Selecting previously unselected package libncursesw6:amd64.
+#21 11.25 Preparing to unpack .../02-libncursesw6_6.4-4_amd64.deb ...
+#21 11.26 Unpacking libncursesw6:amd64 (6.4-4) ...
+#21 11.35 Selecting previously unselected package libkrb5support0:amd64.
+#21 11.35 Preparing to unpack .../03-libkrb5support0_1.20.1-2+deb12u5_amd64.deb ...
+#21 11.36 Unpacking libkrb5support0:amd64 (1.20.1-2+deb12u5) ...
+#21 11.47 Selecting previously unselected package libk5crypto3:amd64.
+#21 11.47 Preparing to unpack .../04-libk5crypto3_1.20.1-2+deb12u5_amd64.deb ...
+#21 11.47 Unpacking libk5crypto3:amd64 (1.20.1-2+deb12u5) ...
+#21 11.56 Selecting previously unselected package libkeyutils1:amd64.
+#21 11.56 Preparing to unpack .../05-libkeyutils1_1.6.3-2_amd64.deb ...
+#21 11.57 Unpacking libkeyutils1:amd64 (1.6.3-2) ...
+#21 11.62 Selecting previously unselected package libkrb5-3:amd64.
+#21 11.62 Preparing to unpack .../06-libkrb5-3_1.20.1-2+deb12u5_amd64.deb ...
+#21 11.63 Unpacking libkrb5-3:amd64 (1.20.1-2+deb12u5) ...
+#21 11.74 Selecting previously unselected package libgssapi-krb5-2:amd64.
+#21 11.75 Preparing to unpack .../07-libgssapi-krb5-2_1.20.1-2+deb12u5_amd64.deb ...
+#21 11.76 Unpacking libgssapi-krb5-2:amd64 (1.20.1-2+deb12u5) ...
+#21 11.88 Selecting previously unselected package libtirpc-common.
+#21 11.88 Preparing to unpack .../08-libtirpc-common_1.3.3+ds-1_all.deb ...
+#21 11.89 Unpacking libtirpc-common (1.3.3+ds-1) ...
+#21 11.96 Selecting previously unselected package libtirpc3:amd64.
+#21 11.97 Preparing to unpack .../09-libtirpc3_1.3.3+ds-1_amd64.deb ...
+#21 11.98 Unpacking libtirpc3:amd64 (1.3.3+ds-1) ...
+#21 12.08 Selecting previously unselected package libnsl2:amd64.
+#21 12.08 Preparing to unpack .../10-libnsl2_1.3.0-2_amd64.deb ...
+#21 12.09 Unpacking libnsl2:amd64 (1.3.0-2) ...
+#21 12.18 Selecting previously unselected package readline-common.
+#21 12.18 Preparing to unpack .../11-readline-common_8.2-1.3_all.deb ...
+#21 12.19 Unpacking readline-common (8.2-1.3) ...
+#21 12.27 Selecting previously unselected package libreadline8:amd64.
+#21 12.28 Preparing to unpack .../12-libreadline8_8.2-1.3_amd64.deb ...
+#21 12.29 Unpacking libreadline8:amd64 (8.2-1.3) ...
+#21 12.37 Selecting previously unselected package libsqlite3-0:amd64.
+#21 12.37 Preparing to unpack .../13-libsqlite3-0_3.40.1-2+deb12u2_amd64.deb ...
+#21 12.39 Unpacking libsqlite3-0:amd64 (3.40.1-2+deb12u2) ...
+#21 12.53 Selecting previously unselected package libpython3.11-stdlib:amd64.
+#21 12.53 Preparing to unpack .../14-libpython3.11-stdlib_3.11.2-6+deb12u9_amd64.deb ...
+#21 12.55 Unpacking libpython3.11-stdlib:amd64 (3.11.2-6+deb12u9) ...
+#21 12.98 Selecting previously unselected package python3.11.
+#21 12.98 Preparing to unpack .../15-python3.11_3.11.2-6+deb12u9_amd64.deb ...
+#21 12.99 Unpacking python3.11 (3.11.2-6+deb12u9) ...
+#21 13.10 Selecting previously unselected package libpython3-stdlib:amd64.
+#21 13.10 Preparing to unpack .../16-libpython3-stdlib_3.11.2-1+b1_amd64.deb ...
+#21 13.11 Unpacking libpython3-stdlib:amd64 (3.11.2-1+b1) ...
+#21 13.19 Setting up python3-minimal (3.11.2-1+b1) ...
+#21 13.73 Selecting previously unselected package python3.
+#21 13.73 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 6932 files and directories currently installed.)
+#21 13.79 Preparing to unpack .../00-python3_3.11.2-1+b1_amd64.deb ...
+#21 13.85 Unpacking python3 (3.11.2-1+b1) ...
+#21 13.93 Selecting previously unselected package binutils-common:amd64.
+#21 13.93 Preparing to unpack .../01-binutils-common_2.40-2_amd64.deb ...
+#21 13.94 Unpacking binutils-common:amd64 (2.40-2) ...
+#21 14.40 Selecting previously unselected package libbinutils:amd64.
+#21 14.41 Preparing to unpack .../02-libbinutils_2.40-2_amd64.deb ...
+#21 14.41 Unpacking libbinutils:amd64 (2.40-2) ...
+#21 14.57 Selecting previously unselected package libctf-nobfd0:amd64.
+#21 14.57 Preparing to unpack .../03-libctf-nobfd0_2.40-2_amd64.deb ...
+#21 14.58 Unpacking libctf-nobfd0:amd64 (2.40-2) ...
+#21 14.67 Selecting previously unselected package libctf0:amd64.
+#21 14.67 Preparing to unpack .../04-libctf0_2.40-2_amd64.deb ...
+#21 14.68 Unpacking libctf0:amd64 (2.40-2) ...
+#21 14.75 Selecting previously unselected package libgprofng0:amd64.
+#21 14.75 Preparing to unpack .../05-libgprofng0_2.40-2_amd64.deb ...
+#21 14.76 Unpacking libgprofng0:amd64 (2.40-2) ...
+#21 14.94 Selecting previously unselected package libjansson4:amd64.
+#21 14.94 Preparing to unpack .../06-libjansson4_2.14-2_amd64.deb ...
+#21 14.95 Unpacking libjansson4:amd64 (2.14-2) ...
+#21 15.01 Selecting previously unselected package binutils-x86-64-linux-gnu.
+#21 15.01 Preparing to unpack .../07-binutils-x86-64-linux-gnu_2.40-2_amd64.deb ...
+#21 15.02 Unpacking binutils-x86-64-linux-gnu (2.40-2) ...
+#21 15.42 Selecting previously unselected package binutils.
+#21 15.42 Preparing to unpack .../08-binutils_2.40-2_amd64.deb ...
+#21 15.43 Unpacking binutils (2.40-2) ...
+#21 15.54 Selecting previously unselected package libisl23:amd64.
+#21 15.55 Preparing to unpack .../09-libisl23_0.25-1.1_amd64.deb ...
+#21 15.55 Unpacking libisl23:amd64 (0.25-1.1) ...
+#21 15.74 Selecting previously unselected package libmpfr6:amd64.
+#21 15.74 Preparing to unpack .../10-libmpfr6_4.2.0-1_amd64.deb ...
+#21 15.75 Unpacking libmpfr6:amd64 (4.2.0-1) ...
+#21 15.87 Selecting previously unselected package libmpc3:amd64.
+#21 15.87 Preparing to unpack .../11-libmpc3_1.3.1-1_amd64.deb ...
+#21 15.88 Unpacking libmpc3:amd64 (1.3.1-1) ...
+#21 15.94 Selecting previously unselected package cpp-12.
+#21 15.94 Preparing to unpack .../12-cpp-12_12.2.0-14+deb12u1_amd64.deb ...
+#21 15.95 Unpacking cpp-12 (12.2.0-14+deb12u1) ...
+#21 ...
+
+#18 [nginx spa 4/6] RUN npm ci
+#18 7.780 npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+#18 15.00 npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+#18 ...
+
+#21 [migrate builder  2/11] RUN apt-get update     && apt-get install -y --no-install-recommends python3 make g++     && rm -rf /var/lib/apt/lists/*
+#21 17.09 Selecting previously unselected package cpp.
+#21 17.09 Preparing to unpack .../13-cpp_4%3a12.2.0-3_amd64.deb ...
+#21 17.10 Unpacking cpp (4:12.2.0-3) ...
+#21 17.15 Selecting previously unselected package libcc1-0:amd64.
+#21 17.15 Preparing to unpack .../14-libcc1-0_12.2.0-14+deb12u1_amd64.deb ...
+#21 17.16 Unpacking libcc1-0:amd64 (12.2.0-14+deb12u1) ...
+#21 17.24 Selecting previously unselected package libgomp1:amd64.
+#21 17.24 Preparing to unpack .../15-libgomp1_12.2.0-14+deb12u1_amd64.deb ...
+#21 17.25 Unpacking libgomp1:amd64 (12.2.0-14+deb12u1) ...
+#21 17.33 Selecting previously unselected package libitm1:amd64.
+#21 17.33 Preparing to unpack .../16-libitm1_12.2.0-14+deb12u1_amd64.deb ...
+#21 17.34 Unpacking libitm1:amd64 (12.2.0-14+deb12u1) ...
+#21 17.42 Selecting previously unselected package libatomic1:amd64.
+#21 17.42 Preparing to unpack .../17-libatomic1_12.2.0-14+deb12u1_amd64.deb ...
+#21 17.43 Unpacking libatomic1:amd64 (12.2.0-14+deb12u1) ...
+#21 17.50 Selecting previously unselected package libasan8:amd64.
+#21 17.50 Preparing to unpack .../18-libasan8_12.2.0-14+deb12u1_amd64.deb ...
+#21 17.51 Unpacking libasan8:amd64 (12.2.0-14+deb12u1) ...
+#21 17.91 Selecting previously unselected package liblsan0:amd64.
+#21 17.91 Preparing to unpack .../19-liblsan0_12.2.0-14+deb12u1_amd64.deb ...
+#21 17.92 Unpacking liblsan0:amd64 (12.2.0-14+deb12u1) ...
+#21 18.10 Selecting previously unselected package libtsan2:amd64.
+#21 18.10 Preparing to unpack .../20-libtsan2_12.2.0-14+deb12u1_amd64.deb ...
+#21 18.11 Unpacking libtsan2:amd64 (12.2.0-14+deb12u1) ...
+#21 18.49 Selecting previously unselected package libubsan1:amd64.
+#21 18.50 Preparing to unpack .../21-libubsan1_12.2.0-14+deb12u1_amd64.deb ...
+#21 18.51 Unpacking libubsan1:amd64 (12.2.0-14+deb12u1) ...
+#21 18.67 Selecting previously unselected package libquadmath0:amd64.
+#21 18.67 Preparing to unpack .../22-libquadmath0_12.2.0-14+deb12u1_amd64.deb ...
+#21 18.67 Unpacking libquadmath0:amd64 (12.2.0-14+deb12u1) ...
+#21 18.73 Selecting previously unselected package libgcc-12-dev:amd64.
+#21 18.73 Preparing to unpack .../23-libgcc-12-dev_12.2.0-14+deb12u1_amd64.deb ...
+#21 18.74 Unpacking libgcc-12-dev:amd64 (12.2.0-14+deb12u1) ...
+#21 19.10 Selecting previously unselected package gcc-12.
+#21 19.10 Preparing to unpack .../24-gcc-12_12.2.0-14+deb12u1_amd64.deb ...
+#21 19.11 Unpacking gcc-12 (12.2.0-14+deb12u1) ...
+#21 21.55 Selecting previously unselected package gcc.
+#21 21.55 Preparing to unpack .../25-gcc_4%3a12.2.0-3_amd64.deb ...
+#21 21.56 Unpacking gcc (4:12.2.0-3) ...
+#21 21.61 Selecting previously unselected package libc-dev-bin.
+#21 21.61 Preparing to unpack .../26-libc-dev-bin_2.36-9+deb12u15_amd64.deb ...
+#21 21.62 Unpacking libc-dev-bin (2.36-9+deb12u15) ...
+#21 21.67 Selecting previously unselected package linux-libc-dev:amd64.
+#21 21.67 Preparing to unpack .../27-linux-libc-dev_6.1.195-1_amd64.deb ...
+#21 21.68 Unpacking linux-libc-dev:amd64 (6.1.195-1) ...
+#21 22.04 Selecting previously unselected package libcrypt-dev:amd64.
+#21 22.05 Preparing to unpack .../28-libcrypt-dev_1%3a4.4.33-2_amd64.deb ...
+#21 22.09 Unpacking libcrypt-dev:amd64 (1:4.4.33-2) ...
+#21 22.16 Selecting previously unselected package libtirpc-dev:amd64.
+#21 22.16 Preparing to unpack .../29-libtirpc-dev_1.3.3+ds-1_amd64.deb ...
+#21 22.16 Unpacking libtirpc-dev:amd64 (1.3.3+ds-1) ...
+#21 22.23 Selecting previously unselected package libnsl-dev:amd64.
+#21 22.24 Preparing to unpack .../30-libnsl-dev_1.3.0-2_amd64.deb ...
+#21 22.24 Unpacking libnsl-dev:amd64 (1.3.0-2) ...
+#21 22.30 Selecting previously unselected package rpcsvc-proto.
+#21 22.30 Preparing to unpack .../31-rpcsvc-proto_1.4.3-1_amd64.deb ...
+#21 22.31 Unpacking rpcsvc-proto (1.4.3-1) ...
+#21 22.36 Selecting previously unselected package libc6-dev:amd64.
+#21 22.37 Preparing to unpack .../32-libc6-dev_2.36-9+deb12u15_amd64.deb ...
+#21 22.37 Unpacking libc6-dev:amd64 (2.36-9+deb12u15) ...
+#21 22.77 Selecting previously unselected package libstdc++-12-dev:amd64.
+#21 22.78 Preparing to unpack .../33-libstdc++-12-dev_12.2.0-14+deb12u1_amd64.deb ...
+#21 22.78 Unpacking libstdc++-12-dev:amd64 (12.2.0-14+deb12u1) ...
+#21 23.27 Selecting previously unselected package g++-12.
+#21 23.27 Preparing to unpack .../34-g++-12_12.2.0-14+deb12u1_amd64.deb ...
+#21 23.28 Unpacking g++-12 (12.2.0-14+deb12u1) ...
+#21 24.59 Selecting previously unselected package g++.
+#21 24.59 Preparing to unpack .../35-g++_4%3a12.2.0-3_amd64.deb ...
+#21 24.60 Unpacking g++ (4:12.2.0-3) ...
+#21 24.64 Selecting previously unselected package make.
+#21 24.65 Preparing to unpack .../36-make_4.3-4.1_amd64.deb ...
+#21 24.65 Unpacking make (4.3-4.1) ...
+#21 24.76 Setting up media-types (10.0.0) ...
+#21 24.79 Setting up libkeyutils1:amd64 (1.6.3-2) ...
+#21 24.81 Setting up libtirpc-common (1.3.3+ds-1) ...
+#21 24.83 Setting up libsqlite3-0:amd64 (3.40.1-2+deb12u2) ...
+#21 24.84 Setting up binutils-common:amd64 (2.40-2) ...
+#21 24.87 Setting up linux-libc-dev:amd64 (6.1.195-1) ...
+#21 24.89 Setting up libctf-nobfd0:amd64 (2.40-2) ...
+#21 24.91 Setting up libgomp1:amd64 (12.2.0-14+deb12u1) ...
+#21 24.92 Setting up libjansson4:amd64 (2.14-2) ...
+#21 24.94 Setting up libkrb5support0:amd64 (1.20.1-2+deb12u5) ...
+#21 24.96 Setting up rpcsvc-proto (1.4.3-1) ...
+#21 24.98 Setting up make (4.3-4.1) ...
+#21 25.00 Setting up libmpfr6:amd64 (4.2.0-1) ...
+#21 25.01 Setting up libquadmath0:amd64 (12.2.0-14+deb12u1) ...
+#21 25.03 Setting up libmpc3:amd64 (1.3.1-1) ...
+#21 25.05 Setting up libatomic1:amd64 (12.2.0-14+deb12u1) ...
+#21 25.06 Setting up libncursesw6:amd64 (6.4-4) ...
+#21 25.08 Setting up libk5crypto3:amd64 (1.20.1-2+deb12u5) ...
+#21 25.10 Setting up libubsan1:amd64 (12.2.0-14+deb12u1) ...
+#21 25.11 Setting up libcrypt-dev:amd64 (1:4.4.33-2) ...
+#21 25.14 Setting up libasan8:amd64 (12.2.0-14+deb12u1) ...
+#21 25.15 Setting up libkrb5-3:amd64 (1.20.1-2+deb12u5) ...
+#21 25.17 Setting up libtsan2:amd64 (12.2.0-14+deb12u1) ...
+#21 25.19 Setting up libbinutils:amd64 (2.40-2) ...
+#21 25.21 Setting up libisl23:amd64 (0.25-1.1) ...
+#21 25.22 Setting up libc-dev-bin (2.36-9+deb12u15) ...
+#21 25.24 Setting up readline-common (8.2-1.3) ...
+#21 25.27 Setting up libcc1-0:amd64 (12.2.0-14+deb12u1) ...
+#21 25.29 Setting up liblsan0:amd64 (12.2.0-14+deb12u1) ...
+#21 25.31 Setting up libitm1:amd64 (12.2.0-14+deb12u1) ...
+#21 25.33 Setting up libctf0:amd64 (2.40-2) ...
+#21 25.35 Setting up cpp-12 (12.2.0-14+deb12u1) ...
+#21 25.38 Setting up libreadline8:amd64 (8.2-1.3) ...
+#21 25.40 Setting up libgprofng0:amd64 (2.40-2) ...
+#21 25.42 Setting up libgcc-12-dev:amd64 (12.2.0-14+deb12u1) ...
+#21 25.44 Setting up libgssapi-krb5-2:amd64 (1.20.1-2+deb12u5) ...
+#21 25.46 Setting up cpp (4:12.2.0-3) ...
+#21 25.50 Setting up binutils-x86-64-linux-gnu (2.40-2) ...
+#21 25.52 Setting up libtirpc3:amd64 (1.3.3+ds-1) ...
+#21 25.54 Setting up binutils (2.40-2) ...
+#21 25.56 Setting up libtirpc-dev:amd64 (1.3.3+ds-1) ...
+#21 25.58 Setting up gcc-12 (12.2.0-14+deb12u1) ...
+#21 25.59 Setting up libnsl2:amd64 (1.3.0-2) ...
+#21 25.61 Setting up libpython3.11-stdlib:amd64 (3.11.2-6+deb12u9) ...
+#21 25.63 Setting up gcc (4:12.2.0-3) ...
+#21 25.68 Setting up libnsl-dev:amd64 (1.3.0-2) ...
+#21 25.70 Setting up libc6-dev:amd64 (2.36-9+deb12u15) ...
+#21 25.73 Setting up libpython3-stdlib:amd64 (3.11.2-1+b1) ...
+#21 25.76 Setting up python3.11 (3.11.2-6+deb12u9) ...
+#21 27.14 Setting up libstdc++-12-dev:amd64 (12.2.0-14+deb12u1) ...
+#21 27.16 Setting up python3 (3.11.2-1+b1) ...
+#21 27.18 running python rtupdate hooks for python3.11...
+#21 27.18 running python post-rtupdate hooks for python3.11...
+#21 27.33 Setting up g++-12 (12.2.0-14+deb12u1) ...
+#21 27.35 Setting up g++ (4:12.2.0-3) ...
+#21 27.36 update-alternatives: using /usr/bin/g++ to provide /usr/bin/c++ (c++) in auto mode
+#21 27.37 Processing triggers for libc-bin (2.36-9+deb12u15) ...
+#21 DONE 27.9s
+
+#24 [migrate builder  3/11] WORKDIR /app
+#24 DONE 0.6s
+
+#25 [migrate builder  4/11] COPY backend/package.json backend/package-lock.json ./
+#25 DONE 0.2s
+
+#26 [migrate builder  5/11] RUN npm ci
+#26 11.11 npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+#26 13.86 npm warn deprecated cron-parser@4.9.0: v4 is no longer maintained, upgrade to v5
+#26 16.84 npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+#26 17.62 npm warn deprecated @opentelemetry/sdk-trace-node@1.30.1: Use @opentelemetry/sdk-trace package
+#26 18.12 npm warn deprecated prom-client@15.1.3: prom-client has been replaced by @prometheus-io/client
+#26 ...
+
+#18 [nginx spa 4/6] RUN npm ci
+#18 50.35 npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+#18 ...
+
+#26 [migrate builder  5/11] RUN npm ci
+#26 20.40 npm warn deprecated @opentelemetry/propagator-jaeger@1.30.1: Package no longer supported. See https://github.com/open-telemetry/opentelemetry-js/pull/7077
+#26 21.40 npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+#26 23.07 npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+#26 23.08 npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+#26 23.11 npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+#26 37.07 npm warn deprecated @opentelemetry/sdk-trace-base@1.30.1: Use @opentelemetry/sdk-trace package
+#26 ...
+
+#18 [nginx spa 4/6] RUN npm ci
+#18 125.4 
+#18 125.4 added 497 packages, and audited 498 packages in 2m
+#18 125.4 
+#18 125.4 102 packages are looking for funding
+#18 125.4   run `npm fund` for details
+#18 126.1 
+#18 126.1 27 vulnerabilities (16 moderate, 6 high, 5 critical)
+#18 126.1 
+#18 126.1 To address issues that do not require attention, run:
+#18 126.1   npm audit fix
+#18 126.1 
+#18 126.1 To address all issues (including breaking changes), run:
+#18 126.1   npm audit fix --force
+#18 126.1 
+#18 126.1 Run `npm audit` for details.
+#18 126.1 npm notice
+#18 126.1 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#18 126.1 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#18 126.1 npm notice To update run: npm install -g npm@12.2.3
+#18 126.1 npm notice
+#18 DONE 127.3s
+
+#26 [migrate builder  5/11] RUN npm ci
+#26 ...
+
+#27 [nginx spa 5/6] COPY . .
+#27 DONE 5.6s
+
+#26 [migrate builder  5/11] RUN npm ci
+#26 ...
+
+#28 [nginx spa 6/6] RUN npm run build
+#28 2.164 
+#28 2.164 > auth-switch-app@0.0.0 build
+#28 2.164 > tsc -b && vite build
+#28 2.164 
+#28 56.76 vite v5.4.21 building for production...
+#28 56.83 transforming...
+#28 107.3 ✓ 2714 modules transformed.
+#28 283.1 rendering chunks...
+#28 321.0 computing gzip size...
+#28 321.3 dist/index.html                                 2.18 kB │ gzip:   1.07 kB
+#28 321.3 dist/assets/index-BW6_TRsw.css                 50.13 kB │ gzip:   9.49 kB
+#28 321.3 dist/assets/api-CGnW5Gye.js                     0.52 kB │ gzip:   0.29 kB
+#28 321.3 dist/assets/field-BUM-640X.js                   1.05 kB │ gzip:   0.58 kB
+#28 321.3 dist/assets/ScanPage-B7dagic6.js                2.05 kB │ gzip:   0.97 kB
+#28 321.3 dist/assets/AssetAttachments-CQhESRH-.js        2.44 kB │ gzip:   1.29 kB
+#28 321.4 dist/assets/ForgotPasswordPage-BZC3LySj.js      2.94 kB │ gzip:   1.27 kB
+#28 321.4 dist/assets/ui-BCMS5Mhm.js                      3.05 kB │ gzip:   1.45 kB
+#28 321.4 dist/assets/ResetPasswordPage-tJ13TLei.js       3.71 kB │ gzip:   1.33 kB
+#28 321.4 dist/assets/ProfilePage-BzAlBMdG.js             7.17 kB │ gzip:   2.44 kB
+#28 321.4 dist/assets/AuditCycleModal-BJmMltHe.js         8.26 kB │ gzip:   2.97 kB
+#28 321.4 dist/assets/TopHeader-Dp9k9_cy.js               8.39 kB │ gzip:   3.04 kB
+#28 321.4 dist/assets/ActivityLogs-Coq4RCrE.js            8.56 kB │ gzip:   2.63 kB
+#28 321.4 dist/assets/ResourceBooking-Dd0ylNNT.js        10.26 kB │ gzip:   3.48 kB
+#28 321.4 dist/assets/ReportsAnalytics-DPbf87VV.js       11.47 kB │ gzip:   3.20 kB
+#28 321.4 dist/assets/RegisterAssetModal-ie0ZdUmu.js     13.61 kB │ gzip:   3.88 kB
+#28 321.4 dist/assets/AssetDirectory-CvmFo77s.js         16.00 kB │ gzip:   5.11 kB
+#28 321.4 dist/assets/AssetAudits-Sskop4oE.js            19.15 kB │ gzip:   5.00 kB
+#28 321.4 dist/assets/Dashboard-D-vdQNhz.js              20.02 kB │ gzip:   6.46 kB
+#28 321.4 dist/assets/MyAssets-CkWustS-.js               20.89 kB │ gzip:   5.77 kB
+#28 321.4 dist/assets/AdminDashboard-BepRXadD.js         21.08 kB │ gzip:   5.99 kB
+#28 321.4 dist/assets/AllocateAssetModal-DXI_bldR.js     22.46 kB │ gzip:   6.22 kB
+#28 321.4 dist/assets/AllocationsTransfers-DmuW0-Lq.js   22.61 kB │ gzip:   6.02 kB
+#28 321.4 dist/assets/qr-labels-CjSdxGTc.js              24.08 kB │ gzip:   9.47 kB
+#28 321.4 dist/assets/index-DlbZsxY_.js                  26.44 kB │ gzip:   9.23 kB
+#28 321.4 dist/assets/EmployeeDashboard-CC8jdH5F.js      26.99 kB │ gzip:   7.05 kB
+#28 321.4 dist/assets/Maintenance-DUYdBWaa.js            31.10 kB │ gzip:   8.01 kB
+#28 321.4 dist/assets/ManagerDashboard-Djs7CpdW.js       31.77 kB │ gzip:   7.88 kB
+#28 321.4 dist/assets/icons-C9cq0qt0.js                  37.48 kB │ gzip:   7.25 kB
+#28 321.4 dist/assets/OrganizationSetup-0B2oH2hu.js      47.18 kB │ gzip:  10.18 kB
+#28 321.4 dist/assets/motion-CEgRunns.js                128.78 kB │ gzip:  42.34 kB
+#28 321.4 dist/assets/vendor-BxXLOdJF.js                235.15 kB │ gzip:  77.69 kB
+#28 321.4 dist/assets/charts-BY6cqKcP.js                362.20 kB │ gzip:  99.06 kB
+#28 321.4 dist/assets/qr-scanner-CCaq7sBU.js            374.86 kB │ gzip: 110.50 kB
+#28 321.4 ✓ built in 4m 25s
+#28 DONE 329.7s
+
+#26 [migrate builder  5/11] RUN npm ci
+#26 434.3 
+#26 434.3 added 942 packages, and audited 943 packages in 7m
+#26 434.4 
+#26 434.4 164 packages are looking for funding
+#26 434.4   run `npm fund` for details
+#26 ...
+
+#29 [nginx runtime 5/5] COPY --from=spa /app/dist /usr/share/nginx/html
+#29 DONE 0.7s
+
+#26 [migrate builder  5/11] RUN npm ci
+#26 ...
+
+#30 [nginx] exporting to image
+#30 exporting layers
+#30 exporting layers 2.2s done
+#30 exporting manifest sha256:1a749cf9fbbcb39d379efb6d1a07da339a69c2fedde9d6a0890781edc805da06 0.0s done
+#30 exporting config sha256:9e921dfbf9a49e6526a5d94d902a0b1f057460342ed0c3d45b5336a373ba6e9f
+#30 exporting config sha256:9e921dfbf9a49e6526a5d94d902a0b1f057460342ed0c3d45b5336a373ba6e9f 0.1s done
+#30 exporting attestation manifest sha256:e3f42e1af8646fb6aee7ba3501c23be3a9f8da24786b781b5180c80ba4546191
+#30 exporting attestation manifest sha256:e3f42e1af8646fb6aee7ba3501c23be3a9f8da24786b781b5180c80ba4546191 0.1s done
+#30 exporting manifest list sha256:607f95a8bceb070c8728f2d96a75d82c468e72cc4f650ec1e0a210b7a8772fbe 0.1s done
+#30 naming to ghcr.io/bhaveshsab/assetflow-web:latest
+#30 naming to ghcr.io/bhaveshsab/assetflow-web:latest 0.0s done
+#30 unpacking to ghcr.io/bhaveshsab/assetflow-web:latest
+#30 unpacking to ghcr.io/bhaveshsab/assetflow-web:latest 0.4s done
+#30 DONE 3.2s
+
+#26 [migrate builder  5/11] RUN npm ci
+#26 ...
+
+#31 [nginx] resolving provenance for metadata file
+#31 DONE 0.8s
+
+#26 [migrate builder  5/11] RUN npm ci
+#26 449.7 
+#26 449.7 74 vulnerabilities (53 moderate, 18 high, 3 critical)
+#26 449.7 
+#26 449.7 To address issues that do not require attention, run:
+#26 449.7   npm audit fix
+#26 449.7 
+#26 449.7 To address all issues (including breaking changes), run:
+#26 449.7   npm audit fix --force
+#26 449.7 
+#26 449.7 Run `npm audit` for details.
+#26 449.7 npm notice
+#26 449.7 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#26 449.7 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#26 449.7 npm notice To update run: npm install -g npm@12.2.3
+#26 449.7 npm notice
+#26 DONE 450.1s
+
+#32 [migrate builder  6/11] COPY backend/prisma ./prisma
+#32 DONE 5.5s
+
+#33 [api builder  7/11] RUN npx prisma generate
+#33 4.491 Prisma schema loaded from prisma/schema.prisma
+#33 5.465 
+#33 5.465 ✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 638ms
+#33 5.465 
+#33 5.465 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+#33 5.465 
+#33 5.465 Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
+#33 5.465 
+#33 DONE 5.7s
+
+#34 [api builder  8/11] COPY backend/tsconfig.json backend/tsconfig.build.json backend/nest-cli.json ./
+#34 DONE 0.3s
+
+#35 [api builder  9/11] COPY backend/src ./src
+#35 DONE 0.5s
+
+#36 [api builder 10/11] COPY backend/scripts ./scripts
+#36 DONE 0.1s
+
+#37 [migrate builder 11/11] RUN npm run build
+#37 0.844 
+#37 0.844 > backend@0.0.1 build
+#37 0.844 > nest build
+#37 0.844 
+#37 DONE 23.1s
+
+#38 [migrate] exporting to image
+#38 exporting layers
+#38 ...
+
+#39 [api runtime 4/9] COPY --from=builder --chown=assetflow:assetflow /app/node_modules ./node_modules
+#39 ...
+
+#38 [migrate] exporting to image
+#38 exporting layers 88.8s done
+#38 exporting manifest sha256:16d9e5222a2dbd99d21b10c7fbaf9e33107c37bc33e5d0fc42a031b69791d737 0.0s done
+#38 exporting config sha256:eaad4cf3ea9ff568f48e9a068383fcf897acf638ef6e48a396c05d30edd73cc1 0.0s done
+#38 exporting attestation manifest sha256:638b485afe562733460abdf426d5c531a9e5c4294cbafcccdfcadea358f56019 0.0s done
+#38 exporting manifest list sha256:6efcc0e116a87f43d77ed857344e41c7e1e65eb6d10243daab4d16d154638539 0.0s done
+#38 naming to ghcr.io/bhaveshsab/assetflow-migrate:latest 0.0s done
+#38 unpacking to ghcr.io/bhaveshsab/assetflow-migrate:latest
+#38 ...
+
+#39 [api runtime 4/9] COPY --from=builder --chown=assetflow:assetflow /app/node_modules ./node_modules
+#39 DONE 46.3s
+
+#40 [api runtime 5/9] COPY --from=builder --chown=assetflow:assetflow /app/dist ./dist
+#40 DONE 1.6s
+
+#38 [migrate] exporting to image
+#38 ...
+
+#41 [api runtime 6/9] COPY --from=builder --chown=assetflow:assetflow /app/prisma ./prisma
+#41 DONE 0.5s
+
+#38 [migrate] exporting to image
+#38 ...
+
+#42 [api runtime 7/9] COPY --from=builder --chown=assetflow:assetflow /app/scripts ./scripts
+#42 DONE 0.1s
+
+#43 [api runtime 8/9] COPY --from=builder --chown=assetflow:assetflow /app/package.json ./package.json
+#43 DONE 0.1s
+
+#38 [migrate] exporting to image
+#38 ...
+
+#44 [api runtime 9/9] RUN npm prune --omit=dev
+#44 ...
+
+#38 [migrate] exporting to image
+#38 unpacking to ghcr.io/bhaveshsab/assetflow-migrate:latest 28.8s done
+#38 DONE 118.6s
+
+#44 [api runtime 9/9] RUN npm prune --omit=dev
+#44 ...
+
+#45 [migrate] resolving provenance for metadata file
+#45 DONE 0.4s
+
+#44 [api runtime 9/9] RUN npm prune --omit=dev
+#44 18.73 
+#44 18.73 up to date, audited 348 packages in 15s
+#44 18.73 
+#44 18.73 59 packages are looking for funding
+#44 18.73   run `npm fund` for details
+#44 18.88 
+#44 18.88 39 vulnerabilities (25 moderate, 13 high, 1 critical)
+#44 18.88 
+#44 18.88 To address issues that do not require attention, run:
+#44 18.88   npm audit fix
+#44 18.88 
+#44 18.88 To address all issues (including breaking changes), run:
+#44 18.88   npm audit fix --force
+#44 18.88 
+#44 18.88 Run `npm audit` for details.
+#44 18.89 npm notice
+#44 18.89 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#44 18.89 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#44 18.89 npm notice To update run: npm install -g npm@12.2.3
+#44 18.89 npm notice
+#44 DONE 19.3s
+
+#46 [api] exporting to image
+#46 exporting layers
+#46 exporting layers 66.6s done
+#46 exporting manifest sha256:03de16af6e9a2b8db1fb5534be79cf554c496eaca1869ec6cad77c46a033bc49 0.0s done
+#46 exporting config sha256:18ed0c1593cfdbae27455bcbf54a4931909d7a3e009e3aec2e59cb513699ad0a 0.0s done
+#46 exporting attestation manifest sha256:178d36c3120ae8ead69cab9849703779e18ffe8142c6c2dbf69a6a09d375ecef 0.0s done
+#46 exporting manifest list sha256:3cef74ac96563ad3af984ceebb060f76c6a68abb1f42e2e3ed667eed6efdd54d 0.0s done
+#46 naming to ghcr.io/bhaveshsab/assetflow-api:latest
+#46 naming to ghcr.io/bhaveshsab/assetflow-api:latest done
+#46 unpacking to ghcr.io/bhaveshsab/assetflow-api:latest
+#46 unpacking to ghcr.io/bhaveshsab/assetflow-api:latest 12.0s done
+#46 DONE 79.0s
+
+#47 [api] resolving provenance for metadata file
+#47 DONE 0.1s
+ Image ghcr.io/bhaveshsab/assetflow-migrate:latest Built 
+ Image ghcr.io/bhaveshsab/assetflow-api:latest Built 
+ Image ghcr.io/bhaveshsab/assetflow-web:latest Built 
+ Network assetflow_backend Creating 
+ Network assetflow_edge Creating 
+ Volume assetflow_alertmanager-data Creating 
+ Volume assetflow_grafana-data Creating 
+ Volume assetflow_pgdata Creating 
+ Volume assetflow_prometheus-data Creating 
+ Volume assetflow_redisdata Creating 
+ Volume assetflow_alertmanager-data Created 
+ Volume assetflow_prometheus-data Created 
+ Volume assetflow_grafana-data Created 
+ Volume assetflow_pgdata Created 
+ Volume assetflow_redisdata Created 
+ Network assetflow_edge Created 
+ Container assetflow-blackbox-1 Creating 
+ Container assetflow-alertmanager-1 Creating 
+ Network assetflow_backend Created 
+ Container assetflow-node-exporter-1 Creating 
+ Container assetflow-redis-1 Creating 
+ Container assetflow-prometheus-1 Creating 
+ Container assetflow-cadvisor-1 Creating 
+ Container assetflow-postgres-exporter-1 Creating 
+ Container assetflow-postgres-1 Creating 
+ Container assetflow-postgres-exporter-1 Created 
+ Container assetflow-redis-1 Created 
+ Container assetflow-cadvisor-1 Created 
+ Container assetflow-prometheus-1 Created 
+ Container assetflow-grafana-1 Creating 
+ Container assetflow-alertmanager-1 Created 
+ Container assetflow-blackbox-1 Created 
+ Container assetflow-postgres-1 Created 
+ Container assetflow-migrate-1 Creating 
+ Container assetflow-node-exporter-1 Created 
+ Container assetflow-migrate-1 Created 
+ Container assetflow-api-1 Creating 
+ Container assetflow-grafana-1 Created 
+ Container assetflow-api-1 Created 
+ Container assetflow-nginx-1 Creating 
+ Container assetflow-nginx-1 Created 
+ Container assetflow-cadvisor-1 Starting 
+ Container assetflow-alertmanager-1 Starting 
+ Container assetflow-blackbox-1 Starting 
+ Container assetflow-postgres-1 Starting 
+ Container assetflow-node-exporter-1 Starting 
+ Container assetflow-postgres-exporter-1 Starting 
+ Container assetflow-prometheus-1 Starting 
+ Container assetflow-redis-1 Starting 
+ Container assetflow-cadvisor-1 Started 
+ Container assetflow-alertmanager-1 Started 
+ Container assetflow-blackbox-1 Started 
+ Container assetflow-postgres-1 Started 
+ Container assetflow-postgres-1 Waiting 
+ Container assetflow-postgres-exporter-1 Started 
+ Container assetflow-prometheus-1 Started 
+ Container assetflow-grafana-1 Starting 
+ Container assetflow-grafana-1 Started 
+ Container assetflow-redis-1 Started 
+ Container assetflow-redis-1 Waiting 
+ Container assetflow-node-exporter-1 Started 
+ Container assetflow-redis-1 Healthy 
+ Container assetflow-postgres-1 Healthy 
+ Container assetflow-migrate-1 Starting 
+ Container assetflow-migrate-1 Started 
+ Container assetflow-migrate-1 Waiting 
+ Container assetflow-migrate-1 Exited 
+ Container assetflow-api-1 Starting 
+ Container assetflow-api-1 Started 
+ Container assetflow-api-1 Waiting 
+ Container assetflow-api-1 Error dependency api failed to start
+ Container assetflow-nginx-1 not started: condition "service_healthy" of service "api" not met 
+dependency failed to start: container assetflow-api-1 is unhealthy
+provision_exit=0
+2026-12-21T15:31:44Z

@@ -1,0 +1,20 @@
+# deploy.yml trigger and gate check
+.github/workflows/deploy.yml:27:on:
+.github/workflows/deploy.yml:28:  push:
+.github/workflows/deploy.yml:29:    branches: [main]
+.github/workflows/deploy.yml:30:  workflow_dispatch:
+.github/workflows/deploy.yml:78:          push: true
+.github/workflows/deploy.yml:93:          push: true
+.github/workflows/deploy.yml:107:          push: true
+.github/workflows/ci.yml:12:on:
+.github/workflows/ci.yml:13:  pull_request:
+.github/workflows/ci.yml:14:    branches: [main]
+.github/workflows/ci.yml:15:  push:
+.github/workflows/ci.yml:16:    branches: [main]
+.github/workflows/ci.yml:253:          push: false
+.github/workflows/ci.yml:264:          push: false
+.github/workflows/ci.yml:276:          push: false
+.github/workflows/ci.yml:1532:    needs: [capacity-stack]
+
+# names of workflows on main push
+deploy.yml has its own push trigger on main; it has no needs: and does not wait for CI.

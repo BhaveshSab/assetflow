@@ -1,0 +1,12 @@
+ Container assetflow-postgres-1 Running 
+ Container assetflow-postgres-1 Waiting 
+ Container assetflow-postgres-1 Healthy 
+ Container assetflow-migrate-run-4a03dc5ab65c Creating 
+ Container assetflow-migrate-run-4a03dc5ab65c Created 
+
+> backend@0.0.1 seed:loadtest
+> ts-node prisma/seed-loadtest.ts --run-id load-20261221t105900z --users 80 --assets 500
+
+creating 80 account(s) loadtest-load-20261221t105900z-***@assetflow.test — delete them with: npm run seed:loadtest -- --run-id load-20261221t105900z --delete
+upserted 80 account(s); the first is loadtest-load-20261221t105900z-001@assetflow.test
+upserted up to 500 asset(s) tagged LT-load-20261221t105900z-NNNNNN
