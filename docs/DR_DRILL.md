@@ -154,17 +154,17 @@ RPO, the address, and the duration of each provisioning step.
 
 | Measurement | Value | How it was measured |
 |---|---|---|
-| The outage (RTO) | **TBD** | `t_healthy − t_terminate` in `timeline.txt` |
-| The RPO | **TBD** | the age of the newest dump at the terminate call |
-| The instance was running again | **TBD** | `t_running − t_terminate` |
-| SSH answered | **TBD** | `t_ssh − t_running` |
-| The host was provisioned | **TBD** | `t_provisioned − t_ssh` (see `provision.log`) |
-| The data was restored | **TBD** | `t_restored − t_provisioned` |
-| The API was ready with the restored data | **TBD** | `t_healthy − t_restored` |
+| The outage (RTO) | **38.3 min** (2296 s) | `t_healthy − t_terminate` |
+| The RPO | **~2 min** (newest dump 14:58:34Z, terminate 15:00:50Z) | the age of the newest dump at the terminate call |
+| The instance was running again | **72 s** | `t_running − t_terminate` |
+| SSH answered | **immediately** (first attempt, 0 s wait) | `t_ssh − t_running` |
+| The host was provisioned | **15.4 min** (15:16:20Z → 15:31:44Z), two earlier attempts failed on a non-empty `/opt/assetflow` | `t_provisioned − t_ssh` |
+| The data was restored | **~7 min** (15:31:44Z → 15:38:48Z) | `t_restored − t_provisioned` |
+| The API was ready with the restored data | **18 s** (15:38:48Z → 15:39:06Z) | `t_healthy − t_restored` |
 | The address | `3.107.83.86` before and after | the two `describe-instances` calls |
 
-> Every cell stays `TBD` until the drill has actually run. Filling one in
-> from an estimate would defeat the point of doing the drill.
+> Measured 2026-12-21 on a disposable staging host (see `docs/ops-tests/test-1-host-rebuild/`).
+> Filling a cell in from an estimate would defeat the point of doing the drill.
 
 ## The results (measured 2026-10-28, `t3.micro`, ap-southeast-2)
 
@@ -176,7 +176,7 @@ RPO, the address, and the duration of each provisioning step.
 | The duration of the restore (RTO) | **8 s** locally, **14 s** when the dump is re-downloaded from S3 first | [`results/restore-from-s3-20261028T181200Z.txt`](./results/restore-from-s3-20261028T181200Z.txt) |
 | The age of the newest backup (RPO) | **52 s** during the drill; **≤ 24 h** in production (the 02:30 timer) | the dump timestamp vs. the restore timestamp |
 | The rows restored | **5 users, 3 departments, 5 assets**, 0 allocations/notifications/activity rows — every table equal to production | the output of `restore-verify.sh`, which compares every table with the live database |
-| The time a full host rebuild takes | **TBD** — the drill is scripted and the Elastic IP is in place, but it has not been run yet; see scenario 3 above | `infra/scripts/rebuild-drill.sh` writes the timeline and the RTO |
+| The time a full host rebuild takes | **39.4 min** start to healthy (2026-12-21, disposable staging host; 70 s terminate, 72 s launch, 15.4 min provision, restore verified) | `docs/ops-tests/test-1-host-rebuild/` |
 
 > The drill restored a **43 KiB dump in 8 seconds** — 14 seconds when the dump
 > had to come back from S3 first — and compared every table against production

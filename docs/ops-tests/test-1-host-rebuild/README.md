@@ -4,7 +4,7 @@ Status: **PASS** (run 2026-12-21 on disposable staging).
 
 ## Measured
 
-- Start epoch 1797884980 (15:09:40Z).
+- Start 14:59:40Z (the epoch files hold local-time epochs, +5h30m; corrected here).
 - Terminated old instance `i-0e31125e5b8d8fe49` in 70 s.
 - Launched `i-03364f374e39984a2` (same AMI `ami-0dd60a46ecc6eac16`, SG
   `sg-088b1c3707a9eb215`, key `assetflow-staging`, profile
@@ -12,7 +12,7 @@ Status: **PASS** (run 2026-12-21 on disposable staging).
 - Provisioned from the saved `infra/.env` (`--self-signed --skip-harden`).
 - Restored `assetflow-20261221T145834Z.dump` (60,665 bytes, sha256 OK) into the
   live database: 5 users, 5 assets, 0 bookings, 0 allocations, 12 migrations.
-- Health 200 at 15:39:06Z. **Total 29.4 minutes**, ~25 min of it Docker image
+- Health 200 at 15:39:06Z. **Total 39.4 minutes**, ~15.4 min of it Docker image
   build on a t3.micro.
 
 ## Defects found

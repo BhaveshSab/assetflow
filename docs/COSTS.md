@@ -124,11 +124,11 @@ pricing appears as a `location` filter, not as a request region.
 | The size of one backup | **43 KiB** | `ls -lh ~/backups/*.dump` |
 | The duration of one backup | **0.93 s** | a timed `infra/scripts/backup.sh` run |
 | The restore (RTO) | **8 s** local, **14 s** from S3 | [results/restore-from-s3-20261028T181200Z.txt](./results/restore-from-s3-20261028T181200Z.txt) |
-| The requests per second the instance sustains | **TBD** | `infra/scripts/load-test.sh` — the staged ramp |
-| The breaking point (stage, p95, errors) | **TBD** | the same report |
-| The bottleneck behind it, with evidence | **TBD** | the per-second samples in the same report |
-| The outage after losing the host (RTO) | **TBD** | `docs/results/rebuild-drill-<stamp>.md` |
-| The recommended instance size | **t3.micro, provisionally** | it answered in 35 ms at 25 users and never left second gear, but the ramp that would justify a size has not been run |
+| The requests per second the instance sustains | **~35 req/s** (plateau from 50 VUs) | [test 6](./ops-tests/test-6-k6-load/README.md) |
+| The breaking point (stage, p95, errors) | **50 VUs** — API container at 100% of its 1-CPU quota; p95 3.2 s at 50, 8.7 s at 100, 20 s at 200 (1.2% errors) | the same report |
+| The bottleneck behind it, with evidence | **API container CPU quota (1.0 CPU)**; host CPU 60-75%, Postgres 12 connections, 0 lock waits | `test6-samples.csv` |
+| The outage after losing the host (RTO) | **39.4 min** start to healthy | [test 1](./ops-tests/test-1-host-rebuild/README.md) |
+| The recommended instance size | **t3.micro for the measured load; the API container is the limit** | it answered in 35 ms at 25 users and plateaus at ~35 req/s with the API container at 100% CPU |
 
 > **What the first run does and does not say.** `k6-load.js` logs in once per
 > virtual user and then requests the asset list once a second, so at 25 VUs the
@@ -152,6 +152,6 @@ pricing appears as a `location` filter, not as a request region.
 >
 > The staged ramp in `infra/scripts/load-test.sh` replaces it: it walks
 > 5 -> 200 VUs, samples the host once a second, stops at the first stage that
-> breaks the thresholds, and writes the table. **Until that report exists the
-> capacity cells stay `TBD`** — a guessed req/s on a cost model is how a
-> "sized by measurement" claim becomes a lie in an interview.
+> breaks the thresholds, and writes the table. **That ramp was run on
+> 2026-12-21 (10 → 200 VUs, 10,000 fixture accounts): ~35 req/s plateau from
+> 50 VUs, API container at 100% of its 1-CPU quota** — [test 6](./ops-tests/test-6-k6-load/README.md).

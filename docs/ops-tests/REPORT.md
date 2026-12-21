@@ -13,7 +13,7 @@ test did not run, it says NOT RUN and gives the reason.
 
 | Test | Result | Measured numbers |
 |------|--------|------------------|
-| 1. Host rebuild | PASS | 29.4 min start to healthy; 70 s terminate, 72 s launch, ~25 min provision (image build) |
+| 1. Host rebuild | PASS | 39.4 min start to healthy; 70 s terminate, 72 s launch, 15.4 min provision (image build) |
 | 2. Backup restore + alert | PASS | restore-verify 35 s isolated / 38 s wall; BackupTooOld fired at 15 min, Telegram 12 to 13, resolved 36 s after a real backup |
 | 3. Deploy safety | PASS | baseline 137 s; failed health 46 s; missing env 503; deploy under load 70 s, 1000 req, 202 x 200, 1 timeout; idempotent 55 s |
 | 4. Failure injection | PARTIAL | PostgresDown 2 m; OOM killed api (ContainerOomKilled); disk 88% and 96% alerts; API SIGKILL did NOT restart (defect) |
@@ -78,10 +78,10 @@ Evidence: `test-4-failure-injection/test4-run.log`, `test4b-run.log`,
 
 ## 4. Test 1 — host rebuild
 
-Start epoch 1797884980 (15:09:40Z), terminated 70 s later, new instance
+Start 14:59:40Z, terminated 70 s later, new instance
 `i-03364f374e39984a2` launched 72 s after that, provisioned from the saved
 `infra/.env`, backup restored from S3 (60,665 bytes, checksum OK), health 200
-at 15:39:06Z. **29.4 minutes total**, of which ~25 min is the Docker image
+at 15:39:06Z. **39.4 minutes total**, of which ~15.4 min is the Docker image
 build on a t3.micro.
 
 Two things the drill exposed:
