@@ -682,11 +682,6 @@ the API writes each message to `backend/var/mail` instead of sending it.
 
 ## 🧱 Self-hosted infrastructure
 
-The AWS resources are also in code: [`infra/terraform/`](infra/terraform) creates the
-EC2 host, the security group, the Elastic IP, the backup bucket and the instance
-role (`terraform validate` runs in CI). The application itself is provisioned on
-the host by `infra/scripts/provision-host.sh`.
-
 The Vercel deployment above is the *serverless* variant. This is the
 **self-hosted** one: the API, the database, the cache and the monitoring run
 as containers on one Ubuntu host, behind Nginx with TLS.
@@ -709,6 +704,7 @@ alertmanager ─▶ telegram
 | Prometheus, the alert rules, Grafana | [`infra/prometheus/`](infra/prometheus), [`infra/grafana/`](infra/grafana) |
 | The backup, the restore check, the archive, the hardening | [`infra/scripts/`](infra/scripts) |
 | The nightly timers | [`infra/systemd/`](infra/systemd) |
+| The AWS resources in code (EC2, security group, Elastic IP, S3 bucket, instance role) | [`infra/terraform/`](infra/terraform) |
 | The CI pipeline (lint, tests, shellcheck, images) | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | The deployment over SSH with an automatic rollback | [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) |
 
@@ -725,6 +721,37 @@ The ports come from `infra/.env` (`HTTP_PORT`, `HTTPS_PORT`) — the local
 override opens the API port and removes the resource limits, it never repeats
 a port of the base file (compose appends lists, and that is a port conflict).
 The whole guide is in [`infra/README.md`](infra/README.md).
+
+### The AWS resources in code (Terraform)
+
+`infra/terraform/` creates the AWS half of this deployment: the EC2 host, the
+security group, the Elastic IP, the backup bucket and the instance role. It
+does **not** install Docker or the application — that is
+`infra/scripts/provision-host.sh` on the host.
+
+| File | What it creates |
+|------|-----------------|
+| `ec2.tf` | one `t3.micro` (Ubuntu 24.04, 20 GB gp3, IMDSv2 only), the security group (22, 80, 443 in; everything else closed) and the Elastic IP |
+| `s3.tf` | the private backup bucket: versioning, SSE-S3, all four public-access blocks, a TLS-only bucket policy, Glacier IR after 30 days, expire after 365 |
+| `iam.tf` | the instance role and profile `AssetFlowEC2Role`, limited to one bucket and one prefix |
+| `variables.tf` · `outputs.tf` | the knobs (region, instance type, AMI, key, SSH CIDR, bucket name) and the outputs (`public_ip` → `DEPLOY_HOST`, `backup_bucket` → `S3_BUCKET`) |
+
+```bash
+cd infra/terraform
+terraform init
+terraform plan  -out tfplan
+terraform apply tfplan
+```
+
+The defaults are the values the live deployment uses: `ap-southeast-2`,
+`t3.micro`, 20 GB gp3, the default VPC, and the three inbound ports. `terraform
+fmt -check` and `terraform validate` run in CI (the `infra` job); the plan was
+verified against the account — 16 resources to add, 0 to change, 0 to destroy.
+
+> The live host and bucket were created by hand before this config existed, so
+> the first `apply` would create a second, parallel set. Use `terraform import`
+> for each resource first if you want to adopt them. The full guide is in
+> [`infra/terraform/README.md`](infra/terraform/README.md).
 
 ### This deployment, measured
 
@@ -780,11 +807,12 @@ is in [`docs/RESUME_EVIDENCE.md`](docs/RESUME_EVIDENCE.md).
 [learning log](docs/LEARNING_LOG.md)
 
 > **What this does not cover** — on purpose, and documented in
-> [the decision log](docs/DECISIONS.md): no Kubernetes, no Terraform, no
-> multi-AZ, no point-in-time recovery (the backups are logical dumps), no
-> secrets manager, no log aggregation, no CDN. Every one of those is a
-> product of its own to operate — and each of them needs a reason that this
-> project does not have yet.
+> [the decision log](docs/DECISIONS.md): no Kubernetes, no multi-AZ, no
+> point-in-time recovery (the backups are logical dumps), no secrets manager,
+> no log aggregation, no CDN. The AWS resources themselves are in Terraform
+> (see above); the application is still a Compose stack on one host. Every
+> one of the omitted items is a product of its own to operate — and each of
+> them needs a reason that this project does not have yet.
 
 ---
 

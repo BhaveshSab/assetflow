@@ -57,7 +57,7 @@ answer one, it is not in the stack.
 | Idea | Why it is not there |
 |------|---------------------|
 | Kubernetes | One host, one workload. A cluster would be a second product to operate — and the interviewer would ask who maintains it. |
-| Terraform / Ansible | The infrastructure is two Compose files and a short cloud guide. A student project that automates its own automation is harder to trust than one that is easy to read. |
+| Ansible / a full config-management layer | The application is two Compose files and a short cloud guide; the host is provisioned by `infra/scripts/provision-host.sh`. A second automation layer on top of that is harder to trust than one that is easy to read. (The AWS resources themselves are in Terraform: `infra/terraform/`.) |
 | Redis for caching the reports | A second cache invalidation problem for a dashboard that answers in milliseconds. The rate limiter is the case where the shared state is genuinely needed. |
 | A message queue | There is no asynchronous work in the application. A queue would be there to look impressive. |
 | PgBouncer in front of Postgres | The connection count of one API container is far below the PostgreSQL limit. It matters when there are many replicas. |
