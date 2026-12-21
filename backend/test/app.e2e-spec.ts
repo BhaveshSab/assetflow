@@ -52,7 +52,7 @@ describe('Health (e2e)', () => {
   it('refuses an unlisted origin instead of answering it', async () => {
     const res = await request(app.getHttpServer())
       .options('/api/auth/login')
-      .set('Origin', 'https://odoohackathon-ujkn.vercel.app')
+      .set('Origin', 'https://not-allowed.example')
       .set('Access-Control-Request-Method', 'POST');
 
     // No header = the browser blocks it, which is the point. The refusal is

@@ -241,7 +241,7 @@ to produce.
 
 ---
 
-### Known trade-offs (documented, acceptable for the hackathon scope)
+### Known trade-offs (documented, accepted for the current scope)
 
 - Booking `effectiveStatus` is derived on read (no background job flips UPCOMING→ONGOING→COMPLETED in the DB).
 - `GET /assets` is readable by every authenticated user — knowing that an asset exists is not sensitive, but the *ownership* data attached to allocations, bookings and maintenance requests is scoped.

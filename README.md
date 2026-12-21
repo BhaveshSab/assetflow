@@ -40,6 +40,7 @@ See [the setup, limits and test guide](docs/ASSET_EXTENSIONS.md).
 - [API overview](#-api-overview)
 - [Testing](#-testing)
 - [Security model](#-security-model)
+- [Algorithms & system design](#-algorithms--system-design)
 - [Deploying to Vercel](#-deploying-to-vercel)
 - [Self-hosted infrastructure](#-self-hosted-infrastructure)
 - [Project layout](#-project-layout)
@@ -473,6 +474,51 @@ What the e2e suite proves, among other things:
 
 ---
 
+## 🧠 Algorithms & system design
+
+What is actually implemented, and where to read it. Every claim below points at
+a file in this repository.
+
+### Concurrency and data integrity
+
+| Problem | Approach | Where |
+|---------|----------|-------|
+| Two requests allocate the same asset at once | `SELECT ... FOR UPDATE` on the asset row inside the transaction, then the conflict check, then the insert. A partial unique index `Allocation_one_active_per_asset` (`WHERE status = 'ACTIVE'`) makes the rule hold even for writers outside this code path | `backend/src/allocations/allocations.service.ts`, `backend/prisma/migrations/20261108090000_allocation_one_active_per_asset/` |
+| Two bookings overlap on one asset | Half-open interval overlap (`startTime < end AND endTime > start`), asset row locked for the transaction, and a Postgres `EXCLUDE USING gist` constraint on `tsrange(startTime, endTime) WITH &&` so the database refuses an overlap itself | `backend/src/bookings/bookings.service.ts` (`assertNoOverlap`), `backend/prisma/migrations/20261108090100_booking_no_overlap/` |
+| Duplicate asset tags under concurrent registration | A counter row locked with `FOR UPDATE`, reconciled against `MAX(assetTag)` under the same lock, new range reserved in the caller's transaction (rolls back with it, so no number is burned) | `backend/src/assets/asset-tags.ts` |
+| Retried or duplicated requests | Idempotency key per actor, guarded by `pg_advisory_xact_lock` plus a unique `(actorId, idempotencyKey)` index | `backend/src/audits/audits.service.ts`, `CopilotDecision_actorId_idempotencyKey_key` |
+| Lost or duplicated background work | Transactional outbox: the job row is written in the same transaction as the business change; a publisher claims rows with `FOR UPDATE SKIP LOCKED` and a 5-minute lease; BullMQ retries with exponential backoff; the processor re-checks the row under `FOR UPDATE` and is idempotent (dedupe key on the notification) | `backend/src/jobs/jobs-worker.ts`, `backend/src/jobs/reminder-processor.ts`, `backend/src/imports/import-processor.ts` |
+
+### Security algorithms
+
+| Problem | Approach | Where |
+|---------|----------|-------|
+| Password storage | SHA-512 pre-hash then bcrypt, so passwords longer than bcrypt's 72-byte limit stay distinct | `backend/src/common/security/password.ts` |
+| Password-reset tokens | 256-bit CSPRNG token, only its SHA-256 hash stored, constant-time comparison (`timingSafeEqual`), single use, 30-minute expiry | `backend/src/common/security/reset-token.ts` |
+| Rate limiting | Per-identity bucket (`user:<id>` from a verified JWT, else `ip:<addr>`), atomic Lua script in Redis (INCR + PEXPIRE + block key), falls back to the in-process limiter when Redis is unreachable | `backend/src/common/rate-limit/redis-throttler.storage.ts`, `user-throttler.guard.ts`, `throttle-key.ts` |
+| Sign-in brute force | Per `login:<email>|<ip>` counter in Redis, cleared on success, 10 attempts per 15 minutes | `backend/src/auth/auth-throttle.service.ts` |
+| Row-level authorisation | One scope function per entity (manager / department head / employee) that builds the Prisma `where` clause, so every list endpoint applies the same policy | `backend/src/common/auth/scopes.ts` |
+| CSV injection | Formula prefixes (`=`, `+`, `-`, `@`, tab, CR) neutralised on both import and export | `backend/src/imports/csv.ts`, `backend/src/reports/reports.service.ts` |
+
+### Data processing
+
+| Problem | Approach | Where |
+|---------|----------|-------|
+| CSV import validation | Strict header allow-list, 60 KB / 200-row caps, per-row error collection with row numbers, control-character and formula-prefix rejection | `backend/src/imports/csv.ts` |
+| Booking status without a scheduler | Persisted status is only UPCOMING or CANCELLED; ONGOING and COMPLETED are derived from the clock on read | `backend/src/bookings/bookings.service.ts` (`effectiveStatus`) |
+| Dashboard aggregates | Parallel `Promise.all` fan-out, `groupBy` counts, in-memory `Map`/`Set` joins for utilisation, department totals and the day-of-week/hour booking heatmap | `backend/src/reports/reports.service.ts` |
+| Audit discrepancy | Scan resolves a tag to the cycle's item; marking is locked per cycle and only an assigned auditor or manager may mark | `backend/src/audits/audits.service.ts` |
+| QR scanning | The scanned value is parsed as an identifier only (`AF-0001`), never followed as a URL | `src/lib/qr.ts` |
+
+### What this is not
+
+No custom graph, ranking, scheduling or ML algorithm is implemented. The
+system design is the interesting part: database-enforced invariants, row locks
+around check-then-write, a transactional outbox for background work, and
+per-identity rate limiting. Say that plainly in an interview.
+
+---
+
 ## 🔒 Security model
 
 | Area | How it is protected |
@@ -796,6 +842,6 @@ the licence header of your fork.
 
 <div align="center">
 
-**Built with ❤️ for the Odoo Hackathon — AssetFlow**
+**AssetFlow**
 
 </div>
