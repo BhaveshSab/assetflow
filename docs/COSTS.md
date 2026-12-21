@@ -115,7 +115,7 @@ pricing appears as a `location` filter, not as a request region.
 
 | Measurement | Value | How |
 |-------------|-------|-----|
-| The p95 latency at 25 concurrent users | **35.4 ms** | [`results/k6-20261028T143025Z.log`](./results/k6-20261028T143025Z.log) |
+| The p95 latency at 25 concurrent users | **35.4 ms** | [`results/README.md`](./results/README.md) |
 | The failed requests in that run | **0.00 %** (0 of 4 392) | the same file |
 | The requests per second it produced | **24.23** — the *script's* ceiling (25 VUs x one request a second), not the server's | the same file |
 | The CPU during that run | **max 43.9 %, avg 21.5 %** of the host | Prometheus `node_cpu_seconds_total`, 14:30-14:34 Z |

@@ -672,7 +672,7 @@ output is in [`docs/results/`](docs/results).
 
 | What | Measured | Where |
 |------|----------|-------|
-| Latency under load (25 VUs, 3 min) | **p95 35.4 ms, 0.00 % errors**, 4,392 requests — the 24.23 req/s on that line is the script's ceiling (25 VUs x 1 request/s), not the server's | [k6 log](docs/results/k6-20261028T143025Z.log) |
+| Latency under load (25 VUs, 3 min) | **p95 35.4 ms, 0.00 % errors**, 4,392 requests — the 24.23 req/s on that line is the script's ceiling (25 VUs x 1 request/s), not the server's | [k6 log](docs/results/README.md) |
 | CPU during that run | max **43.9 %**, avg 21.5 % — the box was never the limit | Prometheus |
 | Capacity and breaking point (staged ramp, 5 → 200 VUs) | **`TBD`** — `infra/scripts/load-test.sh` walks the stages, samples CPU/memory/Postgres every second and writes the report; the first run stopped at the 300 req/min rate limit, which is a ceiling, not a capacity | [the driver](infra/scripts/load-test.sh) |
 | Rebuild after losing the host | **`TBD`** — `infra/scripts/rebuild-drill.sh` (two phases, S3 backup gate, Elastic IP kept) | [the drill](docs/DR_DRILL.md#scenario-3--the-whole-host-is-gone-the-ec2-rebuild-drill) |
@@ -680,7 +680,7 @@ output is in [`docs/results/`](docs/results).
 | Backup in S3 | uploaded, **versioned**, SSE-AES256, public access blocked, TLS-only policy, lifecycle 30 d → Glacier IR / 365 d expire | [S3 evidence](docs/results/s3-backup-20261028T180510Z.txt) |
 | Alerting | `trigger-alerts.sh all` → **3 Telegram notifications, 0 failures** | [alert evidence](docs/results/telegram-alert-20261028T181000Z.txt) |
 | Backup duration | **0.93 s** (`pg_dump` + SHA-256 + prune) | timed run |
-| Failed deploy → automatic rollback | **48 s** until the previous image was healthy again | [rollback log](docs/results/deploy-rollback-20261028T153000Z.log) |
+| Failed deploy → automatic rollback | **48 s** until the previous image was healthy again | [rollback log](docs/results/README.md) |
 | Rate limiter across a restart | the Redis counter survived `docker compose restart api` | `redis-cli KEYS 'auth:*'` |
 
 **Not proven yet, and not claimed:** the full host rebuild — terminate the
@@ -791,7 +791,7 @@ assetflow/
 
 ## 📄 License
 
-Released under the **MIT License** — see [`LICENSE`](LICENSE) if present, or
+Released under the **MIT License** — see the MIT licence text, or
 the licence header of your fork.
 
 <div align="center">
