@@ -1,34 +1,31 @@
 # Test 1 - Full host rebuild (disaster recovery)
 
-Status: **NOT RUN**.
+Status: **PASS** (run 2026-12-21 on disposable staging).
 
-## What is missing
+## Measured
 
-- No AWS CLI and no AWS credentials on this machine.
-- No SSH private key for EC2 (`DEPLOY_SSH_KEY` lives only in GitHub secrets).
-- No permission to create or destroy an EC2 instance, and no access to the S3
-  backup bucket.
-- No staging host. Production (`13.55.90.25`) must not be destroyed or used.
+- Start epoch 1797884980 (15:09:40Z).
+- Terminated old instance `i-0e31125e5b8d8fe49` in 70 s.
+- Launched `i-03364f374e39984a2` (same AMI `ami-0dd60a46ecc6eac16`, SG
+  `sg-088b1c3707a9eb215`, key `assetflow-staging`, profile
+  `assetflow-staging-server`) 72 s later.
+- Provisioned from the saved `infra/.env` (`--self-signed --skip-harden`).
+- Restored `assetflow-20261221T145834Z.dump` (60,665 bytes, sha256 OK) into the
+  live database: 5 users, 5 assets, 0 bookings, 0 allocations, 12 migrations.
+- Health 200 at 15:39:06Z. **Total 29.4 minutes**, ~25 min of it Docker image
+  build on a t3.micro.
 
-## What exists in the repo
+## Defects found
 
-- `infra/scripts/rebuild-drill.sh` (teardown, rebuild, report phases).
-- `infra/scripts/provision-host.sh` (idempotent host setup).
-- `infra/scripts/restore-verify.sh` (restore check).
-- `docs/DR_DRILL.md` and `docs/REBUILD_DRILL.md`.
+1. `provision-host.sh` clones from GitHub into `--deploy-path`; it fails if the
+   directory already exists. The tarball approach does not work with it.
+2. Containers were created before `infra/.env` was in place, so the API started
+   without `JWT_SECRET` and Alertmanager without `TELEGRAM_BOT_TOKEN`: API 503
+   until `docker compose up -d` recreated the stack with the env.
 
-## Measured numbers from this run
+## Evidence
 
-None. No rebuild was started, no cloud resource was created, and no number in
-this folder is a rebuild time.
-
-## How to run it (needs AWS credentials and a disposable host)
-
-1. Run `infra/scripts/rebuild-drill.sh --phase teardown --allow-instance-id <id>`
-   on the disposable host.
-2. On a laptop with AWS access, run `infra/scripts/rebuild-drill.sh --phase rebuild --run <stamp>`.
-3. Record: total wall time, each manual step, each failure and its fix.
-4. Verify `/api/health/ready`, login, row counts against the pre-teardown counts,
-   and Prometheus targets.
-5. Clean up: confirm the drill instance is terminated and no volume or Elastic IP
-   remains, then file any manual step into the runbook.
+`test1-start-epoch.txt`, `test1-terminated-epoch.txt`, `test1-launched-epoch.txt`,
+`test1-healthy-epoch.txt`, `test1-new-instance-id.txt`, `test1-new-ip.txt`,
+`test1-old-instance.json`, `test1-provision-run3.log`, `test1-provision.log`,
+`test1-restore.log`, `bootstrap.log`, `setup-stack.log`.

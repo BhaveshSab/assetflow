@@ -1,29 +1,28 @@
 # Test 4 - Failure injection
 
-Status: **NOT RUN**.
+Status: **PARTIAL** (run 2026-12-21 on disposable staging; reboot step skipped).
 
-## What is missing
+## Measured
 
-- No staging host and no SSH key.
-- No Docker on this machine, so containers cannot be stopped or killed.
-- No Prometheus/Grafana/Alertmanager access to read alerts or screenshots.
-- No safe test volume to fill and no access to the host disk.
+| Fault | Alert | Time to fire | Telegram | Recovery |
+|-------|-------|--------------|----------|----------|
+| Postgres stopped 2 m | PostgresDown | 2 m | 15 to 16 | health 200 after 10 s |
+| Redis stopped 5 m | ThrottleStoreDegraded | never | — | health stayed 200 |
+| API SIGKILL x3 | none | — | — | did not restart |
+| Container OOM | ContainerOomKilled | ~1 m | — | container stayed up, health 200 |
+| Disk 88% | HostDiskAlmostFull | 5 m | 17 to 19 | — |
+| Disk 96% | HostDiskFull | 1 m | 19 to 20 | file removed, back to 50% |
 
-## Static facts checked
+## Defects found
 
-- `infra/docker-compose.yml` sets `restart: unless-stopped` for api, postgres,
-  redis, jobs-redis, worker, nginx, prometheus, alertmanager, grafana,
-  node-exporter, cadvisor, blackbox and postgres-exporter.
-- `migrate` has `restart: "no"` (one-shot job).
-- `infra/prometheus/rules/assetflow.yml` has rules for API down, Postgres down,
-  container OOM, container restart loop, API restarts, disk 85%/95%, and
-  rate-limit store degraded. There is no alert that watches a single container
-  state directly (for example "redis container stopped"); see the report.
-- API code logs and falls back to a local sign-in limiter when Redis is
-  unavailable (`backend/src/auth/auth-throttle.store.ts` and its unit tests).
-  This was seen only in unit-test log output, not on a live stack.
+1. **API does not restart after SIGKILL.** `restart: unless-stopped` is set and
+   `RestartCount=0`, exit 137, health 502 for 20+ minutes. Only
+   `docker compose start api` brought it back.
+2. **`assetflow_throttle_store_degraded` is never set.** The gauge is declared
+   in `metrics.service.ts` but no code assigns it, so it stays 0 and
+   `ThrottleStoreDegraded` can never fire. The API does fall back correctly
+   (health 200, Redis warning logged), but the alert is dead.
 
-## Measured numbers from this run
+## Evidence
 
-None. No restart time, health recovery time, alert time or user-visible error
-was measured.
+`test4-run.log`, `test4b-run.log`, `test4b-end.txt`, `test4-*.txt` timestamps.

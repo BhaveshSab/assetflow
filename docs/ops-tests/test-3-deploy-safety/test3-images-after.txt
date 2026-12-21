@@ -1,0 +1,4 @@
+ghcr.io/bhaveshsab/assetflow-web:bf36ec6702ca1b27110192414b85a79ef574b7ee 211ee19e4501
+ghcr.io/bhaveshsab/assetflow-migrate:bf36ec6702ca1b27110192414b85a79ef574b7ee 12eb36439deb
+ghcr.io/bhaveshsab/assetflow-api:8d1f5aeeef385bdee79903613b0234737f1b5464 613ddb1b6ca0
+ghcr.io/bhaveshsab/assetflow-migrate:8d1f5aeeef385bdee79903613b0234737f1b5464 a25a99184d1f

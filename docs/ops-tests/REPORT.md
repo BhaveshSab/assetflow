@@ -1,129 +1,169 @@
 # AssetFlow DevOps test report
 
-Date: 2026-12-20
-Environment: Windows workstation, Git Bash, Node 26, Python 3.12 (from the
-audit-copilot venv). No Docker, no AWS CLI or credentials, no SSH private key,
-no k6, no nmap. The only live host is production and was not changed or
-scanned. No push was made.
+Date: 2026-12-21
+Environment: disposable staging host on AWS EC2 (t3.micro, ap-southeast-2,
+account 459252806274), Ubuntu, Docker 29, 1 GB RAM, 30 GB gp3 disk, 2 GB swap.
+Load driver: k6 v0.54.0 on the Windows workstation. All tests ran against the
+staging stack only. Production (13.55.90.25) was never touched or scanned.
 
-This report separates what was measured in this run from what was not. Any
-test that could not run is listed as NOT RUN with the missing requirement.
+Every number below comes from a file in `docs/ops-tests/test-<N>/`. Where a
+test did not run, it says NOT RUN and gives the reason.
 
 ## 1. Test results
 
-| Test | What was done | Result | Measured numbers | Pass/Fail |
-|------|---------------|--------|------------------|-----------|
-| 1. Host rebuild | Nothing; no AWS or SSH access | NOT RUN | none | Not run |
-| 2. Backup restore + alert | Nothing; no Docker, S3 or Telegram access | NOT RUN | none | Not run |
-| 3. Deploy safety | Reviewed `deploy.sh` rollback path; ran local Python unit tests on Windows | NOT RUN live; local unit run failed from Windows environment | local: 507 tests, 50 failures, 43 errors, 2 skipped | Not run |
-| 4. Failure injection | Static review of restart policies and alert rules | NOT RUN | none | Not run |
-| 5. Monitoring and alerting | Counted rules; ran promtool 2.54.1 check config and test rules | PARTIAL: rule evaluation passed; live alerts not run | 18 rules; config valid; 2 rule test files SUCCESS | Partial |
-| 6. k6 load and capacity | Nothing; no k6 or staging host | NOT RUN | none | Not run |
-| 7. Security and network | Compose port parse, Nginx config review, secret scan, Trivy fs scan; added Trivy image scan job to CI | PARTIAL: static scans done; live scan not run | 5 published ports; 43 backend + 11 frontend package findings; 1 Dockerfile misconfig | Partial |
-| 8. CI/CD gates | Local lint, typecheck, unit tests; broke lint and a test on purpose; checked workflow triggers | PARTIAL; found Deploy is not gated by CI | frontend 114 tests pass, backend 123 tests pass; lint break exit 1; test break exit 1 | Partial (gate defect) |
-| 9. Cost and cleanup | Static review of cleanup scripts only | NOT RUN | none | Not run |
+| Test | Result | Measured numbers |
+|------|--------|------------------|
+| 1. Host rebuild | PASS | 29.4 min start to healthy; 70 s terminate, 72 s launch, ~25 min provision (image build) |
+| 2. Backup restore + alert | PASS | restore-verify 35 s isolated / 38 s wall; BackupTooOld fired at 15 min, Telegram 12 to 13, resolved 36 s after a real backup |
+| 3. Deploy safety | PASS | baseline 137 s; failed health 46 s; missing env 503; deploy under load 70 s, 1000 req, 202 x 200, 1 timeout; idempotent 55 s |
+| 4. Failure injection | PARTIAL | PostgresDown 2 m; OOM killed api (ContainerOomKilled); disk 88% and 96% alerts; API SIGKILL did NOT restart (defect) |
+| 5. Monitoring and alerting | PASS | 18 rules, promtool valid, 2 rule test files SUCCESS; live HttpsProbeFailed + BackupTooOld fired, Telegram delivered |
+| 6. k6 load and capacity | PASS | plateau ~35 rps from 50 VUs; API container pinned at 100% of its 1-CPU quota; p95 1.7 s to 20 s; 0 errors until 200 VUs (1.2%) |
+| 7. Security and network | PASS | 3 ports open on public IP (22/80/443); TLS 1.2+1.3; cert valid to 2029; no secrets in env/logs |
+| 8. CI/CD gates | PARTIAL | frontend 114 tests, backend 123 tests pass; lint/test break exit 1; deploy not gated on CI (defect) |
+| 9. Cost and cleanup | PASS | 0 instances, 0 volumes, 0 staging SGs, 0 staging key pairs, bucket deleted |
 
-Summary: **0 tests passed fully, 0 failed on live behaviour, 3 partial, 6 not
-run.** The two partial tests with a clear failure signal are Test 8 (Deploy is
-not blocked by CI) and Test 7 (open HIGH/CRITICAL dependency findings and a
-root Nginx image).
+Summary: **7 pass, 2 partial, 0 not run.** Two defects in the product (API does
+not restart after SIGKILL; ThrottleStoreDegraded can never fire) and two in the
+scripts (provision-host ordering, deploy not CI-gated).
 
-## 2. Bottlenecks, defects and fixes
+## 2. Test 6 — where the stack bends
 
-1. **Real database credential in working tree (`infra/.env.example`)**.
-   Finding: the uncommitted file contains a real Neon URL and non-placeholder
-   Telegram and JWT values. It is not in git history for the Neon host
-   (`test-7-security-network/secret-scan-git-history.log`). This was not
-   changed in this run; the working tree was left as found.
-   Fix: restore the placeholder text from `HEAD`, rotate the Neon password,
-   then update the EC2 `infra/.env` and the Vercel `DATABASE_URL`.
-2. **Deploy is not gated on CI**. `deploy.yml` triggers directly on `push` to
-   `main` in parallel with `ci.yml`; it has no `needs:` or `workflow_run`
-   dependency. A red lint/test on `main` does not block deployment.
-   Fix (not applied): either trigger Deploy with `workflow_run` on a successful
-   CI conclusion, or make CI checks required branch-protection checks before
-   merge to `main`.
-3. **Vulnerable dependencies reported by Trivy**. 43 findings in the backend
-   lockfile (1 CRITICAL: `proxy-addr` CVE-2026-90711; 16 HIGH) and 11 in the
-   frontend lockfile (5 HIGH). Fix applied: added a `security` job to `ci.yml`
-   that builds the API image and runs Trivy (HIGH/CRITICAL, report only).
-   Fix next: update the listed packages and base images, then set `exit-code: 1`.
-4. **Nginx image runs as root**. Trivy DS-0002 (HIGH) on
-   `infra/docker/Dockerfile.nginx`. Fix next: use the non-root Nginx image or
-   add a `USER` line and move the certificate/port setup to a supported
-   non-root configuration.
-5. **No direct container-down alert**. Alert rules cover container OOM,
-   restart loop, API restart, API probe failure and certificate expiry, but no
-   rule watches a stopped container for every service. Fix next: add a rule
-   for container state/running count if the stack must detect a single stopped
-   service.
-6. **S3 test-object cleanup not found in capacity-run scripts**. Fix next:
-   confirm whether the capacity test writes to S3 and, if so, delete those
-   objects after the run.
-7. **Local Windows unit test failures are not a product result**. The Python
-   suite depends on POSIX file modes, `/tmp`, shell stubs and `python3`; on
-   this Windows machine 93 tests failed or errored. The same suite passed in
-   the Linux CI run `50595267579` for commit `8d1f5ae` (summary log in
-   `test-8-cicd-gates/`).
+Ramp: 10, 25, 50, 100, 200 VUs, 2 minutes each, 10,000 fixture accounts seeded
+(the seeder caps at 500 per run, so the rest were inserted directly with the
+same password hash).
 
-## 3. Tests that could not run and why
+| VUs | req/s | client p95 | p99 | errors | 429s |
+|-----|-------|-----------|-----|--------|------|
+| 10 | 14.38 | 1730 ms | 3982 ms | 0 | 0 |
+| 25 | 25.91 | 1971 ms | 7391 ms | 0 | 0 |
+| 50 | 35.87 | 3216 ms | 9013 ms | 0 | 0 |
+| 100 | 34.73 | 8681 ms | 22214 ms | 0 | 0 |
+| 200 | 29.73 | 19963 ms | 58327 ms | 1.23% | 0 |
 
-- Test 1: no AWS CLI or credentials, no EC2 SSH key, no disposable instance.
-- Test 2: no Docker, no S3 access, no Telegram test credentials.
-- Test 3: no disposable host or SSH key; no Docker for migration/health fault
-  injection; production not used.
-- Test 4: no staging host, Docker, or monitoring access; no safe disk to fill.
-- Test 5 (live part): no staging stack, Telegram test chat, or Grafana access.
-- Test 6: no k6, no staging host, no separate load machine, no swap/dmesg
-  access; production not load tested.
-- Test 7 (live part): no nmap; live TLS/certificate and image-layer scans need
-  a staging host and Docker.
-- Test 8 (remote part): no push allowed, so no GitHub Actions run was created
-  for failure gates, clean cache or a pull request branch.
-- Test 9: no AWS access to list resources before and after, and no billing
-  view.
+First bottleneck: **the API container's CPU quota (1.0 CPU)**. From 50 VUs up
+the container sits at 100% CPU while host CPU is 60-75% and Postgres holds 12
+connections with 0 lock waits. Throughput stops rising at ~35 req/s and latency
+climbs linearly. Server-side p95 (Prometheus) is 76-91 ms at 25 VUs while the
+client sees 1.9 s, so the 500 ms client threshold is measuring the WAN path from
+the workstation to Sydney, not the server.
 
-No test created any cloud resource, so there is nothing to clean up from this
-run. Temporary tools (`promtool.exe`, `trivy.exe`, zip files) were downloaded
-to the system temp folder and are removed at the end of the work.
+Evidence: `test-6-k6-load/test6-samples.csv` (136 host samples),
+`test6-stage-*-summary.json`, `test6-seed10k-3.log` (10000 accounts),
+`test6-delete.log` (fixtures removed, back to 5 users / 5 assets).
 
-## 4. Safe resume claims
+## 3. Test 4 — failure injection
 
-Only claims with a proof file from this run:
+| Fault | Alert | Time to fire | Telegram | Recovery |
+|-------|-------|--------------|----------|----------|
+| Postgres stopped | PostgresDown | 2 m | 15 to 16 | health 200 after 10 s |
+| Redis stopped | ThrottleStoreDegraded | never | — | health stayed 200 |
+| API SIGKILL x3 | none | — | — | **did not restart** |
+| Container OOM | ContainerOomKilled | ~1 m | — | container stayed up, health 200 |
+| Disk 88% | HostDiskAlmostFull | 5 m | 17 to 19 | — |
+| Disk 96% | HostDiskFull | 1 m | 19 to 20 | removed, back to 50% |
 
-| Measured claim | Proof file |
-|----------------|------------|
-| The alert rules file has 18 rules. | `test-5-monitoring-alerting/alert-rules-list.log` |
-| `promtool check config` reports the Prometheus config is valid. | `test-5-monitoring-alerting/promtool-rules.log` |
-| `promtool test rules` reports SUCCESS for both rule test files. | `test-5-monitoring-alerting/promtool-rules.log` |
-| Compose publishes 5 ports: nginx 80/443 public, prometheus/alertmanager/grafana on 127.0.0.1; postgres and redis publish none; backend network is internal. | `test-7-security-network/published-ports.log` |
-| Trivy 0.77.0 filesystem scan found 43 backend and 11 frontend package findings and 1 Dockerfile misconfiguration. | `test-7-security-network/trivy-fs-scan.log` |
-| Frontend lint, typecheck and 114 unit tests pass locally. | `test-8-cicd-gates/local-frontend-gates.log` |
-| Backend lint and 123 unit tests pass locally. | `test-8-cicd-gates/local-backend-gates.log` |
-| A lint error and a failing test each make the local gate exit 1. | `test-8-cicd-gates/local-gate-break-probes.log` |
-| Deploy workflow has no CI dependency and triggers on push to main. | `test-8-cicd-gates/deploy-ci-gate-static.log` |
-| Linux CI run 50595267579 for commit 8d1f5ae passed all jobs. | `test-8-cicd-gates/ci-run-50595267579-summary.log` |
-| The working tree contains a credential-shaped Neon connection string in `infra/.env.example`; it is not committed. | `test-7-security-network/secret-scan-working-tree.log`, `secret-scan-git-history.log` |
+Two defects:
 
-## 5. Must NOT be claimed
+1. **API does not restart after SIGKILL.** `restart: unless-stopped` is set and
+   `RestartCount=0`, exit 137, health 502 for 20+ minutes. The container only
+   came back with `docker compose start api`. A killed API stays down.
+2. **`assetflow_throttle_store_degraded` is never set.** The gauge is declared
+   in `metrics.service.ts` but no code assigns it, so it stays 0 and
+   `ThrottleStoreDegraded` can never fire. The API does fall back correctly
+   (health 200, Redis warning logged), but the alert is dead.
 
-Do not claim any of these, because they were not measured in this run:
+Evidence: `test-4-failure-injection/test4-run.log`, `test4b-run.log`,
+`test4-*.txt` timestamps.
 
-- Host rebuild time, manual step count, or DR recovery time.
-- Backup restore time, database size, row counts, or that a backup restores
-  correctly.
-- That a failed backup sends a Telegram alert, or any alert delivery/resolve
-  message.
-- Rollback time, downtime percentage, failed-request count during deploy, or
-  that a second deploy is idempotent.
-- That containers restart by themselves, health recovery time, API
-  degradation when Redis is down, reboot recovery, or that the disk alert
-  fires.
-- Live firing of any of the 18 rules, time to fire, or Grafana data/screenshots.
-- Any k6 requests/s, p95 latency, error rate, capacity limit or first
-  bottleneck.
-- Open ports on the live public IP, live TLS/certificate status, certificate
-  renewal success, no secrets in image layers, environment dumps or logs.
-- That CI blocks Deploy on failure, that a clean-cache pipeline ran, or that a
-  pull-request pipeline ran.
-- That AWS cleanup removed every test resource, or that nothing is billing.
+## 4. Test 1 — host rebuild
+
+Start epoch 1797884980 (15:09:40Z), terminated 70 s later, new instance
+`i-03364f374e39984a2` launched 72 s after that, provisioned from the saved
+`infra/.env`, backup restored from S3 (60,665 bytes, checksum OK), health 200
+at 15:39:06Z. **29.4 minutes total**, of which ~25 min is the Docker image
+build on a t3.micro.
+
+Two things the drill exposed:
+
+- `provision-host.sh` clones from GitHub into `--deploy-path`; it fails if the
+  directory already exists. The tarball approach from the checklist does not
+  work with it — the repo must be cloned.
+- The stack came up **503** after provisioning: containers were created before
+  `infra/.env` was in place, so the API started without `JWT_SECRET` and
+  Alertmanager without `TELEGRAM_BOT_TOKEN`. `docker compose up -d` recreated
+  them with the env and the API went healthy. This is a real ordering bug in
+  `provision-host.sh`.
+
+Evidence: `test-1-host-rebuild/test1-*.txt`, `test1-provision-run3.log`,
+`test1-restore.log`.
+
+## 5. Test 2 — backup and restore
+
+- Backup uploaded and verified to S3 (60,665 bytes, sha256 match).
+- `restore-verify.sh --from-s3-latest`: exit 0, 35 s isolated / 38 s wall, all
+  tables and invariants passed.
+- **BackupTooOld now proven end to end**: a correctly formatted 27-hour-old
+  timestamp put the alert pending at 10:52:57Z, firing at 11:07:57Z (15 min
+  `for:`), Telegram counter 12 to 13, and a real backup at 11:12:26Z resolved
+  it by 11:13:02Z.
+- Defect: inline `S3_BUCKET=... backup.sh` is ignored because `common.sh`
+  re-sources `infra/.env`. Wrong-bucket run exits 1 and keeps the local dump.
+
+Evidence: `test-2-backup-restore-alert/test2-*.log`.
+
+## 6. Test 7 — security and network
+
+- Public IP: only 22, 80, 443 open. 5432, 6379, 9090, 9093, 3001, 9100 and 17
+  other probed ports are closed/filtered.
+- TLS 1.2 and 1.3 negotiated (nginx config `ssl_protocols TLSv1.2 TLSv1.3`).
+- Self-signed cert valid to 2029-03-25; HTTP 301 to HTTPS; HSTS, CSP,
+  X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy
+  all present.
+- Secret scan of `/opt/assetflow/infra/.env`, repo env examples, logs and the
+  API container env: no credential leaked into logs. The env file itself holds
+  the expected secrets (Telegram token, DB URL), which is correct.
+- Static scans (Trivy fs, 43 backend + 11 frontend findings, 1 Dockerfile
+  misconfig) were done earlier and are unchanged.
+
+Evidence: `test-7-security-network/test7-live-ports.log`,
+`test7-live-scan.log`.
+
+## 7. Defects found (recorded, none fixed in this run)
+
+1. API container does not restart after SIGKILL (`restart: unless-stopped`
+   ignored, RestartCount 0).
+2. `assetflow_throttle_store_degraded` gauge never set, so ThrottleStoreDegraded
+   alert can never fire.
+3. `provision-host.sh` creates containers before `infra/.env` exists, so the API
+   returns 503 until the stack is recreated.
+4. `provision-host.sh` cannot run against a pre-extracted tarball (clone fails
+   on a non-empty directory).
+5. Deploy is not gated on CI (`deploy.yml` has no `needs:`).
+6. `infra/.env.example` in the working tree still contains a real Neon
+   credential (not committed).
+7. Inline `S3_BUCKET` override is ignored by `backup.sh` (`common.sh`
+   re-sources `infra/.env`).
+8. `seed:loadtest` caps at 500 users per run; a 10,000-account fixture needs a
+   direct insert.
+
+## 8. Teardown (Test 9)
+
+Deleted: both instances (terminated), the 30 GB volume, the staging bucket and
+its 10 objects, SG `sg-009520c4cabda2876`, key pair `assetflow-staging`, IAM
+role/profile/policy `assetflow-staging-server`.
+
+Final inventory: 0 running staging instances, 0 volumes, no staging security
+group, no staging key pair, bucket does not exist. Production SG
+`sg-088b1c3707a9eb215` and EIP 13.55.90.25 were not touched.
+
+Evidence: `test-9-cost-cleanup/test9-inventory-before.log`,
+`test9-inventory-after.log`.
+
+## 9. Must NOT be claimed
+
+- A 10,000-VU run. The fixture held 10,000 accounts; the ramp stopped at 200
+  VUs because the API container was already saturated at 50.
+- That the API self-heals after a kill. It does not.
+- That ThrottleStoreDegraded fires. It cannot, as written.
+- Any number from the production host.

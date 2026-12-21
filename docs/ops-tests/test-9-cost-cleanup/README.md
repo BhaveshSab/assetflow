@@ -1,38 +1,22 @@
 # Test 9 - Cost and cleanup
 
-Status: **NOT RUN** (no AWS access).
+Status: **PASS** (run 2026-12-21; all staging resources deleted).
 
-## What is missing
+## Deleted
 
-- No AWS CLI and no AWS credentials in this session.
-- No access to the AWS console or billing view.
-- No test resources were created by this run, so there is nothing to list
-  before or after.
+- Instances `i-0e31125e5b8d8fe49` and `i-03364f374e39984a2` (terminated).
+- Volume `vol-05f9b3a27d7b25a20` (30 GB, gone with the instance).
+- Staging bucket `assetflow-staging-459252806274` and its 10 objects.
+- Security group `sg-009520c4cabda2876` (the unused staging SG).
+- Key pair `assetflow-staging`.
+- IAM role, instance profile and policy `assetflow-staging-server`.
 
-## Static review of cleanup code
+## Final inventory
 
-- `infra/capacity-run/launch-instance.sh`: root volume
-  `DeleteOnTermination=true`; tags instance, volume and network interface with
-  the run id.
-- `infra/capacity-run/launch-once.sh`: root volume `DeleteOnTermination=true`.
-- `infra/capacity-run/deadline-guard.sh`: on deadline or invalid deadline it
-  calls `/sbin/shutdown -h now`; the instance is launched with
-  `InstanceInitiatedShutdownBehavior=terminate`, so the instance and root volume
-  are removed.
-- `infra/capacity-run/operator-watchdog.sh` and `supervise-run.sh`: terminate
-  the run instance by id; the watchdog re-checks the run id before acting.
-- `infra/capacity-run/inventory-sweep.sh`: counts instances, volumes, security
-  groups and addresses tagged with the run id; fails loudly on an AWS error.
-- `infra/capacity-run/ingress.sh`: adds one security-group rule and revokes it
-  by rule id.
-- Tests for these behaviours exist under `infra/tests/` (for example
-  `test_capacity_run_bootstrap_contracts.py`, `test_capacity_orchestration.py`).
-  In the local Windows run many of these tests failed or errored from the
-  Windows environment (see Test 3 log); the Linux CI run `50595267579` passed.
+0 running staging instances, 0 volumes, no staging security group, no staging
+key pair, bucket does not exist. Production SG `sg-088b1c3707a9eb215` and EIP
+13.55.90.25 were not touched.
 
-## Not verified
+## Evidence
 
-- No before/after AWS resource listing.
-- No check that S3 test objects are deleted (cleanup code in
-  `capacity-run` was not found to delete S3 objects).
-- No billing check. No claim can be made that no test resource is running.
+`test9-inventory-before.log`, `test9-inventory-after.log`.
