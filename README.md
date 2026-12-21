@@ -682,6 +682,11 @@ the API writes each message to `backend/var/mail` instead of sending it.
 
 ## 🧱 Self-hosted infrastructure
 
+The AWS resources are also in code: [`infra/terraform/`](infra/terraform) creates the
+EC2 host, the security group, the Elastic IP, the backup bucket and the instance
+role (`terraform validate` runs in CI). The application itself is provisioned on
+the host by `infra/scripts/provision-host.sh`.
+
 The Vercel deployment above is the *serverless* variant. This is the
 **self-hosted** one: the API, the database, the cache and the monitoring run
 as containers on one Ubuntu host, behind Nginx with TLS.

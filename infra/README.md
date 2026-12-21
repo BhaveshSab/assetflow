@@ -30,6 +30,7 @@ alertmanager ─▶ telegram
 | `alertmanager/` | the Telegram receiver (a template — the credentials come from the environment) |
 | `scripts/` | backup, restore verification, archiving, hardening, deployment, alerts, certificate, host provisioning, the saturation test and the rebuild drill |
 | `systemd/` | the timers that run the backup and the restore verification |
+| `terraform/` | the AWS resources in code: the EC2 host, the security group, the Elastic IP, the backup bucket and the instance role (`terraform validate` runs in CI) |
 | `certs/` · `certbot-www/` | **generated** TLS material and ACME challenges — bind-mounted into Nginx, never committed (`.gitignore`) |
 
 ## The alert rules, and how they are tested

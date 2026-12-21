@@ -193,6 +193,21 @@ jobs:
           cp infra/.env.example infra/.env
           bash infra/scripts/check-compose.sh
 
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+          terraform_wrapper: false
+
+      - name: Validate the Terraform config
+        run: |
+          # fmt -check fails on a diff; validate catches a bad reference or a
+          # wrong attribute name. init -backend=false downloads the provider
+          # only, so no state and no credentials are needed.
+          terraform -chdir=infra/terraform fmt -check -diff
+          terraform -chdir=infra/terraform init -backend=false -input=false
+          terraform -chdir=infra/terraform validate
+
       - name: Validate Prometheus config and test every alert rule
         run: |
           docker run --rm --entrypoint promtool \
