@@ -49,9 +49,8 @@ run: max 43.9 %, avg 21.5 % (Prometheus).
   destroys the server by design. The rehearsable half — download the object and
   restore it into a throwaway database — is measured above. The procedure is in
   [REBUILD_DRILL](../REBUILD_DRILL.md).
-- **The GitHub deploy workflow** has not run end to end: it is skipped until
-  `DEPLOY_HOST` is set as a repository variable, and the host needs a one-time
-  `docker login ghcr.io` to pull the private image. The rollback inside
+- **The GitHub deploy workflow** has run end to end on `main` (green): build →
+  GHCR → SSH → migrate → health check → edge verification. The rollback inside
   `deploy.sh` *is* measured (48 s).
 - **Sign in with Google** stops one human click short: the button renders on the
   live origin and the API rejects forged tokens, but no real Google account has

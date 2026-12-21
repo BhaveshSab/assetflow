@@ -1,6 +1,26 @@
 # Resume audit — every claim, checked against the code
 
 **Audited:** `main` @ `d334162` (after PR #13, the light/dark theme).
+
+> **This is a snapshot of an older commit.** The numbers below were measured then
+> and have moved since. Current figures (measured 2026-12-21 on `main`):
+>
+> | Claim | Then (this audit) | Now |
+> |---|---|---|
+> | Alert rules | 11 | **18** |
+> | REST endpoints | 78 | **100** (18 controllers) |
+> | Prisma models | 13 | **19** |
+> | Backend unit | 84 | **123** |
+> | Backend e2e | 143 | **214** (207 passed, 7 skipped) |
+> | Frontend | 92 | **114** |
+> | Total checks | 319 | **451** |
+> | Host IP | 3.107.83.86 | **13.55.90.25** (the Elastic IP; the audit's address is the stale one) |
+> | Host rebuild | not run | **39.4 min** start to healthy ([test 1](./ops-tests/test-1-host-rebuild/README.md)) |
+> | Capacity ramp | not run | **~35 req/s plateau from 50 VUs**, API container at 100% of its 1-CPU quota ([test 6](./ops-tests/test-6-k6-load/README.md)) |
+> | Deploy workflow | not run end to end | **run end to end on `main`, green** |
+>
+> The verdicts and reasoning below still stand; only the counts moved.
+
 **Method:** read the code, then *re-measure* every number in this tree — no number below is
 copied from an older document. Section 8 lists the command behind each figure.
 

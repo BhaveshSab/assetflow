@@ -32,7 +32,7 @@ not measured yet — see **Do not claim** at the bottom.
    caught (`DECISIONS.md` row 33).
 
 3. **Built the observability path end to end** — Prometheus scraping 3 targets
-   with **11 alert rules** → Alertmanager → Telegram, a Grafana dashboard
+   with **18 alert rules** → Alertmanager → Telegram, a Grafana dashboard
    provisioned as code, one JSON log line per request with a propagated
    `x-request-id`, plus `/metrics` and `/health/ready` probes; verified by
    firing synthetic alerts: **3 notifications delivered, 0 failures**.
@@ -46,7 +46,7 @@ not measured yet — see **Do not claim** at the bottom.
 5. **Sized the instance from evidence, and shipped it through CI** — a k6 run
    (25 VUs, 3 min) held **24.2 req/s at p95 35.4 ms, 0.00 % errors** over 4,392
    requests with peak CPU 43.9 %, which is how the t3.micro was chosen; GitHub
-   Actions runs lint, shellcheck, **241 tests** and both image builds, and the
+   Actions runs lint, shellcheck, **451 tests** and both image builds, and the
    deploy job goes build → GHCR → SSH → migrate → health check with an
    **automatic rollback (48 s, measured on a forced failure)**.
 
@@ -165,8 +165,8 @@ frontend       92 passed, 13 files
                319 total
 ```
 
-Use **319 automated checks: 84 unit, 143 e2e on embedded PostgreSQL (PGlite),
-92 frontend.** The commands are `npm run test:unit`, `npm run test:e2e` and
+Use **451 automated checks: 123 unit, 214 e2e on embedded PostgreSQL (PGlite),
+114 frontend.** The commands are `npm run test:unit`, `npm run test:e2e` and
 `npx vitest run` — an interviewer can reproduce all three in about a minute.
 
 ## Do not claim (not measured)
@@ -176,6 +176,6 @@ Use **319 automated checks: 84 unit, 143 e2e on embedded PostgreSQL (PGlite),
 | "zero-downtime deploys" | the API container is replaced, so there is a gap of a few seconds; the rollback is what is proven |
 | "every push deploys automatically" | the deploy workflow is skipped until `DEPLOY_HOST` is set; the rollback path itself is measured |
 | "99.9 % uptime" | no uptime history has been collected |
-| "the host rebuild takes N minutes" | the rebuild drill has not run yet — the IAM policy is missing ([REBUILD_DRILL](./REBUILD_DRILL.md)) |
+| "the host rebuild takes N minutes" | measured 2026-12-21 on a disposable staging host: **39.4 min** start to healthy ([test 1](./ops-tests/test-1-host-rebuild/README.md)) |
 | "auto-scaling / Kubernetes" | it is one instance and Docker Compose; say that, it is still a real deployment |
 | "cut infra cost by X %" | there is no previous bill to compare against; quote the $12.04/month model instead |

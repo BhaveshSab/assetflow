@@ -382,18 +382,22 @@ curl http://localhost:4000/api/assets \
 ```
 
 <details>
-<summary>📚 All 60+ endpoints (grouped)</summary>
+<summary>📚 All 100 endpoints (grouped)</summary>
+
+**Root** — `GET /`
 
 **Health** — `GET /health` (public) — `status` (`ok` / `degraded`), `database` (`up` / `down`), `rateLimitStore` (`redis` / `memory`) · `GET /health/ready` — the readiness probe (200 / 503)
 
-**Auth** — `POST /auth/signup` · `POST /auth/login` · `GET /auth/config` (Google availability) · `POST /auth/google` (ID-token exchange) · `GET /auth/me`
+**Auth** — `POST /auth/signup` · `POST /auth/login` · `GET /auth/config` (Google availability) · `POST /auth/google` (ID-token exchange) · `GET /auth/me` · `PATCH /auth/me` · `POST /auth/forgot-password` · `POST /auth/reset-password` · `POST /auth/change-password` · `POST /auth/logout-everywhere`
 
 **Organisation** — `POST|GET /org/departments` · `GET|PATCH /org/departments/:id` ·
 `POST|GET /org/categories` · `GET|PATCH /org/categories/:id` ·
 `GET|POST /org/employees` · `GET /org/employees/directory` ·
 `GET|PATCH /org/employees/:id` · `PATCH /org/employees/:id/role`
 
-**Assets** — `POST|GET /assets` · `GET|PATCH /assets/:id` · `GET /assets/:id/history`
+**Assets** — `POST|GET /assets` · `GET|PATCH /assets/:id` · `GET /assets/:id/history` · `GET /assets/lookup/by-tag`
+
+**Attachments** — `GET|POST /assets/:assetId/attachments` · `POST /assets/:assetId/attachments/:id/complete` · `POST /assets/:assetId/attachments/:id/download` · `DELETE /assets/:assetId/attachments/:id`
 
 **Allocations & transfers** — `POST /allocations` · `GET /allocations` ·
 `GET /allocations/my` · `GET /allocations/overdue` · `POST /allocations/:id/return` ·
@@ -405,9 +409,14 @@ curl http://localhost:4000/api/assets \
 **Maintenance** — `POST|GET /maintenance` · `GET /maintenance/my` · `GET /maintenance/:id` ·
 `POST /maintenance/:id/{approve,reject,assign,start,resolve}`
 
-**Audits** — `POST|GET /audits` · `GET /audits/:id` · `GET /audits/:id/items` ·
-`POST /audits/:id/auditors` · `PATCH /audits/:id/items/:itemId` ·
-`GET /audits/:id/discrepancies` · `POST /audits/:id/close`
+**Audits** — `POST|GET /audits` · `GET /audits/assigned` · `GET /audits/:id` · `GET /audits/:id/items` ·
+`POST /audits/:id/auditors` · `POST /audits/:id/scan` · `PATCH /audits/:id/items/:itemId` ·
+`POST /audits/:id/items/:itemId/copilot-decisions` · `GET /audits/:id/discrepancies` · `POST /audits/:id/close`
+
+**Imports** — `POST /asset-imports/preview` · `GET /asset-imports` · `GET /asset-imports/:id` ·
+`POST /asset-imports/:id/{confirm,cancel,retry}`
+
+**Jobs** — `GET /jobs` · `POST /jobs/:id/retry` (admin only; the worker is opt-in)
 
 **Reports** — `GET /reports/dashboard` · `/reports/dashboard/employee/{kpis,activity,chart}` ·
 `/reports/{asset-activity,asset-status,analytics,asset-utilization,maintenance-frequency,due-maintenance,department-allocation,booking-heatmap}` ·
@@ -415,6 +424,8 @@ curl http://localhost:4000/api/assets \
 
 **Notifications & activity** — `GET /notifications` · `PATCH /notifications/:id/read` ·
 `POST /notifications/read-all` · `POST /notifications/ping` · `GET /activity`
+
+**Metrics** — `GET /metrics` (Prometheus scrape; disabled unless `METRICS_ENABLED=true`)
 
 </details>
 
@@ -425,7 +436,7 @@ The authoritative contract — parameters, status codes and role rules — is in
 
 ## 🧪 Testing
 
-The project ships with **319 automated checks** that run against a **real
+The project ships with **451 automated checks** that run against a **real
 PostgreSQL** (embedded via [PGlite](https://pglite.dev), Postgres compiled to
 WebAssembly) — no Docker, no cloud database, no network required.
 
@@ -447,9 +458,9 @@ npm test
 
 | Suite | Command | What it covers |
 |-------|---------|----------------|
-| Backend unit | `cd backend && npm run test:unit` | **84 checks** — password hashing (incl. the 72-byte bcrypt truncation), environment validation (incl. the mail transport and the bootstrap variable), the auth attempt limiter, auth service, Google ID-token verification/linking, reset-token generation/hashing/expiry, database-driver selection, the Redis-backed rate limiter |
-| Backend e2e | `cd backend && npm run test:e2e` | **143 checks** (142 passing, 1 skipped at the default wide-open limit) — auth & RBAC, Google availability, **password reset / change / profile / sign-out-everywhere / first-admin bootstrap**, assets, allocations & transfers, bookings, maintenance, audits, reports, org setup, notifications, row-level scoping, rate limiting, health, observability |
-| Frontend | `npm test` | **92 checks** — the API client (incl. the 401 handling), the auth client, the accessible dialog (focus trap, Escape, restore), the combobox (arrow keys, Enter, Escape), the polling hook, the error boundary, avatar initials, the theme (saved choice beats the OS, the OS is followed when nothing is saved, the class is applied, a blocked storage does not throw, the switch is keyboard-operable), the sign-in card (the reset link, the honest Google button, the 8-character rule), and the three account screens (forgot → mailed link → reset → profile) |
+| Backend unit | `cd backend && npm run test:unit` | **123 checks** — password hashing (incl. the 72-byte bcrypt truncation), environment validation (incl. the mail transport and the bootstrap variable), the auth attempt limiter, auth service, Google ID-token verification/linking, reset-token generation/hashing/expiry, database-driver selection, the Redis-backed rate limiter |
+| Backend e2e | `cd backend && npm run test:e2e` | **214 checks** (207 passing, 7 skipped at the default wide-open limit) — auth & RBAC, Google availability, **password reset / change / profile / sign-out-everywhere / first-admin bootstrap**, assets, allocations & transfers, bookings, maintenance, audits, reports, org setup, notifications, row-level scoping, rate limiting, health, observability |
+| Frontend | `npm test` | **114 checks** — the API client (incl. the 401 handling), the auth client, the accessible dialog (focus trap, Escape, restore), the combobox (arrow keys, Enter, Escape), the polling hook, the error boundary, avatar initials, the theme (saved choice beats the OS, the OS is followed when nothing is saved, the class is applied, a blocked storage does not throw, the switch is keyboard-operable), the sign-in card (the reset link, the honest Google button, the 8-character rule), and the three account screens (forgot → mailed link → reset → profile) |
 | Bundle smoke | `npm run test:bundle` | builds the app and then **loads the files the browser downloads**: fails if two chunks import each other, or if the entry chunk throws before React paints. Every other check here tests source; this is the only one that would have caught the blank-page bundle that shipped on 2026-11-07 |
 | Rate limit (evidence) | `cd backend && THROTTLE_LIMIT=300 npm run test:e2e -- rate-limit` | the 429 boundary at the production ceiling: 300 x `200`, then request #301 is `429` with `Retry-After: 60`, while a second user behind the same IP is unaffected — transcript in [`docs/results/`](docs/results/) |
 | Lint (backend) | `cd backend && npm run lint` | ESLint + Prettier over `src/` **and** `test/` — must be clean |
@@ -729,14 +740,13 @@ output is in [`docs/results/`](docs/results).
 | Failed deploy → automatic rollback | **48 s** until the previous image was healthy again | [rollback log](docs/results/README.md) |
 | Rate limiter across a restart | the Redis counter survived `docker compose restart api` | `redis-cli KEYS 'auth:*'` |
 
-**Not proven yet, and not claimed:** the full host rebuild — terminate the
-instance, launch a fresh one, restore from S3 — because the S3 user has no
-`ec2:*` permission; the procedure and the IAM policy it needs are in
-[`docs/REBUILD_DRILL.md`](docs/REBUILD_DRILL.md). The GitHub deploy workflow
-has also not run end to end: it waits until `DEPLOY_HOST` is set as a
-repository variable. Everything else in the table above was measured on the
-host, and every claim with its evidence is in
-[`docs/RESUME_EVIDENCE.md`](docs/RESUME_EVIDENCE.md).
+**What the table above does not claim:** the numbers are from a single
+`t3.micro` in `ap-southeast-2` (1 GB RAM, 1 CPU quota) — they are not a
+capacity statement for a larger host. The host rebuild was measured on a
+disposable staging instance, not on the production box. The GitHub deploy
+workflow has run end to end on `main` (build → GHCR → SSH → migrate →
+health check → edge verification) and is green. Every claim with its evidence
+is in [`docs/RESUME_EVIDENCE.md`](docs/RESUME_EVIDENCE.md).
 
 **What it demonstrates**
 
@@ -745,7 +755,7 @@ host, and every claim with its evidence is in
 | Linux & Bash | `set -euo pipefail`, idempotent scripts, `--dry-run` everywhere, systemd timers |
 | Containers | a multi-stage, non-root image with a health check, resource limits, an internal network for the data |
 | Networking | one public entry point, TLS, the security headers, the database without a route to the internet |
-| Observability | `GET /api/metrics`, one JSON log line per request with a request id, a provisioned Grafana dashboard, 7 alert rules |
+| Observability | `GET /api/metrics`, one JSON log line per request with a request id, a provisioned Grafana dashboard, 18 alert rules |
 | Reliability | a nightly `pg_dump` → S3, a **restore verification every week**, an automatic rollback on a failed deployment |
 | Cost | a budget alarm first, a lifecycle rule for the archive, an instance size derived from a measured ramp |
 | Data lifecycle | the old rows of a table are exported to compressed NDJSON in S3 with a manifest — deleted only after the manifest was verified |

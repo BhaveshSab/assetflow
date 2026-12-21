@@ -120,7 +120,7 @@ interop helpers (which lived in `vendor`), and `vendor` needs the React
 namespace. Chunks in a cycle are only safe while the browser happens to
 evaluate them in the lucky order, and on 2026-11-07 it did not: the shipped
 page died with `Cannot read properties of undefined (reading 'useState')`
-before painting a single pixel, while lint, types, 319 tests and `npm run
+before painting a single pixel, while lint, types, 451 tests and `npm run
 build` were all green. React, ReactDOM, React Router and their helpers now
 share one file, which cannot be circular with itself; the first load is 1 kB
 *smaller* than the broken build because there is one chunk header less.
