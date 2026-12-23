@@ -22,9 +22,9 @@ resource an organisation owns — from one laptop to a thousand.
 
 <div align="center">
 
-[![Watch the AssetFlow demo](docs/demo/assetflow-demo-poster.jpg)](docs/demo/assetflow-demo.mp4)
+[![Watch the AssetFlow demo](docs/demo/assetflow-demo-poster.jpg)](https://bhaveshsab.github.io/assetflow/demo/)
 
-**▶ [Watch the full AssetFlow walkthrough (8 min 15 s)](docs/demo/assetflow-demo.mp4)**
+**▶ [Watch the full AssetFlow walkthrough (8 min 15 s)](https://bhaveshsab.github.io/assetflow/demo/)**
 
 Every module and role, end to end — click the preview or the link to play.
 

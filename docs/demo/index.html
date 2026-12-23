@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AssetFlow — full product walkthrough</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #0b0f17; color: #e6edf3;
+         font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+         display: flex; flex-direction: column; align-items: center; padding: 28px 18px 40px; }
+  header { width: 100%; max-width: 1180px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  h1 { margin: 0; font-size: clamp(20px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.01em; }
+  h1 span { color: #8fd0ab; }
+  .sub { margin: 4px 0 0; color: #9fb0c3; font-size: 15px; }
+  .links a { color: #9ecbff; text-decoration: none; font-size: 14px; margin-left: 16px; white-space: nowrap; }
+  .links a:hover { text-decoration: underline; }
+  .player { width: 100%; max-width: 1180px; background: #000; border-radius: 14px; overflow: hidden;
+             box-shadow: 0 18px 50px rgba(0,0,0,.55); border: 1px solid #1f2937; }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+  .hint { margin-top: 14px; color: #7d8ea3; font-size: 13px; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AssetFlow — full product walkthrough</h1>
+      <p class="sub">8 min 15 s · every module and role, end to end</p>
+    </div>
+    <div class="links">
+      <a href="https://github.com/BhaveshSab/assetflow">Source on GitHub</a>
+      <a href="assetflow-demo.mp4" download>Download MP4</a>
+    </div>
+  </header>
+  <div class="player">
+    <video controls playsinline preload="metadata" poster="assetflow-demo-poster.jpg">
+      <source src="assetflow-demo.mp4" type="video/mp4">
+      Your browser cannot play this video. <a href="assetflow-demo.mp4">Download it instead</a>.
+    </video>
+  </div>
+  <p class="hint">Click play to start. Press <b>F</b> for fullscreen once the video has focus.</p>
+</body>
+</html>
