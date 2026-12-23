@@ -18,6 +18,18 @@ resource an organisation owns — from one laptop to a thousand.
 
 </div>
 
+## 🎬 Demo video
+
+<div align="center">
+
+[![Watch the AssetFlow demo](docs/demo/assetflow-demo-poster.jpg)](docs/demo/assetflow-demo.mp4)
+
+**▶ [Watch the full AssetFlow walkthrough (8 min 15 s)](docs/demo/assetflow-demo.mp4)**
+
+Every module and role, end to end — click the preview or the link to play.
+
+</div>
+
 ---
 
 ## Asset extensions (phases 2–5)
