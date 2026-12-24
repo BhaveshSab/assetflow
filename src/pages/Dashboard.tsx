@@ -73,6 +73,15 @@ const NAVIGATE_MAP: Record<string, ViewName> = {
   "my-maintenance": "Maintenance",
 };
 
+/** Map quick-action aliases to the matching sidebar item id so it highlights. */
+const CANONICAL_PAGE: Record<string, string> = {
+  transfers: "allocations",
+  "my-bookings": "booking",
+  "my-maintenance": "maintenance",
+  register: "asset-directory",
+  assets: "asset-directory",
+};
+
 interface DashboardKpi {
   pendingTransfers?: number;
   maintenanceToday?: number;
@@ -87,9 +96,13 @@ export default function Dashboard() {
   const resolveInitial = (raw: string | null): { view: ViewName; page: string } => {
     if (!raw) return { view: "Dashboard", page: "dashboard" };
     const mapped = NAVIGATE_MAP[raw];
-    if (mapped) return { view: mapped, page: raw };
+    if (mapped) return { view: mapped, page: CANONICAL_PAGE[raw] ?? raw };
     const byView = Object.entries(NAVIGATE_MAP).find(([, v]) => v === raw);
-    return { view: (byView ? byView[1] : "Dashboard") as ViewName, page: byView ? byView[0] : "dashboard" };
+    const rawPage = byView ? byView[0] : "dashboard";
+    return {
+      view: (byView ? byView[1] : "Dashboard") as ViewName,
+      page: CANONICAL_PAGE[rawPage] ?? rawPage,
+    };
   };
   const initialNav = resolveInitial(searchParams.get("view"));
   const [session, setSession] = useState<AuthResponse | null>(getSession());
@@ -186,10 +199,11 @@ export default function Dashboard() {
       setSearchParams({ view: "my-assets" }, { replace: true });
       return;
     }
-    setActivePage(pageId);
+    const canonicalPage = CANONICAL_PAGE[pageId] ?? pageId;
+    setActivePage(canonicalPage);
     setCurrentView(view);
-    if (pageId === "dashboard") setSearchParams({}, { replace: true });
-    else setSearchParams({ view: pageId }, { replace: true });
+    if (canonicalPage === "dashboard") setSearchParams({}, { replace: true });
+    else setSearchParams({ view: canonicalPage }, { replace: true });
   };
 
   const sidebarProps: SidebarProps = {

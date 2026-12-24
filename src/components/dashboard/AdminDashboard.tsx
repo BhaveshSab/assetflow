@@ -465,7 +465,9 @@ export default function AdminDashboard({ onNavigate, onSignOut }: AdminDashboard
               {new Date().toLocaleString("default", { month: "long", year: "numeric" })}
             </span>
           </div>
-          {chartData.length === 0 || chartData.every((p) => p.allocated === 0 && p.available === 0) ? (
+          {loading && chartData.length === 0 ? (
+            <div className="min-h-[220px] flex-1 rounded-xl bg-surface-3/50 animate-pulse" />
+          ) : chartData.length === 0 || chartData.every((p) => p.allocated === 0 && p.available === 0) ? (
             <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line text-center">
               <Boxes size={26} className="mb-2 text-ink-faint" />
               <p className="text-sm font-medium text-ink-soft">No asset activity yet</p>
@@ -540,7 +542,7 @@ export default function AdminDashboard({ onNavigate, onSignOut }: AdminDashboard
                 ))}
               </tbody>
             </table>
-            {overdue.length === 0 && (
+            {!loading && overdue.length === 0 && (
               <div className="py-8 text-center text-ink-subtle text-xs">
                 <CheckCircle2 size={24} className="mx-auto mb-2 text-success" />
                 No overdue returns. All clear!
@@ -568,7 +570,14 @@ export default function AdminDashboard({ onNavigate, onSignOut }: AdminDashboard
                 <ChevronRight size={14} className="text-ink-faint mt-0.5 flex-shrink-0" />
               </button>
             ))}
-            {activity.length === 0 && <div className="py-8 text-center text-ink-subtle text-xs">No recent activity.</div>}
+            {loading && activity.length === 0 && (
+              <div className="px-5 py-4 space-y-3">
+                {[1, 2, 3, 4].map((n) => (
+                  <div key={n} className="h-10 rounded-lg bg-surface-3/60 animate-pulse" />
+                ))}
+              </div>
+            )}
+            {!loading && activity.length === 0 && <div className="py-8 text-center text-ink-subtle text-xs">No recent activity.</div>}
           </div>
         </motion.div>
       </div>

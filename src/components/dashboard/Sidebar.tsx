@@ -174,7 +174,7 @@ const Sidebar = ({ user, onSignOut, activePage, onNavigate, badges = {} }: Sideb
       <motion.aside
         id="app-sidebar"
         aria-label="Navigation"
-        animate={{ width: collapsed ? 68 : 220 }}
+        animate={{ width: collapsed ? 68 : 244 }}
         transition={{ type: "spring" as const, stiffness: 300, damping: 30 }}
         className={`
           fixed top-0 left-0 h-screen z-50
@@ -250,7 +250,7 @@ const Sidebar = ({ user, onSignOut, activePage, onNavigate, badges = {} }: Sideb
                       aria-label={collapsed ? item.label : undefined}
                       aria-current={isActive ? "page" : undefined}
                       className={`
-                        w-full flex items-center gap-3 px-2.5 py-2 rounded-xl transition-all duration-150 text-left relative group
+                        w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-all duration-150 text-left relative group
                         ${isActive
                           ? "bg-info/20 text-info border border-info/25 shadow-sm"
                           : "text-ink-subtle hover:text-ink hover:bg-surface-3/60 border border-transparent"}
@@ -270,7 +270,7 @@ const Sidebar = ({ user, onSignOut, activePage, onNavigate, badges = {} }: Sideb
                         {!collapsed && (
                           <motion.span
                             initial={{ opacity: 0, width: 0 }} animate={{ opacity: 1, width: "auto" }} exit={{ opacity: 0, width: 0 }}
-                            className="text-[13px] font-medium flex-1 whitespace-nowrap overflow-hidden"
+                            className="text-[13px] font-medium flex-1 min-w-0 whitespace-nowrap overflow-hidden text-ellipsis"
                           >
                             {item.label}
                           </motion.span>

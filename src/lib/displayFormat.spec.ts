@@ -17,6 +17,7 @@ describe("displayFormat", () => {
     expect(formatRoleLabel("DEPARTMENT_HEAD")).toBe("Department Head");
     expect(formatRoleLabel("ASSET_MANAGER")).toBe("Asset Manager");
     expect(formatRoleLabel("EMPLOYEE")).toBe("Employee");
+    expect(formatRoleLabel("TransferRequest")).toBe("Transfer Request");
   });
 
   it("humanises raw and spaced action strings", () => {

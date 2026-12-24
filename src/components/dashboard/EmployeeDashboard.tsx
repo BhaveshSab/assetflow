@@ -383,32 +383,27 @@ const QuickAction = ({
   icon: Icon,
   label,
   desc,
-  color,
   onClick,
 }: {
   icon: LucideIcon;
   label: string;
   desc: string;
-  color: string;
   onClick: () => void;
-  delay: number;
 }) => (
-  <motion.button
-    initial={false}
-    whileHover={{ scale: 1.02 }}
-    whileTap={{ scale: 0.98 }}
+  <button
+    type="button"
     onClick={onClick}
-    className="w-full flex items-center gap-3 p-4 rounded-xl border border-line bg-surface hover:border-line hover:bg-surface-3 transition-all text-left group"
+    className="w-full flex items-center gap-3 px-2 py-3 rounded-xl hover:bg-surface-3 transition-colors text-left group"
   >
-    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${color} flex-shrink-0`}>
-      <Icon size={18} />
+    <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-surface-3 text-ink flex-shrink-0">
+      <Icon size={16} />
     </div>
     <div className="flex-1 min-w-0">
-      <p className="text-sm font-semibold text-ink">{label}</p>
-      <p className="text-xs text-ink-subtle truncate">{desc}</p>
+      <p className="text-xs font-semibold text-ink">{label}</p>
+      <p className="text-[11px] text-ink-subtle truncate">{desc}</p>
     </div>
-    <ChevronRight size={15} className="text-ink-faint group-hover:text-ink-muted transition-colors flex-shrink-0" />
-  </motion.button>
+    <ChevronRight size={14} className="text-ink-faint group-hover:text-ink-muted transition-colors flex-shrink-0" />
+  </button>
 );
 
 // ─────────────────────────────────────────────────────────────
@@ -552,9 +547,9 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
   ];
 
   const quickActions = [
-    { icon: BookOpen, label: "Book a Resource", desc: "Reserve a room, vehicle or equipment", color: "bg-violet/20 text-violet", onClick: () => onNavigate("booking"), delay: 0.05 },
-    { icon: Wrench, label: "Raise Maintenance Request", desc: "Report a broken or faulty asset", color: "bg-warning/20 text-warning", onClick: () => onNavigate("maintenance"), delay: 0.1 },
-    { icon: ArrowLeftRight, label: "Initiate Transfer / Return", desc: "Hand over or return an asset", color: "bg-info/20 text-info", onClick: () => onNavigate("transfers"), delay: 0.15 },
+    { icon: BookOpen, label: "Book a Resource", desc: "Reserve a room, vehicle or equipment", onClick: () => onNavigate("booking") },
+    { icon: Wrench, label: "Raise Maintenance Request", desc: "Report a broken or faulty asset", onClick: () => onNavigate("maintenance") },
+    { icon: ArrowLeftRight, label: "Initiate Transfer / Return", desc: "Hand over or return an asset", onClick: () => onNavigate("transfers") },
   ];
 
   const overdueAssets = myAssets.filter((a) => a.status === "Overdue");
@@ -816,7 +811,16 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
                 );
               })}
 
-              {myAssets.length === 0 && (
+              {loading && myAssets.length === 0 && (
+                <div className="divide-y divide-line">
+                  {[1, 2, 3].map((n) => (
+                    <div key={n} className="px-5 py-4">
+                      <div className="h-12 rounded-xl bg-surface-3/60 animate-pulse" />
+                    </div>
+                  ))}
+                </div>
+              )}
+              {!loading && myAssets.length === 0 && (
                 <div className="py-10 text-center text-ink-subtle text-xs">
                   <Package size={28} className="mx-auto mb-2 opacity-30" />
                   No assets allocated to you yet.
@@ -829,15 +833,17 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
           <div className="flex flex-col gap-4">
             <motion.div
               initial={false}
-              className="bg-surface border border-line rounded-2xl p-4 flex flex-col gap-2.5"
+              className="bg-surface border border-line rounded-2xl overflow-hidden"
             >
-              <div className="flex items-center gap-2 mb-1">
-                <Zap size={13} className="text-warning" />
+              <div className="flex items-center gap-2 px-5 py-4 border-b border-line">
+                <Zap size={14} className="text-ink-muted" />
                 <h2 className="text-sm font-semibold text-ink">Quick Actions</h2>
               </div>
-              {quickActions.map((action, i) => (
-                <QuickAction key={i} {...action} />
-              ))}
+              <div className="px-3 py-1 divide-y divide-line/60">
+                {quickActions.map((action, i) => (
+                  <QuickAction key={i} {...action} />
+                ))}
+              </div>
             </motion.div>
 
             <motion.div
@@ -846,6 +852,9 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
             >
               <p className="text-sm font-semibold text-ink mb-1">My Assets Over Time</p>
               <p className="text-xs text-ink-subtle mb-3">Number of items held at month end</p>
+              {loading && chartData.length === 0 ? (
+                <div className="h-[155px] rounded-xl bg-surface-3/50 animate-pulse" />
+              ) : (
               <ResponsiveContainer width="100%" height={155}>
                 <AreaChart data={chartData} margin={{ top: 18, right: 8, left: -18, bottom: 0 }}>
                   <defs>
@@ -863,6 +872,7 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
                   </Area>
                 </AreaChart>
               </ResponsiveContainer>
+              )}
             </motion.div>
           </div>
         </div>
@@ -928,11 +938,18 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
                 </motion.div>
               ))}
 
-              {myBookings.length === 0 && (
+              {loading && myBookings.length === 0 && (
+                <div className="px-5 py-4 space-y-3">
+                  {[1, 2].map((n) => (
+                    <div key={n} className="h-14 rounded-xl bg-surface-3/60 animate-pulse" />
+                  ))}
+                </div>
+              )}
+              {!loading && myBookings.length === 0 && (
                 <div className="py-10 text-center text-ink-subtle text-xs">
                   <CalendarCheck size={28} className="mx-auto mb-2 opacity-30" />
                   No bookings yet.
-                  <button onClick={() => onNavigate("booking")} className="block mx-auto mt-2 text-info hover:underline">
+                  <button onClick={() => onNavigate("booking")} className="block mx-auto mt-2 text-info hover:no-underline">
                     Book a resource &rarr;
                   </button>
                 </div>
@@ -983,11 +1000,18 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
                 </motion.div>
               ))}
 
-              {myMaint.length === 0 && (
+              {loading && myMaint.length === 0 && (
+                <div className="px-5 py-4 space-y-3">
+                  {[1, 2].map((n) => (
+                    <div key={n} className="h-14 rounded-xl bg-surface-3/60 animate-pulse" />
+                  ))}
+                </div>
+              )}
+              {!loading && myMaint.length === 0 && (
                 <div className="py-10 text-center text-ink-subtle text-xs">
                   <Wrench size={28} className="mx-auto mb-2 opacity-30" />
                   No maintenance requests raised.
-                  <button onClick={() => onNavigate("maintenance")} className="block mx-auto mt-2 text-info hover:underline">
+                  <button onClick={() => onNavigate("maintenance")} className="block mx-auto mt-2 text-info hover:no-underline">
                     Raise a request &rarr;
                   </button>
                 </div>
@@ -1009,7 +1033,14 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
           </div>
 
           <div className="divide-y divide-line">
-            {activity.length === 0 && (
+            {loading && activity.length === 0 && (
+              <div className="px-5 py-4 space-y-3">
+                {[1, 2, 3].map((n) => (
+                  <div key={n} className="h-10 rounded-lg bg-surface-3/60 animate-pulse" />
+                ))}
+              </div>
+            )}
+            {!loading && activity.length === 0 && (
               <p className="px-5 py-8 text-center text-xs text-ink-subtle">No recent activity yet.</p>
             )}
             {activity.map((item) => (

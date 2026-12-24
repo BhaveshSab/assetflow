@@ -87,6 +87,7 @@ export function formatRoleLabel(role?: string | null): string {
   if (ROLE_LABELS[upper]) return ROLE_LABELS[upper];
   return role
     .trim()
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/[_.-]+/g, " ")
     .split(/\s+/)
     .map((w) => titleWord(w))

@@ -492,6 +492,8 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
           </div>
           {isHead ? (
             <p className="py-12 text-center text-xs text-ink-subtle">Organization-wide charts are limited to asset managers.</p>
+          ) : loading && chartData.length === 0 ? (
+            <div className="min-h-[220px] flex-1 rounded-xl bg-surface-3/50 animate-pulse" />
           ) : chartData.length === 0 || chartData.every((p) => p.allocated === 0 && p.available === 0) ? (
             <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line text-center">
               <Boxes size={26} className="mb-2 text-ink-faint" />
@@ -544,7 +546,7 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
                 </div>
               </div>
             ))}
-            {pendingTransfers.length === 0 && <div className="py-8 text-center text-ink-subtle text-xs"><CheckCircle2 size={22} className="mx-auto mb-2 text-success" />No pending transfers. All clear!</div>}
+            {!loading && pendingTransfers.length === 0 && <div className="py-8 text-center text-ink-subtle text-xs"><CheckCircle2 size={22} className="mx-auto mb-2 text-success" />No pending transfers. All clear!</div>}
           </div>
         </motion.div>
 
@@ -572,7 +574,7 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
                 </div>
               </div>
             ))}
-            {maintenanceReqs.length === 0 && <div className="py-8 text-center text-ink-subtle text-xs"><CheckCircle2 size={22} className="mx-auto mb-2 text-success" />No pending maintenance requests.</div>}
+            {!loading && maintenanceReqs.length === 0 && <div className="py-8 text-center text-ink-subtle text-xs"><CheckCircle2 size={22} className="mx-auto mb-2 text-success" />No pending maintenance requests.</div>}
           </div>
         </motion.div>
       </div>
@@ -582,7 +584,7 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
         <motion.div initial={false} className="bg-surface border border-danger/20 rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-line"><div className="flex items-center gap-2"><FileWarning size={15} className="text-danger" /><h2 className="text-sm font-semibold text-ink">Overdue Returns</h2><span className="text-[10px] bg-danger/20 text-danger border border-danger/30 px-2 py-0.5 rounded-full font-bold">{overdue.length}</span></div><button onClick={() => onNavigate("allocations")} className="text-xs text-info hover:text-info transition-colors">View all &#8594;</button></div>
           <div className="overflow-x-auto"><table className="w-full text-xs"><thead><tr className="text-ink-subtle border-b border-line"><th className="px-5 py-2.5 text-left font-medium">Asset</th><th className="px-3 py-2.5 text-left font-medium">Employee</th><th className="px-3 py-2.5 text-left font-medium">Dept</th><th className="px-3 py-2.5 text-left font-medium">Late</th></tr></thead><tbody className="divide-y divide-line">{overdue.map((r) => (<tr key={r.id} className="hover:bg-surface-3 transition-colors"><td className="px-5 py-3"><p className="font-semibold text-ink">{r.assetName}</p><p className="text-ink-subtle">{r.assetTag}</p></td><td className="px-3 py-3 text-ink-soft">{r.employee}</td><td className="px-3 py-3 text-ink-subtle">{r.dept}</td><td className="px-3 py-3"><span className={`px-2 py-1 rounded-full font-bold text-[11px] ${r.daysOverdue >= 7 ? "bg-danger/20 text-danger" : r.daysOverdue >= 3 ? "bg-warning/20 text-warning" : "bg-warning/20 text-warning"}`}>+{r.daysOverdue}d</span></td></tr>))}</tbody></table>
-            {overdue.length === 0 && <div className="py-8 text-center text-ink-subtle text-xs"><CheckCircle2 size={24} className="mx-auto mb-2 text-success" />No overdue returns!</div>}
+            {!loading && overdue.length === 0 && <div className="py-8 text-center text-ink-subtle text-xs"><CheckCircle2 size={24} className="mx-auto mb-2 text-success" />No overdue returns!</div>}
           </div>
         </motion.div>
 
@@ -591,6 +593,16 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
           <div className="divide-y divide-line max-h-72 overflow-y-auto">
             {isHead && (
               <p className="px-5 py-8 text-center text-xs text-ink-subtle">Activity history is limited to asset managers.</p>
+            )}
+            {!isHead && loading && activity.length === 0 && (
+              <div className="px-5 py-4 space-y-3">
+                {[1, 2, 3, 4].map((n) => (
+                  <div key={n} className="h-10 rounded-lg bg-surface-3/60 animate-pulse" />
+                ))}
+              </div>
+            )}
+            {!isHead && !loading && activity.length === 0 && (
+              <p className="px-5 py-8 text-center text-xs text-ink-subtle">No recent activity.</p>
             )}
             {!isHead && activity.map((item) => (
               <button type="button" key={item.id} onClick={() => onNavigate("activity")} className="w-full text-left px-5 py-3.5 flex items-start gap-3 hover:bg-surface-3 transition-colors">
