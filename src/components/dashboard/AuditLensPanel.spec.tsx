@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import AuditCopilotPanel from "./AuditCopilotPanel";
+import AuditLensPanel from "./AuditLensPanel";
 import { saveSession } from "@/lib/session";
 
 const finding = {
@@ -37,7 +37,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
-describe("Audit Copilot integration", () => {
+describe("AuditLens integration", () => {
   it("does not investigate on render, sends a delegated JWT, and requires a human note", async () => {
     login();
     const fetchMock = vi
@@ -46,10 +46,10 @@ describe("Audit Copilot integration", () => {
     vi.stubGlobal("fetch", fetchMock);
     const changed = vi.fn();
     render(
-      <AuditCopilotPanel cycleId="cycle" itemId="item" onApplied={changed} />,
+      <AuditLensPanel cycleId="cycle" itemId="item" onApplied={changed} />,
     );
     expect(fetchMock).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText("Investigate with Copilot"));
+    fireEvent.click(screen.getByText("Investigate with AuditLens"));
     await screen.findByText("Review custody");
     expect(fetchMock.mock.calls[0][0]).toBe("/copilot-api/api/investigations");
     expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe(
@@ -93,9 +93,9 @@ describe("Audit Copilot integration", () => {
         }),
     );
     render(
-      <AuditCopilotPanel cycleId="cycle" itemId="item" onApplied={() => {}} />,
+      <AuditLensPanel cycleId="cycle" itemId="item" onApplied={() => {}} />,
     );
-    fireEvent.click(screen.getByText("Investigate with Copilot"));
+    fireEvent.click(screen.getByText("Investigate with AuditLens"));
     await screen.findByText("Review custody");
     fireEvent.change(screen.getByLabelText("Human review note"), {
       target: { value: "Try anyway" },
@@ -115,9 +115,9 @@ describe("Audit Copilot integration", () => {
         }),
     );
     render(
-      <AuditCopilotPanel cycleId="cycle" itemId="item" onApplied={() => {}} />,
+      <AuditLensPanel cycleId="cycle" itemId="item" onApplied={() => {}} />,
     );
-    fireEvent.click(screen.getByText("Investigate with Copilot"));
+    fireEvent.click(screen.getByText("Investigate with AuditLens"));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Evidence changed; reinvestigate",
     );

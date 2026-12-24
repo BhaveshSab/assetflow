@@ -690,6 +690,46 @@ the API writes each message to `backend/var/mail` instead of sending it.
 > `CORS_ORIGINS=https://odoohackathon-ujkn.vercel.app` (Production **and**
 > Preview, no trailing slash) — then redeploy both.
 
+### Serving AssetFlow and AuditLens on `bhavesh.tech`
+
+Vercel attaches a custom domain to one project only. To serve two apps on
+subpaths, deploy them as separate projects and put a small proxy project on
+`bhavesh.tech` that rewrites each prefix to the right deployment.
+
+| Project | Repo / Root Directory | Key settings | Public URL |
+|---------|----------------------|--------------|------------|
+| `assetflow-web` | this repo, `.` | `VITE_BASE_PATH=/assetflow/`, `VITE_API_BASE_URL=/assetflow/api` | `https://bhavesh.tech/assetflow/` |
+| `assetflow-api` | this repo, `backend` | unchanged (`backend/vercel.json`) | `https://bhavesh.tech/assetflow/api/*` |
+| `auditlens` | `BhaveshSab/auditlens`, `.` | FastAPI preset + `vercel.json` | `https://bhavesh.tech/auditlens/` |
+| `bhavesh-gateway` | this repo, `gateway` | static, `gateway/vercel.json` | `https://bhavesh.tech/` |
+
+The SPA is built with Vite `base=/assetflow/` and a router `basename`, so its
+assets and links work when the proxy strips `/assetflow` before forwarding.
+AuditLens is built with relative assets and detects the `/auditlens` prefix at
+runtime (see `gateway/vercel.json`).
+
+1. Import this repo twice (`assetflow-web`, `assetflow-api`) and
+   `BhaveshSab/auditlens` once (`auditlens`). Deploy all three, then note their
+   production `*.vercel.app` domains.
+2. `assetflow-web` environment variables (Production and Preview):
+   `VITE_BASE_PATH=/assetflow/` and `VITE_API_BASE_URL=/assetflow/api`.
+   Redeploy after changing build-time variables.
+3. `assetflow-api` environment variables: the existing database/auth secrets,
+   `CORS_ORIGINS=https://bhavesh.tech` and
+   `FRONTEND_URL=https://bhavesh.tech/assetflow`. Run the Prisma migrations on
+   the database as usual.
+4. `auditlens` environment variables for the public demo: `COPILOT_MODE=demo`
+   (the default) and `COPILOT_STATE_PATH=/tmp/auditlens/copilot.db` (set
+   automatically by `main.py` on Vercel). Live mode needs Redis, pgvector
+   PostgreSQL, an HTTPS AssetFlow URL, provider keys and verified prices.
+5. Edit `gateway/vercel.json` and replace the three `REPLACE-WITH-...` hostnames
+   with the real production domains from step 1. Commit and push.
+6. Import this repo a third time as `bhavesh-gateway` with Root Directory
+   `gateway`, deploy, and add `bhavesh.tech` (and `www.bhavesh.tech`) as its
+   custom domain.
+7. Verify `https://bhavesh.tech/assetflow/`, `https://bhavesh.tech/auditlens/`
+   and the AssetFlow audit panel's `/copilot-api` route.
+
 ---
 
 ## 🧱 Self-hosted infrastructure

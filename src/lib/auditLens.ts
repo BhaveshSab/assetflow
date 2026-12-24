@@ -1,6 +1,6 @@
 import { getToken } from "@/lib/session";
 
-export interface CopilotFinding {
+export interface AuditLensFinding {
   id: string;
   state: string;
   payload: {
@@ -19,12 +19,12 @@ export interface CopilotFinding {
 }
 
 /** Same-origin reverse proxy only: the user's JWT never goes to a URL from a model. */
-export async function copilotRequest<T>(
+export async function auditLensRequest<T>(
   path: string,
   body?: unknown,
 ): Promise<T> {
   const token = getToken();
-  if (!token) throw new Error("Sign in before using Audit Copilot.");
+  if (!token) throw new Error("Sign in before using AuditLens.");
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 100_000);
   try {

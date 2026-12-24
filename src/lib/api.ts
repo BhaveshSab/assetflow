@@ -46,11 +46,14 @@ export function handleUnauthorized(): void {
   clearSession();
 
   if (typeof window === "undefined") return;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   const { pathname, search } = window.location;
-  if (pathname === "/signin" || pathname === "/signup") return; // no loop
+  // Router paths do not include the deployment base path (e.g. /assetflow).
+  const route = base && pathname.startsWith(base) ? pathname.slice(base.length) || "/" : pathname;
+  if (route === "/signin" || route === "/signup") return; // no loop
 
-  const next = encodeURIComponent(`${pathname}${search}`);
-  const target = `/signin?next=${next}`;
+  const next = encodeURIComponent(`${route}${search}`);
+  const target = `${import.meta.env.BASE_URL}signin?next=${next}`;
   try {
     window.location.assign(target);
   } catch {

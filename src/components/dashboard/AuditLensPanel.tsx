@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { copilotRequest, type CopilotFinding } from "@/lib/copilot";
+import { auditLensRequest, type AuditLensFinding } from "@/lib/auditLens";
 
 const STATE_STYLES: Record<string, string> = {
   AWAITING_REVIEW: "bg-info/10 text-info border-info/30",
@@ -37,7 +37,7 @@ function pill(state: string, styles: Record<string, string>) {
 }
 
 /** Opt-in investigation and explicit human review; never runs on page load. */
-export default function AuditCopilotPanel({
+export default function AuditLensPanel({
   cycleId,
   itemId,
   onApplied,
@@ -46,7 +46,7 @@ export default function AuditCopilotPanel({
   itemId: string;
   onApplied: () => void;
 }) {
-  const [finding, setFinding] = useState<CopilotFinding | null>(null);
+  const [finding, setFinding] = useState<AuditLensFinding | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
@@ -56,13 +56,13 @@ export default function AuditCopilotPanel({
     try {
       await action();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Copilot failed.");
+      setError(e instanceof Error ? e.message : "AuditLens failed.");
     } finally {
       setBusy(false);
     }
   }
   async function investigate() {
-    const row = await copilotRequest<CopilotFinding>("/api/investigations", {
+    const row = await auditLensRequest<AuditLensFinding>("/api/investigations", {
       cycle_id: cycleId,
       item_id: itemId,
       question:
@@ -73,7 +73,7 @@ export default function AuditCopilotPanel({
   }
   async function review(action: "approve" | "reject") {
     if (!finding) return;
-    const row = await copilotRequest<CopilotFinding>(
+    const row = await auditLensRequest<AuditLensFinding>(
       `/api/findings/${finding.id}/review`,
       { action, note },
     );
@@ -84,7 +84,7 @@ export default function AuditCopilotPanel({
   const ResultIcon = f?.result ? RESULT_ICON[f.result] : undefined;
   return (
     <section
-      aria-label="Audit Copilot"
+      aria-label="AuditLens"
       className="mt-3 space-y-3 rounded-xl border border-line bg-surface-2 p-4 text-xs text-ink"
     >
       <div className="flex items-start gap-3">
@@ -92,7 +92,7 @@ export default function AuditCopilotPanel({
           <Sparkles size={16} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-ink">Audit Copilot</h3>
+          <h3 className="text-sm font-semibold text-ink">AuditLens</h3>
           <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
             Proposes findings from scoped evidence and policy. A reviewer must
             verify the sources and approve or reject before anything is applied.
@@ -112,7 +112,7 @@ export default function AuditCopilotPanel({
           ) : (
             <Sparkles size={14} aria-hidden="true" />
           )}
-          {busy ? "Working…" : "Investigate with Copilot"}
+          {busy ? "Working…" : "Investigate with AuditLens"}
         </Button>
         <span className="text-[11px] text-ink-subtle">
           Sends scoped evidence to the configured LLM provider.

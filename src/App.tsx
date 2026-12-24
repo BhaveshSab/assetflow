@@ -47,7 +47,7 @@ export default function App() {
     // A rendering error in one view must not leave the user with a blank
     // page — the boundary keeps the app alive and offers a way out.
     <ErrorBoundary>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "") || "/"}>
         <Routes>
           <Route element={<AuthLayout />}>
             <Route path="/signin" element={<AuthPage mode="signin" />} />

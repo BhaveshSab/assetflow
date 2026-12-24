@@ -66,7 +66,7 @@ export default function DashboardLayout({
           className={`flex-1 overflow-y-auto p-4 sm:p-6 ${className ?? ""}`}
         >
           <a
-            href="/scan"
+            href={`${import.meta.env.BASE_URL}scan`}
             className="mb-4 inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink-soft shadow-sm transition-colors hover:bg-surface-3 hover:text-ink"
           >
             <ScanLine size={16} aria-hidden="true" />

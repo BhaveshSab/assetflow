@@ -176,7 +176,7 @@ export default function ProfilePage() {
     } finally {
       // A full navigation (not a router push) so every in-memory cache in the
       // app is thrown away with the session.
-      window.location.assign("/signin");
+      window.location.assign(`${import.meta.env.BASE_URL}signin`);
     }
   };
 

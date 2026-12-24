@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/assetflow", "destination": "/assetflow/", "permanent": true },
+    { "source": "/auditlens", "destination": "/auditlens/", "permanent": true }
+  ],
+  "rewrites": [
+    {
+      "source": "/assetflow/api/:path*",
+      "destination": "https://REPLACE-WITH-ASSETFLOW-API.vercel.app/api/:path*"
+    },
+    {
+      "source": "/assetflow/:path*",
+      "destination": "https://REPLACE-WITH-ASSETFLOW-WEB.vercel.app/:path*"
+    },
+    {
+      "source": "/copilot-api/:path*",
+      "destination": "https://REPLACE-WITH-AUDITLENS.vercel.app/:path*"
+    },
+    {
+      "source": "/auditlens/:path*",
+      "destination": "https://REPLACE-WITH-AUDITLENS.vercel.app/:path*"
+    }
+  ]
+}

@@ -170,7 +170,7 @@ export default function AssetDirectory() {
         />
       )}
       <div className="flex gap-4">
-        <a href="/scan" className="text-info underline">
+        <a href={`${import.meta.env.BASE_URL}scan`} className="text-info underline">
           Scan / look up asset
         </a>
         {manager && (
