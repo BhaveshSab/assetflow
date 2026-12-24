@@ -7,7 +7,11 @@
   "rewrites": [
     {
       "source": "/assetflow/api/:path*",
-      "destination": "odoohackathon-ten.vercel.app/api/:path*"
+      "destination": "https://odoohackathon-ten.vercel.app/api/:path*"
+    },
+    {
+      "source": "/assetflow/",
+      "destination": "https://odoohackathon-ujkn.vercel.app/"
     },
     {
       "source": "/assetflow/:path*",
@@ -16,6 +20,10 @@
     {
       "source": "/copilot-api/:path*",
       "destination": "https://auditlens-pi.vercel.app/:path*"
+    },
+    {
+      "source": "/auditlens/",
+      "destination": "https://auditlens-pi.vercel.app/"
     },
     {
       "source": "/auditlens/:path*",
