@@ -80,6 +80,12 @@ export class RedisService implements OnModuleDestroy {
         this.lastError = null;
       });
 
+      // With `lazyConnect` + `enableOfflineQueue: false` the first command
+      // would be rejected before a connection even started ("Stream isn't
+      // writeable…"), which made the first request on a cold serverless
+      // container always miss Redis. Start connecting right away instead.
+      void client.connect().catch(() => undefined);
+
       this.client = client;
       return client;
     } catch (err) {
