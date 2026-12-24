@@ -341,9 +341,6 @@ const Sidebar = ({ user, onSignOut, activePage, onNavigate, badges = {} }: Sideb
                 <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold ${roleCfg.color}`}>
                   <RoleIcon size={11} />
                   {roleCfg.label}
-                  {user.role === "ADMIN" && (
-                    <span className="ml-auto text-[9px] bg-violet/20 px-1 rounded">ADMIN</span>
-                  )}
                 </div>
 
                 <button

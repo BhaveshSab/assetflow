@@ -175,9 +175,9 @@ const apiService = {
       asset?: { assetTag: string; name: string; condition: string; category?: { name: string } };
     }> }>("/allocations/my");
     const now = Date.now();
-    return data.items.map((a, i) => {
+    return data.items.filter((a) => a.status !== "RETURNED").map((a, i) => {
       const expected = a.expectedReturnDate ? a.expectedReturnDate.slice(0, 10) : null;
-      const isOverdue = a.status === "ACTIVE" && expected && new Date(expected).getTime() < now;
+      const isOverdue = expected && new Date(expected).getTime() < now;
       return {
         id: i + 1,
         assetTag: a.asset?.assetTag ?? "",
@@ -186,7 +186,7 @@ const apiService = {
         condition: a.asset?.condition ?? "—",
         allocatedOn: a.allocatedAt?.slice(0, 10) ?? "",
         expectedReturn: expected,
-        status: a.status === "RETURNED" ? "Returned" : isOverdue ? "Overdue" : "Allocated",
+        status: isOverdue ? "Overdue" : "Allocated",
         icon: "tag",
       };
     });
@@ -342,17 +342,19 @@ const KPICard = ({
   iconBg: string;
   isOverdue?: boolean;
   delay: number;
-}) => (
+}) => {
+  const urgent = Boolean(isOverdue) && (value ?? 0) > 0;
+  return (
   <motion.div
     initial={false}
     className={`relative rounded-2xl p-5 border flex flex-col gap-3 overflow-hidden
       ${
-        isOverdue
+        urgent
           ? "bg-danger/10 border-danger/40 shadow-[0_0_24px_rgba(239,68,68,0.15)]"
           : "bg-surface border-line"
       }`}
   >
-    {isOverdue && (
+    {urgent && (
       <div className="absolute top-2 right-2">
         <span className="flex items-center gap-1 bg-danger/20 text-danger text-[10px] font-bold px-2 py-0.5 rounded-full border border-danger/30">
           <AlertTriangle size={9} /> RETURN NOW
@@ -361,10 +363,10 @@ const KPICard = ({
     )}
     <div className="flex items-start justify-between">
       <div>
-        <p className={`text-xs font-medium tracking-wide uppercase ${isOverdue ? "text-danger" : "text-ink-muted"}`}>
+        <p className={`text-xs font-medium tracking-wide uppercase ${urgent ? "text-danger" : "text-ink-muted"}`}>
           {title}
         </p>
-        <p className={`text-3xl font-bold mt-1 ${isOverdue ? "text-danger" : "text-ink"}`}>
+        <p className={`text-3xl font-bold mt-1 ${urgent ? "text-danger" : "text-ink"}`}>
           {value ?? "\u2014"}
         </p>
       </div>
@@ -372,9 +374,10 @@ const KPICard = ({
         <Icon size={20} className={color} />
       </div>
     </div>
-    <p className={`text-[11px] ${isOverdue ? "text-danger/70" : "text-ink-subtle"}`}>{trend}</p>
+    <p className={`text-[11px] ${urgent ? "text-danger/70" : "text-ink-subtle"}`}>{trend}</p>
   </motion.div>
-);
+  );
+};
 
 // ─────────────────────────────────────────────────────────────
 // QUICK ACTION
@@ -543,7 +546,7 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
     { title: "My Allocated Assets", value: kpi?.myAllocatedAssets, trend: kpi?.kpiTrends?.myAllocatedAssets, icon: Package, color: "text-info", iconBg: "bg-info/10", delay: 0.05 },
     { title: "My Active Bookings", value: kpi?.myActiveBookings, trend: kpi?.kpiTrends?.myActiveBookings, icon: CalendarCheck, color: "text-violet", iconBg: "bg-violet/10", delay: 0.1 },
     { title: "My Upcoming Returns", value: kpi?.myUpcomingReturns, trend: kpi?.kpiTrends?.myUpcomingReturns, icon: Clock, color: "text-cyan-400", iconBg: "bg-cyan-400/10", delay: 0.15 },
-    { title: "My Overdue Returns", value: kpi?.myOverdueReturns, trend: kpi?.kpiTrends?.myOverdueReturns, icon: AlertTriangle, color: "text-danger", iconBg: "bg-danger/10", isOverdue: true, delay: 0.2 },
+    { title: "My Overdue Returns", value: kpi?.myOverdueReturns, trend: (kpi?.myOverdueReturns ?? 0) > 0 ? kpi?.kpiTrends?.myOverdueReturns : "No overdue items right now", icon: AlertTriangle, color: (kpi?.myOverdueReturns ?? 0) > 0 ? "text-danger" : "text-ink-muted", iconBg: (kpi?.myOverdueReturns ?? 0) > 0 ? "bg-danger/10" : "bg-surface-3", isOverdue: true, delay: 0.2 },
   ];
 
   const quickActions = [

@@ -355,9 +355,15 @@ const fetchAudits = useCallback(async () => {
                     ? Math.min(100, Math.round((scannedCount / audit.progress.total) * 100))
                     : 0;
                 const isFullyScanned = !isCompleted && audit.progress.total > 0 && scannedCount >= audit.progress.total;
-                const displayStatus = isCompleted ? "Completed" : isFullyScanned ? "Ready to close" : audit.status;
                 const hasDiscrepancies =
                   audit.progress.missing > 0 || audit.progress.damaged > 0;
+                const displayStatus = isCompleted
+                  ? "Completed"
+                  : isFullyScanned
+                    ? hasDiscrepancies
+                      ? "Review discrepancies"
+                      : "Ready to close"
+                    : audit.status;
 
                 return (
                   <div

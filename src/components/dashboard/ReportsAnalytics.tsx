@@ -439,7 +439,7 @@ export default function ReportsAnalytics() {
                     <XAxis
                       type="number"
                       allowDecimals={false}
-                      domain={[0, (max: number) => Math.max(1, Math.ceil(max))]}
+                      domain={[0, (max: number) => Math.max(2, Math.ceil(max * 1.2) + 1)]}
                       axisLine={false}
                       tickLine={false}
                       tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }}
@@ -547,11 +547,20 @@ export default function ReportsAnalytics() {
                           className="flex-1 grid gap-1.5"
                           style={{ gridTemplateColumns: colTemplate }}
                         >
-                          {Array.from({ length: colCount }).map((_, i) => (
-                            <span key={i} className="text-center text-[10px] font-medium text-ink-subtle">
-                              {hourLabels[i] ? hourLabels[i].replace(" ", "").replace(":00", "") : ""}
-                            </span>
-                          ))}
+                          {Array.from({ length: colCount }).map((_, i) => {
+                            const raw = hourLabels[i] ?? "";
+                            const m = raw.match(/^(\d{1,2})/);
+                            let label = raw;
+                            if (m) {
+                              const h = Number(m[1]);
+                              label = `${h % 12 || 12}${h >= 12 ? "PM" : "AM"}`;
+                            }
+                            return (
+                              <span key={i} className="text-center text-[10px] font-medium text-ink-subtle">
+                                {label}
+                              </span>
+                            );
+                          })}
                         </div>
                       </div>
 
