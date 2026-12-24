@@ -97,6 +97,46 @@ export class RedisService implements OnModuleDestroy {
     }
   }
 
+  /**
+   * Wait for a client that is still opening its connection.
+   *
+   * On a cold serverless container the first command arrives while ioredis is
+   * still connecting; with `enableOfflineQueue: false` it would be rejected
+   * straight away ("Stream isn't writeable…"). Waiting at most `timeoutMs`
+   * lets that first request use Redis instead of missing it and reporting the
+   * store as down. Once Redis is known to be down (`lastError` set) callers
+   * skip this wait, so an outage costs one timeout, not one per request.
+   */
+  private whenReady(client: Redis, timeoutMs: number): Promise<boolean> {
+    if (client.status === 'ready') return Promise.resolve(true);
+    if (
+      client.status !== 'wait' &&
+      client.status !== 'connecting' &&
+      client.status !== 'connect'
+    ) {
+      return Promise.resolve(false);
+    }
+    return new Promise<boolean>((resolve) => {
+      let settled = false;
+      const finish = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        client.off('ready', onReady);
+        client.off('error', onError);
+        client.off('end', onEnd);
+        resolve(ok);
+      };
+      const onReady = () => finish(true);
+      const onError = () => finish(false);
+      const onEnd = () => finish(false);
+      const timer = setTimeout(() => finish(false), timeoutMs);
+      client.once('ready', onReady);
+      client.once('error', onError);
+      client.once('end', onEnd);
+    });
+  }
+
   /** Run a Lua script. Returns `null` when Redis is unavailable. */
   async eval<T>(
     script: string,
@@ -105,6 +145,12 @@ export class RedisService implements OnModuleDestroy {
   ): Promise<T | null> {
     const client = this.getClient();
     if (!client) return null;
+    if (this.lastError === null && !(await this.whenReady(client, 300))) {
+      if (client.status !== 'ready' && this.lastError === null) {
+        this.lastError = 'Redis did not become ready in time';
+      }
+      return null;
+    }
     try {
       const result = (await client.eval(
         script,
@@ -123,6 +169,12 @@ export class RedisService implements OnModuleDestroy {
   async del(key: string): Promise<boolean> {
     const client = this.getClient();
     if (!client) return false;
+    if (this.lastError === null && !(await this.whenReady(client, 300))) {
+      if (client.status !== 'ready' && this.lastError === null) {
+        this.lastError = 'Redis did not become ready in time';
+      }
+      return false;
+    }
     try {
       return (await client.del(key)) > 0;
     } catch (err) {
