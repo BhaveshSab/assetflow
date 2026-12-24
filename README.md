@@ -24,9 +24,9 @@ resource an organisation owns — from one laptop to a thousand.
 
 [![Watch the AssetFlow demo](docs/demo/assetflow-demo-poster.jpg)](https://bhaveshsab.github.io/assetflow/demo/)
 
-**▶ [Watch the full AssetFlow walkthrough (8 min 38 s)](https://bhaveshsab.github.io/assetflow/demo/)**
+**▶ [Watch the full AssetFlow walkthrough (8 min 41 s)](https://bhaveshsab.github.io/assetflow/demo/)**
 
-Every module and role, end to end — including live submissions (asset registration, CSV import validation, confirmed allocations) and closing slides on the engineering under the hood (BullMQ workers and transactional outbox, Redis throttling, the 451-check CI gate) and the self-hosted infrastructure (EC2, Docker, Nginx + TLS, Prometheus + Grafana, Terraform). Click the preview or the link to play.
+Every module and role, end to end — and every button actually submits: asset registration, CSV import validation, a confirmed allocation with return and transfer requests, a transfer rejected by the asset manager and another approved by the department head, maintenance raised → approved → technician assigned → resolved, an audit cycle created with items verified, a department created, a resource booking confirmed and an employee return confirmed. Then a dedicated **Algorithms in the write path** slide (row lock + partial unique index for one active holder, GiST exclusion constraint against double booking, locked tag counter with idempotency keys, CSV formula neutralisation, SHA-512 → bcrypt and hashed single-use reset tokens), followed by the engineering under the hood (BullMQ workers and transactional outbox, Redis throttling, the 451-check CI gate) and the self-hosted infrastructure (EC2, Docker, Nginx + TLS, Prometheus + Grafana, Terraform). Music-only soundtrack, no voiceover. Click the preview or the link to play.
 
 </div>
 
