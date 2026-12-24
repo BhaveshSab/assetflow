@@ -1,11 +1,11 @@
 import * as React from "react";
 import {
+  Boxes,
   Check,
   Eye,
   EyeOff,
   Loader2,
   Mail,
-  Sparkles,
   User as UserIcon,
 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -47,7 +47,7 @@ export interface AuthSwitchProps
   onModeChange?: (mode: AuthMode) => void;
   /** Called when either form is submitted and basic validation passes. */
   onSubmit?: (data: AuthSwitchSubmitEvent) => void | Promise<void>;
-  /** Brand / product name shown on the purple panel. */
+  /** Brand / product name shown on the brand panel. */
   brandName?: string;
   /** Custom logo element. Replaces the default mark. */
   brand?: React.ReactNode;
@@ -233,38 +233,36 @@ const AuthSwitch = React.forwardRef<HTMLDivElement, AuthSwitchProps>(
           className
         )}
       >
-        {/* LEFT: brand panel — context only, no second CTA */}
-        <aside className="relative hidden flex-col overflow-hidden bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-700 p-10 text-white md:flex">
-          {/* decorative glow */}
-          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-fuchsia-400/20 blur-3xl" />
-
+        {/* LEFT: brand panel — solid dark surface, readable in every theme */}
+        <aside
+          className="relative hidden flex-col overflow-hidden p-10 text-white md:flex"
+          style={{ backgroundColor: "#0f172a" }}
+        >
           <div className="relative flex items-center gap-2.5">
             {brand ?? (
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/25 backdrop-blur">
-                <Sparkles className="h-5 w-5" />
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
+                <Boxes className="h-5 w-5" aria-hidden="true" />
               </span>
             )}
-            <span className="text-lg font-semibold tracking-tight">{brandName}</span>
+            <span className="text-lg font-semibold tracking-tight text-white">{brandName}</span>
           </div>
 
-          {/* The headline sits right under the logo. The panel used to push
-              it to the bottom, leaving a large empty run of purple between
-              the two. */}
-          <div className="relative mt-12 space-y-4">
-            <h2 className="text-3xl font-bold leading-tight xl:text-4xl">
+          <div className="relative mt-14 space-y-3">
+            <h2 className="text-3xl font-bold leading-tight text-white xl:text-4xl">
               {copy.title}
             </h2>
-            <p className="max-w-sm text-sm leading-relaxed text-white/85">
+            <p className="max-w-sm text-sm leading-relaxed" style={{ color: "#cbd5e1" }}>
               {copy.subtitle}
             </p>
           </div>
 
-          {/* what the product does (checked against the code, not invented) */}
-          <ul className="relative mt-auto space-y-3 rounded-xl bg-black/20 p-5 text-sm leading-relaxed text-white ring-1 ring-white/25 backdrop-blur">
+          <ul
+            className="relative mt-auto space-y-3 rounded-xl border p-5 text-sm leading-relaxed text-white"
+            style={{ backgroundColor: "#1e293b", borderColor: "#334155" }}
+          >
             {CAPABILITIES.map((line) => (
-              <li key={line} className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-200" aria-hidden="true" />
+              <li key={line} className="flex items-start gap-2.5">
+                <Check className="mt-0.5 h-4 w-4 shrink-0" style={{ color: "#60a5fa" }} aria-hidden="true" />
                 <span>{line}</span>
               </li>
             ))}
@@ -275,8 +273,8 @@ const AuthSwitch = React.forwardRef<HTMLDivElement, AuthSwitchProps>(
         <section className="flex flex-col justify-center p-7 sm:p-10">
           {/* mobile brand row (left panel is hidden on small screens) */}
           <div className="mb-8 flex items-center gap-2.5 md:hidden">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Sparkles className="h-5 w-5" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-info text-white">
+              <Boxes className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="text-lg font-semibold tracking-tight">{brandName}</span>
           </div>
