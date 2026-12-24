@@ -7,19 +7,19 @@
   "rewrites": [
     {
       "source": "/assetflow/api/:path*",
-      "destination": "https://REPLACE-WITH-ASSETFLOW-API.vercel.app/api/:path*"
+      "destination": "odoohackathon-ten.vercel.app/api/:path*"
     },
     {
       "source": "/assetflow/:path*",
-      "destination": "https://REPLACE-WITH-ASSETFLOW-WEB.vercel.app/:path*"
+      "destination": "https://odoohackathon-ujkn.vercel.app/:path*"
     },
     {
       "source": "/copilot-api/:path*",
-      "destination": "https://REPLACE-WITH-AUDITLENS.vercel.app/:path*"
+      "destination": "https://auditlens-pi.vercel.app/:path*"
     },
     {
       "source": "/auditlens/:path*",
-      "destination": "https://REPLACE-WITH-AUDITLENS.vercel.app/:path*"
+      "destination": "https://auditlens-pi.vercel.app/:path*"
     },
     {
       "source": "/",
