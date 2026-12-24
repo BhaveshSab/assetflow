@@ -15,13 +15,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowLeft,
   Loader2,
   LogOut,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
-import { motion } from "framer-motion";
 
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -35,6 +33,8 @@ import {
 } from "@/lib/auth";
 import { clearSession } from "@/lib/session";
 import { initialsOf } from "@/components/dashboard/TopHeader";
+import StandaloneShell from "@/components/dashboard/StandaloneShell";
+import { formatRoleLabel } from "@/lib/displayFormat";
 
 const MIN_PASSWORD = 8;
 
@@ -110,7 +110,7 @@ export default function ProfilePage() {
     if (trimmedAvatar && !/^https:\/\/\S+$/i.test(trimmedAvatar)) {
       // Same rule the API enforces: https only. `javascript:` and plain http
       // are refused before they leave the browser.
-      setProfileError("The picture address must start with https://");
+      setProfileError("The avatar URL must start with https://");
       return;
     }
 
@@ -182,32 +182,34 @@ export default function ProfilePage() {
 
   if (loadError) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-canvas p-6">
-        <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-8">
+      <StandaloneShell title="My Account" subtitle="Profile and security settings">
+        <div className="mx-auto w-full max-w-xl rounded-2xl border border-line bg-surface p-8">
           <h1 className="text-xl font-bold text-ink">Profile unavailable</h1>
           <p className="mt-2 text-sm text-ink-muted" role="alert">
             {loadError}
           </p>
           <Link
             to="/signin"
-            className="mt-6 flex h-11 w-full items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
+            className="mt-6 flex h-11 w-full items-center justify-center rounded-xl bg-info text-sm font-semibold text-white hover:bg-info/90"
           >
             Sign in again
           </Link>
         </div>
-      </main>
+      </StandaloneShell>
     );
   }
 
   if (!user) {
     return (
-      <main
-        className="flex min-h-dvh items-center justify-center gap-2 bg-canvas text-sm text-ink-muted"
-        role="status"
-      >
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-        Loading your profile…
-      </main>
+      <StandaloneShell title="My Account" subtitle="Profile and security settings">
+        <div role="status" aria-label="Loading your profile" className="mx-auto w-full max-w-4xl space-y-5">
+          <div className="h-56 rounded-2xl bg-surface-3/60 animate-pulse" />
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="h-80 rounded-2xl bg-surface-3/60 animate-pulse" />
+            <div className="h-48 rounded-2xl bg-surface-3/60 animate-pulse" />
+          </div>
+        </div>
+      </StandaloneShell>
     );
   }
 
@@ -215,21 +217,8 @@ export default function ProfilePage() {
   const showImage = Boolean(user.avatarUrl) && !imageBroken;
 
   return (
-    <main className="min-h-dvh bg-canvas px-4 py-8 sm:px-6">
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mx-auto w-full max-w-2xl space-y-6"
-      >
-        <div className="flex items-center justify-between">
-          <Link
-            to="/Dashboard"
-            className="inline-flex items-center gap-2 text-sm font-medium text-ink-muted hover:text-ink"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back to the dashboard
-          </Link>
-        </div>
+    <StandaloneShell title="My Account" subtitle="Profile, password and active sessions">
+      <div className="mx-auto w-full max-w-4xl space-y-5">
 
         {/* ── identity ─────────────────────────────────────────── */}
         <section className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
@@ -254,9 +243,9 @@ export default function ProfilePage() {
                 {user.name}
               </h1>
               <p className="truncate text-sm text-ink-muted">{user.email}</p>
-              <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-surface-3 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+              <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-surface-3 px-2.5 py-0.5 text-xs font-medium text-ink-muted">
                 <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                {user.role.replace("_", " ")}
+                {formatRoleLabel(user.role)}
               </p>
             </div>
           </div>
@@ -275,9 +264,9 @@ export default function ProfilePage() {
             </Field>
 
             <Field
-              label="Picture address"
+              label="Avatar URL"
               htmlFor="profile-avatar"
-              hint="An https:// link to an image. Leave it empty to use your initials."
+              hint="An https:// image link. Leave it blank to show your initials."
             >
               <Input
                 id="profile-avatar"
@@ -312,6 +301,7 @@ export default function ProfilePage() {
           </form>
         </section>
 
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         {/* ── password ─────────────────────────────────────────── */}
         <section className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
           <h2 className="text-lg font-semibold text-ink">Change password</h2>
@@ -392,7 +382,7 @@ export default function ProfilePage() {
           <Button
             type="button"
             variant="outline"
-            className="mt-5 h-11"
+            className="mt-5 h-11 border-line bg-canvas"
             disabled={signingOut}
             onClick={handleSignOutEverywhere}
           >
@@ -404,7 +394,8 @@ export default function ProfilePage() {
             Sign out everywhere
           </Button>
         </section>
-      </motion.div>
-    </main>
+        </div>
+      </div>
+    </StandaloneShell>
   );
 }

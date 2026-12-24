@@ -698,7 +698,7 @@ const AllocateAssetModal = ({
             <button
               onClick={handleConfirm}
               disabled={submitting}
-              className="flex-1 py-2.5 rounded-xl bg-success hover:bg-success text-white text-sm font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-60 shadow-lg shadow-emerald-600/20"
+              className="flex-1 py-2.5 rounded-xl bg-info hover:bg-info/90 text-white text-sm font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {submitting
                 ? <><Loader2 size={14} className="animate-spin" /> Allocating…</>

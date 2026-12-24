@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  X, Package, Tag, Building2, Calendar, DollarSign,
+  X, Package, Tag, Building2, Calendar, IndianRupee,
   Check, Loader2, AlertCircle,
   CheckCircle2, Hash, MapPin, Camera, BookOpen,
-  ChevronDown, Sparkles,
+  ChevronDown,
 } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
@@ -211,7 +211,7 @@ export default function RegisterAssetModal({
 
             {/* Auto-generated tag */}
             <div className="mt-4 inline-flex items-center gap-2 bg-info/10 border border-info/25 rounded-xl px-5 py-3">
-              <Sparkles size={15} className="text-info" />
+              <Tag size={15} className="text-info" />
               <div className="text-left">
                 <p className="text-[11px] text-ink-subtle">Auto-generated Asset Tag</p>
                 <p className="text-xl font-black text-info font-mono tracking-widest">{newAsset.assetTag}</p>
@@ -398,7 +398,7 @@ export default function RegisterAssetModal({
 
               <Field label="Acquisition Cost (₹)" error={errors.acquisitionCost}>
                 <div className="relative">
-                  <DollarSign size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-subtle" />
+                  <IndianRupee size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-subtle" />
                   <input
                     type="number"
                     placeholder="e.g. 85000"
@@ -479,15 +479,6 @@ export default function RegisterAssetModal({
                 }}
               />
             </Field>
-
-            {/* ── Info notice ── */}
-            <div className="flex items-start gap-2.5 bg-info/8 border border-info/20 rounded-xl px-4 py-3">
-              <Tag size={13} className="text-info flex-shrink-0 mt-0.5" />
-              <p className="text-[11px] text-info/80 leading-relaxed">
-                <span className="font-semibold text-info">Asset Tag</span> will be auto-generated (e.g. AF-0145) by the system after registration.
-                The asset will be set to <span className="text-success font-semibold">Available</span> status and ready for allocation.
-              </p>
-            </div>
           </div>
 
           {/* Footer */}

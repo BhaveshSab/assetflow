@@ -701,7 +701,7 @@ export default function MyAssets({ onNavigate }: Props) {
                 <button
                   onClick={confirmReturn}
                   disabled={!!returnTarget && !!actionLoad[returnTarget.id]}
-                  className="flex-1 py-2.5 rounded-xl bg-success hover:bg-success text-white text-sm font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl bg-info hover:bg-info/90 text-white text-sm font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {!!returnTarget && actionLoad[returnTarget.id] === "return" ? (
                     <Loader2 size={14} className="animate-spin" />

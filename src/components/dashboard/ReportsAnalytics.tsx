@@ -22,23 +22,9 @@ import {
   PieChart as RechartsPie,
   Pie,
   Cell,
+  LabelList,
 } from "recharts";
 import { apiGet, authHeaders, BASE_URL } from "@/lib/api";
-
-// Animation variants
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.1 } },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring" as const, stiffness: 300, damping: 24 },
-  },
-};
 
 interface KPIs {
   totalAssets: number;
@@ -173,11 +159,7 @@ export default function ReportsAnalytics() {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="w-full space-y-8"
-    >
+    <div className="w-full space-y-6">
       {/* --- Page Header --- */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
@@ -256,18 +238,10 @@ export default function ReportsAnalytics() {
 
       {/* --- Analytics Content --- */}
       {!isLoading && !error && analyticsData && (
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="show"
-          className="space-y-6"
-        >
+        <div className="space-y-6">
           {/* KPI Row */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            <motion.div
-              variants={itemVariants}
-              className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl relative overflow-hidden group"
-            >
+            <div className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl relative overflow-hidden group">
               <div className="absolute -right-6 -top-6 w-24 h-24 bg-info/10 rounded-full blur-2xl group-hover:bg-info/20 transition-all"></div>
               <p className="text-sm font-medium text-ink-muted uppercase tracking-wider mb-2">
                 Total Assets
@@ -275,12 +249,9 @@ export default function ReportsAnalytics() {
               <h3 className="text-3xl font-bold text-ink">
                 {analyticsData.kpis.totalAssets}
               </h3>
-            </motion.div>
+            </div>
 
-            <motion.div
-              variants={itemVariants}
-              className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl relative overflow-hidden group"
-            >
+            <div className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl relative overflow-hidden group">
               <div className="absolute -right-6 -top-6 w-24 h-24 bg-success/10 rounded-full blur-2xl group-hover:bg-success/20 transition-all"></div>
               <p className="text-sm font-medium text-ink-muted uppercase tracking-wider mb-2">
                 Overall Utilization
@@ -291,12 +262,9 @@ export default function ReportsAnalytics() {
                 </h3>
                 <TrendingUp size={20} className="text-success mb-1" />
               </div>
-            </motion.div>
+            </div>
 
-            <motion.div
-              variants={itemVariants}
-              className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl relative overflow-hidden group"
-            >
+            <div className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl relative overflow-hidden group">
               <div className="absolute -right-6 -top-6 w-24 h-24 bg-warning/10 rounded-full blur-2xl group-hover:bg-warning/20 transition-all"></div>
               <p className="text-sm font-medium text-ink-muted uppercase tracking-wider mb-2">
                 Pending Maintenance
@@ -304,12 +272,9 @@ export default function ReportsAnalytics() {
               <h3 className="text-3xl font-bold text-warning">
                 {analyticsData.kpis.maintenancePending}
               </h3>
-            </motion.div>
+            </div>
 
-            <motion.div
-              variants={itemVariants}
-              className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl relative overflow-hidden group"
-            >
+            <div className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl relative overflow-hidden group">
               <div className="absolute -right-6 -top-6 w-24 h-24 bg-violet/10 rounded-full blur-2xl group-hover:bg-violet/20 transition-all"></div>
               <p className="text-sm font-medium text-ink-muted uppercase tracking-wider mb-2">
                 Active Bookings
@@ -317,16 +282,13 @@ export default function ReportsAnalytics() {
               <h3 className="text-3xl font-bold text-violet">
                 {analyticsData.kpis.activeBookings}
               </h3>
-            </motion.div>
+            </div>
           </div>
 
           {/* Charts Row 1 */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Utilization Trend Area Chart */}
-            <motion.div
-              variants={itemVariants}
-              className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl lg:col-span-2"
-            >
+            <div className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl lg:col-span-2">
               <div className="flex items-center gap-2 mb-6">
                 <div className="p-2 bg-info/10 text-info rounded-lg">
                   <Activity size={18} />
@@ -339,7 +301,7 @@ export default function ReportsAnalytics() {
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart
                     data={analyticsData.utilizationTrend}
-                    margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                    margin={{ top: 12, right: 12, left: 0, bottom: 0 }}
                   >
                     <defs>
                       <linearGradient
@@ -349,46 +311,52 @@ export default function ReportsAnalytics() {
                         x2="0"
                         y2="1"
                       >
-                        <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.3} />
+                        <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.25} />
                         <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid
                       strokeDasharray="3 3"
                       vertical={false}
-                      stroke="#27272a"
+                      stroke="hsl(var(--chart-grid))"
                     />
                     <XAxis
                       dataKey="month"
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: "hsl(var(--chart-tick))", fontSize: 12 }}
-                      dy={10}
+                      tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }}
+                      dy={8}
                     />
                     <YAxis
+                      domain={[0, (max: number) => Math.max(10, Math.ceil((max * 1.2) / 10) * 10)]}
+                      allowDecimals={false}
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: "hsl(var(--chart-tick))", fontSize: 12 }}
+                      width={34}
+                      tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }}
                     />
-                    <Tooltip content={<ChartTooltip suffix="%" />} />
+                    <Tooltip
+                      content={<ChartTooltip suffix="%" />}
+                      cursor={{ stroke: "hsl(var(--chart-tick))", strokeDasharray: "3 3" }}
+                    />
                     <Area
-                      type="monotone"
+                      type="linear"
                       dataKey="rate"
+                      name="Utilization"
                       stroke="hsl(var(--chart-1))"
-                      strokeWidth={3}
-                      fillOpacity={1}
+                      strokeWidth={2.5}
+                      dot={{ r: 3.5, fill: "hsl(var(--chart-1))" }}
+                      activeDot={{ r: 5 }}
                       fill="url(#colorRate)"
+                      isAnimationActive={false}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
-            </motion.div>
+            </div>
 
             {/* Asset Status Donut Chart */}
-            <motion.div
-              variants={itemVariants}
-              className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl"
-            >
+            <div className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl">
               <div className="flex items-center gap-2 mb-2">
                 <div className="p-2 bg-success/10 text-success rounded-lg">
                   <PieChart size={18} />
@@ -440,16 +408,13 @@ export default function ReportsAnalytics() {
                   </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
           </div>
 
           {/* Charts Row 2 */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Department Allocations Bar Chart */}
-            <motion.div
-              variants={itemVariants}
-              className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl"
-            >
+            <div className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl">
               <div className="flex items-center gap-2 mb-6">
                 <div className="p-2 bg-violet/10 text-violet rounded-lg">
                   <BarChart2 size={18} />
@@ -463,111 +428,146 @@ export default function ReportsAnalytics() {
                   <BarChart
                     data={analyticsData.departmentAllocations}
                     layout="vertical"
-                    margin={{ top: 0, right: 10, left: 20, bottom: 0 }}
+                    margin={{ top: 4, right: 32, left: 4, bottom: 0 }}
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      horizontal={true}
-                      vertical={false}
-                      stroke="#27272a"
+                      horizontal={false}
+                      vertical={true}
+                      stroke="hsl(var(--chart-grid))"
                     />
                     <XAxis
                       type="number"
+                      allowDecimals={false}
+                      domain={[0, (max: number) => Math.max(1, Math.ceil(max))]}
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: "hsl(var(--chart-tick))", fontSize: 12 }}
+                      tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }}
                     />
                     <YAxis
                       dataKey="dept"
                       type="category"
+                      width={96}
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: "hsl(var(--ink-soft))", fontSize: 12 }}
+                      tick={{ fill: "hsl(var(--chart-tick))", fontSize: 12 }}
                     />
                     <Tooltip
                       content={<ChartTooltip />}
-                      cursor={{ fill: "#27272a" }}
+                      cursor={{ fill: "hsl(var(--surface-3))", opacity: 0.5 }}
                     />
                     <Bar
                       dataKey="count"
-                      fill="#8b5cf6"
-                      radius={[0, 4, 4, 0]}
-                      barSize={20}
-                    />
+                      name="Assets"
+                      fill="hsl(var(--chart-1))"
+                      radius={[0, 6, 6, 0]}
+                      barSize={22}
+                      isAnimationActive={false}
+                    >
+                      <LabelList dataKey="count" position="right" fill="hsl(var(--chart-tick))" fontSize={11} />
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            </motion.div>
+            </div>
 
             {/* Booking Heatmap (Custom Grid) */}
-            <motion.div
-              variants={itemVariants}
-              className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl flex flex-col"
-            >
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 bg-warning/10 text-warning rounded-lg">
-                    <Calendar size={18} />
-                  </div>
-                  <h3 className="text-lg font-semibold text-ink">
-                    Resource Booking Heatmap
-                  </h3>
-                </div>
-                <span className="text-xs text-ink-subtle">
-                  Peak Usage Windows
-                </span>
-              </div>
+            <div className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl flex flex-col">
+              {(() => {
+                const rows = analyticsData.bookingHeatmap ?? [];
+                const colCount = Math.max(1, ...rows.map((r) => r.length));
+                const allCells = rows.flat();
+                const maxIntensity = Math.max(0, ...allCells.map((c) => c.intensity || 0));
+                const isAllZero = maxIntensity === 0;
+                const hourLabels = (rows[0] ?? []).map((c) => c.hour);
+                const colTemplate = `repeat(${colCount}, minmax(0, 1fr))`;
+                return (
+                  <>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+                      <div className="flex items-center gap-2">
+                        <div className="p-2 bg-surface-3 text-ink-muted rounded-lg">
+                          <Calendar size={16} />
+                        </div>
+                        <h3 className="text-base font-semibold text-ink">
+                          Resource Booking Heatmap
+                        </h3>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-[10px] text-ink-subtle">
+                        <span>Low</span>
+                        {[0.15, 0.35, 0.55, 0.78, 1].map((a) => (
+                          <span
+                            key={a}
+                            className="h-2.5 w-2.5 rounded-[3px] border border-line/40"
+                            style={{ backgroundColor: `hsl(var(--chart-1) / ${a})` }}
+                          />
+                        ))}
+                        <span>High</span>
+                      </div>
+                    </div>
 
-              <div className="flex-1 flex flex-col justify-center">
-                <div className="flex">
-                  {/* Y-axis Labels (Days) */}
-                  <div className="flex flex-col justify-between pr-4 py-2 border-r border-line">
-                    {["Mon", "Tue", "Wed", "Thu", "Fri"].map((day) => (
-                      <span
-                        key={day}
-                        className="text-xs text-ink-muted font-medium"
-                      >
-                        {day}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Heatmap Grid */}
-                  <div className="flex-1 pl-4 flex flex-col justify-between">
-                    {analyticsData.bookingHeatmap.map((dayData, dIdx) => (
-                      <div key={dIdx} className="flex justify-between gap-1">
-                        {dayData.map((hourData, hIdx) => {
-                          const opacity = Math.max(
-                            0.1,
-                            hourData.intensity / 10
-                          );
+                    <div className="flex-1 flex flex-col justify-center">
+                      <div className="space-y-1.5">
+                        {rows.map((dayData, dIdx) => {
+                          const dayLabel = dayData[0]?.day || ["Mon", "Tue", "Wed", "Thu", "Fri"][dIdx] || "";
                           return (
-                            <div
-                              key={hIdx}
-                              title={`${hourData.day} ${hourData.hour}: Activity Level ${hourData.intensity}`}
-                              className="w-full aspect-square rounded-sm bg-info transition-opacity hover:opacity-100 cursor-crosshair"
-                              style={{ opacity: opacity }}
-                            ></div>
+                            <div key={dIdx} className="flex items-center">
+                              <span className="w-11 shrink-0 pr-2 text-xs font-medium text-ink-muted">
+                                {dayLabel}
+                              </span>
+                              <div
+                                className="flex-1 grid gap-1.5"
+                                style={{ gridTemplateColumns: colTemplate }}
+                              >
+                                {dayData.map((hourData, hIdx) => {
+                                  const ratio = maxIntensity > 0 ? hourData.intensity / maxIntensity : 0;
+                                  const bg = isAllZero
+                                    ? "hsl(var(--surface-3))"
+                                    : hourData.intensity <= 0
+                                    ? "hsl(var(--chart-1) / 0.08)"
+                                    : `hsl(var(--chart-1) / ${(0.22 + ratio * 0.78).toFixed(2)})`;
+                                  return (
+                                    <div
+                                      key={hIdx}
+                                      title={`${hourData.day} ${hourData.hour}: ${hourData.intensity} booking${hourData.intensity === 1 ? "" : "s"}`}
+                                      className="h-9 w-full rounded-md border border-line/40 transition-transform hover:scale-[1.04]"
+                                      style={{ backgroundColor: bg }}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            </div>
                           );
                         })}
                       </div>
-                    ))}
-                  </div>
-                </div>
 
-                {/* X-axis Labels (Hours) */}
-                <div className="flex justify-between pl-12 pr-1 mt-3">
-                  {["9A", "11A", "1P", "3P", "5P"].map((time) => (
-                    <span key={time} className="text-[10px] text-ink-subtle">
-                      {time}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
+                      {/* Aligned X-axis hour labels */}
+                      <div className="flex mt-2.5">
+                        <div className="w-11 shrink-0" />
+                        <div
+                          className="flex-1 grid gap-1.5"
+                          style={{ gridTemplateColumns: colTemplate }}
+                        >
+                          {Array.from({ length: colCount }).map((_, i) => (
+                            <span key={i} className="text-center text-[10px] font-medium text-ink-subtle">
+                              {hourLabels[i] ? hourLabels[i].replace(" ", "").replace(":00", "") : ""}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      {isAllZero && (
+                        <p className="mt-3 text-center text-xs text-ink-subtle">
+                          No resource bookings recorded in this date range yet.
+                        </p>
+                      )}
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
           </div>
-        </motion.div>
+        </div>
       )}
-    </motion.div>
+    </div>
   );
 }

@@ -64,8 +64,8 @@ describe("ProfilePage", () => {
     expect(
       await screen.findByRole("heading", { name: "Ada Lovelace" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("ada@example.com")).toBeInTheDocument();
-    expect(screen.getByText(/employee/i)).toBeInTheDocument();
+    expect(screen.getAllByText("ada@example.com").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/employee/i).length).toBeGreaterThan(0);
   });
 
   it("saves a new name through PATCH /auth/me", async () => {
@@ -100,7 +100,7 @@ describe("ProfilePage", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     renderPage();
-    const avatarInput = await screen.findByLabelText(/picture address/i);
+    const avatarInput = await screen.findByLabelText(/avatar url/i);
     await userEvent.type(avatarInput, "javascript:alert(1)");
     await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
 

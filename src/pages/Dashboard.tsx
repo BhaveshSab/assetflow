@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState, useCallback } from "react";
-import { Navigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { Navigate, useSearchParams } from "react-router-dom";
 
 import DashboardLayout, { type ViewName } from "@/components/dashboard/DashboardLayout";
 import type { Role, SidebarProps } from "@/components/dashboard/Sidebar";
@@ -30,16 +29,17 @@ const OrganizationSetup = lazy(() => import("@/components/dashboard/Organization
 const ActivityLogs = lazy(() => import("@/components/dashboard/ActivityLogs"));
 const MyAssets = lazy(() => import("@/components/dashboard/MyAssets"));
 
-/** Shown while a view is being downloaded — it is announced, not just seen. */
+/** Shown while a view is being downloaded — matches content loading skeletons. */
 function ViewFallback() {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex items-center justify-center py-20 gap-2 text-ink-subtle text-sm"
-    >
-      <Loader2 size={18} className="animate-spin text-info" aria-hidden="true" />
-      Loading…
+    <div role="status" aria-live="polite" aria-label="Loading view" className="space-y-4">
+      <div className="h-8 w-56 rounded-xl bg-surface-3/70 animate-pulse" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[1, 2, 3, 4].map((n) => (
+          <div key={n} className="h-28 rounded-2xl bg-surface-3/60 animate-pulse" />
+        ))}
+      </div>
+      <div className="h-64 rounded-2xl bg-surface-3/60 animate-pulse" />
     </div>
   );
 }
@@ -83,9 +83,18 @@ interface DashboardKpi {
 /*  Component                                                          */
 /* ------------------------------------------------------------------ */
 export default function Dashboard() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const resolveInitial = (raw: string | null): { view: ViewName; page: string } => {
+    if (!raw) return { view: "Dashboard", page: "dashboard" };
+    const mapped = NAVIGATE_MAP[raw];
+    if (mapped) return { view: mapped, page: raw };
+    const byView = Object.entries(NAVIGATE_MAP).find(([, v]) => v === raw);
+    return { view: (byView ? byView[1] : "Dashboard") as ViewName, page: byView ? byView[0] : "dashboard" };
+  };
+  const initialNav = resolveInitial(searchParams.get("view"));
   const [session, setSession] = useState<AuthResponse | null>(getSession());
-  const [currentView, setCurrentView] = useState<ViewName>("Dashboard");
-  const [activePage, setActivePage] = useState("dashboard");
+  const [currentView, setCurrentView] = useState<ViewName>(initialNav.view);
+  const [activePage, setActivePage] = useState(initialNav.page);
   const [badges, setBadges] = useState({
     pendingTransfers: 0,
     maintenanceRequests: 0,
@@ -105,6 +114,14 @@ export default function Dashboard() {
         setSession(null);
       });
   }, []);
+
+
+  const viewParam = searchParams.get("view");
+  useEffect(() => {
+    const next = resolveInitial(viewParam);
+    setCurrentView(next.view);
+    setActivePage(next.page);
+  }, [viewParam]);
 
   // Live KPI badges for the sidebar (every 60s).
   const refreshBadges = useCallback(async () => {
@@ -164,13 +181,15 @@ export default function Dashboard() {
     if (!view) return;
     if (role === "DEPARTMENT_HEAD" && HEAD_DENIED_VIEWS.includes(view)) return;
     if (role === "EMPLOYEE" && MANAGER_ONLY_VIEWS.includes(view)) {
-      // Redirect employees to their own assets instead of a 403 manager page.
       setActivePage("my-assets");
       setCurrentView("MyAssets");
+      setSearchParams({ view: "my-assets" }, { replace: true });
       return;
     }
     setActivePage(pageId);
     setCurrentView(view);
+    if (pageId === "dashboard") setSearchParams({}, { replace: true });
+    else setSearchParams({ view: pageId }, { replace: true });
   };
 
   const sidebarProps: SidebarProps = {

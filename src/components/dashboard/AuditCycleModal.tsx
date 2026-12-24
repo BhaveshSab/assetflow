@@ -29,6 +29,7 @@ import AuditLensPanel from "./AuditLensPanel";
 import { getSession } from "@/lib/session";
 import { apiGet, apiSend } from "@/lib/api";
 import { errorMessage } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export type AuditResult = "PENDING" | "VERIFIED" | "MISSING" | "DAMAGED";
 
@@ -144,7 +145,7 @@ export default function AuditCycleModal({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 10, scale: 0.97 }}
           onClick={(e) => e.stopPropagation()}
-          className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl"
+          className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl"
         >
           <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
             <div>
@@ -241,7 +242,7 @@ export default function AuditCycleModal({
               {items.map((item) => (
                 <li
                   key={item.id}
-                  className="rounded-xl border border-line bg-canvas px-3 py-2.5"
+                  className="rounded-xl border border-line bg-canvas px-4 py-3.5"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-medium text-ink">
@@ -298,17 +299,17 @@ export default function AuditCycleModal({
             </ul>
           </div>
 
-          <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
-            <p className="text-[11px] text-ink-subtle">
-              {items.length} item{items.length === 1 ? "" : "s"}
+          <div className="flex items-center justify-between gap-4 border-t border-line bg-surface-2/60 px-6 py-4">
+            <p className="text-xs font-medium text-ink-muted">
+              {items.length} {items.length === 1 ? "item" : "items"} in this view
             </p>
-            <button
+            <Button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-line bg-canvas px-4 py-2 text-xs font-semibold text-ink-soft transition-colors hover:bg-surface-3"
+              className="h-10 rounded-xl bg-info px-6 text-sm font-semibold text-white hover:bg-info/90"
             >
               Done
-            </button>
+            </Button>
           </div>
         </motion.div>
       </motion.div>

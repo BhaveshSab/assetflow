@@ -7,28 +7,12 @@ import {
   Users,
   Monitor,
   Car,
-  ChevronRight,
   CheckCircle2,
   Lock,
   AlertCircle,
   Loader2,
   X,
 } from "lucide-react";
-
-// Animation variants
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.05 } },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 10 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring" as const, stiffness: 300, damping: 24 },
-  },
-};
 
 interface RawBookableAsset {
   id: string;
@@ -298,19 +282,16 @@ export default function ResourceBooking() {
           {/* Step 1: Select Resource */}
           <div className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl relative overflow-hidden">
             <div className="absolute -top-20 -left-20 w-40 h-40 bg-info/10 rounded-full blur-3xl pointer-events-none"></div>
-            <h3 className="text-sm font-semibold text-ink-muted uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="bg-info/20 text-info w-5 h-5 rounded flex items-center justify-center text-xs">
-                1
-              </span>
+            <h3 className="text-sm font-semibold text-ink mb-4 flex items-center gap-2">
               Select Resource
             </h3>
 
             <div className="space-y-3">
               {isLoading
-                ? Array.from({ length: 3 }).map((_, i) => (
+                ? Array.from({ length: 4 }).map((_, i) => (
                     <div
                       key={i}
-                      className="h-16 bg-surface-3/50 animate-pulse rounded-xl"
+                      className="h-[68px] bg-surface-3/50 animate-pulse rounded-xl"
                     ></div>
                   ))
                 : resources.map((res) => (
@@ -361,10 +342,7 @@ export default function ResourceBooking() {
           {/* Step 2: Select Date */}
           <div className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-sm font-semibold text-ink-muted uppercase tracking-wider flex items-center gap-2">
-                <span className="bg-info/20 text-info w-5 h-5 rounded flex items-center justify-center text-xs">
-                  2
-                </span>
+              <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
                 Select Date
               </h3>
               <span className="text-ink font-medium text-sm">
@@ -409,12 +387,9 @@ export default function ResourceBooking() {
           <div className="bg-surface-2 border border-line/80 rounded-2xl p-6 shadow-xl h-full flex flex-col">
             <div className="flex justify-between items-end mb-6 pb-4 border-b border-line/50">
               <div>
-                <h3 className="text-sm font-semibold text-ink-muted uppercase tracking-wider flex items-center gap-2 mb-1">
-                  <span className="bg-info/20 text-info w-5 h-5 rounded flex items-center justify-center text-xs">
-                    3
-                  </span>
-                  Available Slots
-                </h3>
+                <p className="text-xs font-medium text-ink-subtle mb-1">
+                  Available time slots
+                </p>
                 <h2 className="text-xl font-bold text-ink">
                   {activeResource?.name || "Select a resource"}
                 </h2>
@@ -433,29 +408,26 @@ export default function ResourceBooking() {
                   ></div>
                 ))
               ) : (
-                <motion.div
-                  variants={containerVariants}
-                  initial="hidden"
-                  animate="show"
-                  className="space-y-3"
-                >
+                <div className="space-y-3">
                   {slots.map((slot) => {
                     const isBooked = slot.status === "booked";
                     const isPast = slot.status === "past";
                     const isSelected = selectedSlot === slot.id;
 
                     return (
-                      <motion.button
+                      <button
+                        type="button"
                         key={slot.id}
-                        variants={itemVariants}
                         disabled={isBooked || isPast}
                         onClick={() => setSelectedSlot(slot.id)}
-                        className={`w-full flex items-center justify-between p-4 rounded-xl border text-left transition-all ${
-                          isBooked || isPast
-                            ? "bg-danger/5 border-danger/10 cursor-not-allowed opacity-75"
+                        className={`w-full flex items-center justify-between p-4 min-h-[72px] rounded-xl border text-left transition-colors ${
+                          isBooked
+                            ? "bg-surface/60 border-line/70 cursor-not-allowed"
+                            : isPast
+                            ? "bg-surface/40 border-line/50 cursor-not-allowed opacity-60"
                             : isSelected
                             ? "bg-info/10 border-info shadow-[0_0_20px_rgba(37,99,235,0.15)]"
-                            : "bg-canvas border-line hover:border-line hover:bg-surface-3/50"
+                            : "bg-canvas border-line hover:border-line-strong hover:bg-surface-3/40"
                         }`}
                       >
                         <div className="flex items-center gap-4">
@@ -484,40 +456,40 @@ export default function ResourceBooking() {
                             >
                               {slot.time}
                             </p>
-                            <p className="text-xs text-ink-subtle mt-0.5">
-                              {isBooked
-                                ? `Overlap conflict: booked by ${slot.bookedBy ?? "another user"}`
-                                : isPast
-                                ? "This time has already passed today"
-                                : "Slot available for booking"}
-                            </p>
+                            {(isBooked || isPast) && (
+                              <p className="text-xs text-ink-subtle mt-0.5">
+                                {isBooked
+                                  ? `Booked by ${slot.bookedBy ?? "another user"}`
+                                  : "Time already passed today"}
+                              </p>
+                            )}
                           </div>
                         </div>
 
                         <div>
                           {isBooked ? (
-                            <div className="flex items-center gap-1.5 px-3 py-1 bg-danger/10 text-danger rounded-full text-xs font-semibold border border-danger/20">
-                              <Lock size={12} /> Unavailable
+                            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-surface-3 text-ink-muted rounded-full text-xs font-medium border border-line">
+                              <Lock size={11} /> Booked
                             </div>
                           ) : isPast ? (
-                            <div className="flex items-center gap-1.5 px-3 py-1 bg-surface-3 text-ink-subtle rounded-full text-xs font-semibold border border-line">
-                              <Lock size={12} /> Past
+                            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-surface-3 text-ink-subtle rounded-full text-xs font-medium border border-line">
+                              Past
                             </div>
                           ) : isSelected ? (
-                            <div className="flex items-center gap-1.5 px-3 py-1 bg-info text-white rounded-full text-xs font-semibold shadow-md shadow-blue-500/20">
+                            <div className="flex items-center gap-1.5 px-3 py-1 bg-info text-white rounded-full text-xs font-semibold">
                               <CheckCircle2 size={12} /> Selected
                             </div>
                           ) : (
-                            <ChevronRight
-                              size={18}
-                              className="text-ink-faint"
-                            />
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success">
+                              <span className="h-1.5 w-1.5 rounded-full bg-success" />
+                              Available
+                            </span>
                           )}
                         </div>
-                      </motion.button>
+                      </button>
                     );
                   })}
-                </motion.div>
+                </div>
               )}
             </div>
 

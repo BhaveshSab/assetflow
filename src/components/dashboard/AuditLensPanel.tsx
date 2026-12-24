@@ -3,10 +3,9 @@ import {
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
+  FileSearch,
   Loader2,
   Scale,
-  ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -88,35 +87,28 @@ export default function AuditLensPanel({
       className="mt-3 space-y-3 rounded-xl border border-line bg-surface-2 p-4 text-xs text-ink"
     >
       <div className="flex items-start gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <Sparkles size={16} aria-hidden="true" />
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-ink-muted">
+          <FileSearch size={16} aria-hidden="true" />
         </span>
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-ink">AuditLens</h3>
-          <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
-            Proposes findings from scoped evidence and policy. A reviewer must
-            verify the sources and approve or reject before anything is applied.
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-ink">AuditLens</h3>
+            <Button
+              type="button"
+              size="sm"
+              disabled={busy}
+              onClick={() => void perform(investigate)}
+            >
+              {busy && (
+                <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+              )}
+              {busy ? "Working…" : "Investigate with AuditLens"}
+            </Button>
+          </div>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Evidence-based proposal; a reviewer approves before any change is applied.
           </p>
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          size="sm"
-          disabled={busy}
-          onClick={() => void perform(investigate)}
-        >
-          {busy ? (
-            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-          ) : (
-            <Sparkles size={14} aria-hidden="true" />
-          )}
-          {busy ? "Working…" : "Investigate with AuditLens"}
-        </Button>
-        <span className="text-[11px] text-ink-subtle">
-          Sends scoped evidence to the configured LLM provider.
-        </span>
       </div>
 
       {error && (
@@ -222,11 +214,8 @@ export default function AuditLensPanel({
             </div>
           )}
 
-          <p className="flex items-start gap-2 rounded-lg bg-surface-2 px-3 py-2 text-[11px] leading-relaxed text-ink-muted">
-            <ShieldCheck size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-            Check source relevance and physical observations. Valid citations do
-            not prove the conclusion. The bundled corpus is authored
-            demonstration policy.
+          <p className="text-[11px] text-ink-muted">
+            Verify citations and physical observations before approving.
           </p>
 
           <label className="block text-[11px] font-medium text-ink-soft">

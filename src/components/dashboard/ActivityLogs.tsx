@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Activity as ActivityIcon,
   Search,
-  Loader2,
   AlertCircle,
   Clock,
   User,
@@ -14,6 +13,13 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { apiGet } from "@/lib/api";
+import {
+  formatAuditSummary,
+  formatPersonName,
+  formatRoleLabel,
+  formatTimeAgo,
+  humanizeAction,
+} from "@/lib/displayFormat";
 
 interface LogEntry {
   id: string;
@@ -26,13 +32,9 @@ interface LogEntry {
 }
 
 const actionColor = (action: string): string => {
-  if (action.includes("allocat")) return "bg-info/20 text-info border-info/30";
-  if (action.includes("maintenance")) return "bg-warning/20 text-warning border-warning/30";
-  if (action.includes("transfer")) return "bg-violet/20 text-violet border-violet/30";
-  if (action.includes("booking")) return "bg-cyan-500/20 text-cyan-400 border-cyan-500/30";
-  if (action.includes("audit")) return "bg-success/20 text-success border-success/30";
-  if (action.includes("user")) return "bg-danger/20 text-danger border-danger/30";
-  return "bg-surface-3/40 text-ink-soft border-line-strong/40";
+  if (action.includes("overdue") || action.includes("reject")) return "bg-danger/10 text-danger border-danger/20";
+  if (action.includes("maintenance") || action.includes("transfer")) return "bg-warning/10 text-warning border-warning/20";
+  return "bg-surface-3 text-ink-muted border-line";
 };
 
 const timeAgo = (iso: string): string => {
@@ -109,8 +111,9 @@ const DetailDrawer = ({ item, onClose }: { item: LogEntry | null; onClose: () =>
               <div>
                 <p className="text-[10px] font-bold text-ink-subtle uppercase tracking-widest mb-1.5">Action</p>
                 <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${actionColor(item.action)}`}>
-                  {item.action}
+                  {humanizeAction(item.action)}
                 </span>
+                <p className="mt-2 text-xs text-ink-soft">{formatAuditSummary(item)}</p>
               </div>
 
               {/* Actor + timestamp */}
@@ -119,7 +122,7 @@ const DetailDrawer = ({ item, onClose }: { item: LogEntry | null; onClose: () =>
                   <p className="text-[10px] font-bold text-ink-subtle uppercase tracking-widest mb-1 flex items-center gap-1">
                     <User size={10} /> Actor
                   </p>
-                  <p className="text-sm font-semibold text-ink">{item.actor?.name ?? "System"}</p>
+                  <p className="text-sm font-semibold text-ink">{item.actor?.name ? formatPersonName(item.actor.name) : "System"}</p>
                   {item.actor?.email && (
                     <p className="text-[11px] text-ink-subtle truncate">{item.actor.email}</p>
                   )}
@@ -143,7 +146,7 @@ const DetailDrawer = ({ item, onClose }: { item: LogEntry | null; onClose: () =>
                 <div className="bg-canvas border border-line rounded-xl px-4 py-3 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-ink-subtle">Type</span>
-                    <span className="text-ink font-medium">{item.entityType ?? "System"}</span>
+                    <span className="text-ink font-medium">{item.entityType ? formatRoleLabel(item.entityType) : "System"}</span>
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-ink-subtle">ID</span>
@@ -165,7 +168,7 @@ const DetailDrawer = ({ item, onClose }: { item: LogEntry | null; onClose: () =>
                   <div className="bg-canvas border border-line rounded-xl overflow-hidden divide-y divide-line/60">
                     {metaEntries.map(([key, value]) => (
                       <div key={key} className="px-4 py-2.5">
-                        <p className="text-[10px] font-bold text-info uppercase tracking-wide mb-0.5">{key}</p>
+                        <p className="text-[10px] font-bold text-ink-muted uppercase tracking-wide mb-0.5">{key}</p>
                         <pre className="text-[11px] text-ink-soft font-mono whitespace-pre-wrap break-all leading-relaxed">
                           {pretty(value)}
                         </pre>
@@ -213,6 +216,8 @@ export default function ActivityLogs() {
     return (
       !q ||
       item.action.toLowerCase().includes(q) ||
+      humanizeAction(item.action).toLowerCase().includes(q) ||
+      formatAuditSummary(item).toLowerCase().includes(q) ||
       (item.entityType ?? "").toLowerCase().includes(q) ||
       (item.actor?.name ?? "").toLowerCase().includes(q)
     );
@@ -246,51 +251,82 @@ export default function ActivityLogs() {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-24 gap-2 text-ink-subtle">
-          <Loader2 size={22} className="animate-spin text-info" />
-          <span className="text-sm">Loading activity logs…</span>
+        <div className="bg-surface-2 border border-line rounded-2xl p-5 space-y-3" role="status" aria-label="Loading activity logs">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <div key={n} className="h-12 bg-surface-3/60 rounded-xl animate-pulse" />
+          ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 text-ink-subtle">
-          <ActivityIcon size={40} className="opacity-20 mb-3" />
-          <p className="text-sm">No activity found.</p>
+        <div className="bg-surface-2 border border-line rounded-2xl flex flex-col items-center justify-center py-20 text-ink-subtle">
+          <ActivityIcon size={32} className="opacity-25 mb-3" />
+          <p className="text-sm">No activity matches your search.</p>
         </div>
       ) : (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="bg-surface-2 border border-line/80 rounded-2xl overflow-hidden"
-        >
-          <div className="divide-y divide-line/60">
-            {filtered.map((item, i) => (
-              <motion.button
-                key={item.id}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: Math.min(i * 0.02, 0.4) }}
-                onClick={() => setSelected(item)}
-                className="w-full px-5 py-3.5 flex items-center gap-4 hover:bg-surface-3/30 transition-colors text-left group"
-              >
-                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border flex-shrink-0 ${actionColor(item.action)}`}>
-                  {item.action}
-                </span>
-                <div className="flex-1 min-w-0 text-sm text-ink-soft">
-                  <span className="text-ink-subtle">{item.entityType ?? "System"}</span>
-                  {item.entityId && (
-                    <span className="text-ink-faint font-mono text-xs"> #{item.entityId.slice(-6)}</span>
-                  )}
-                </div>
-                <span className="flex items-center gap-1.5 text-xs text-ink-subtle flex-shrink-0">
-                  <User size={11} /> {item.actor?.name ?? "System"}
-                </span>
-                <span className="flex items-center gap-1.5 text-xs text-ink-faint flex-shrink-0">
-                  <Clock size={11} /> {timeAgo(item.createdAt)}
-                </span>
-                <ChevronRight size={14} className="text-ink group-hover:text-info transition-colors flex-shrink-0" />
-              </motion.button>
-            ))}
+        <div className="bg-surface-2 border border-line rounded-2xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-line bg-surface/50 text-xs font-medium text-ink-subtle">
+                  <th scope="col" className="px-5 py-3 whitespace-nowrap">When</th>
+                  <th scope="col" className="px-4 py-3 whitespace-nowrap">Action</th>
+                  <th scope="col" className="px-4 py-3">Summary</th>
+                  <th scope="col" className="px-4 py-3 whitespace-nowrap">By</th>
+                  <th scope="col" className="px-4 py-3 text-right"><span className="sr-only">Details</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {filtered.map((item) => (
+                  <tr
+                    key={item.id}
+                    onClick={() => setSelected(item)}
+                    className="cursor-pointer hover:bg-surface-3/35 transition-colors"
+                  >
+                    <td className="px-5 py-3.5 align-top whitespace-nowrap">
+                      <p className="text-xs font-medium text-ink">
+                        {new Date(item.createdAt).toLocaleString(undefined, {
+                          month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+                        })}
+                      </p>
+                      <p className="text-[11px] text-ink-subtle mt-0.5">{formatTimeAgo(item.createdAt)}</p>
+                    </td>
+                    <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${actionColor(item.action)}`}>
+                        {humanizeAction(item.action)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3.5 align-top">
+                      <p className="text-sm text-ink">{formatAuditSummary(item)}</p>
+                      {item.entityType && (
+                        <p className="text-[11px] text-ink-subtle mt-0.5">{formatRoleLabel(item.entityType)}</p>
+                      )}
+                    </td>
+                    <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                      <p className="text-xs font-medium text-ink-soft">
+                        {item.actor?.name ? formatPersonName(item.actor.name) : "System"}
+                      </p>
+                      {item.actor?.email && (
+                        <p className="text-[11px] text-ink-subtle">{item.actor.email}</p>
+                      )}
+                    </td>
+                    <td className="px-4 py-3.5 align-top text-right">
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setSelected(item); }}
+                        aria-label={`View details for ${humanizeAction(item.action)}`}
+                        className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-3 transition-colors"
+                      >
+                        Details <ChevronRight size={12} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </motion.div>
+          <div className="px-5 py-2.5 border-t border-line bg-surface/40 text-xs text-ink-subtle">
+            Showing {filtered.length} of {items.length} {items.length === 1 ? "entry" : "entries"} · click a row for the full record
+          </div>
+        </div>
       )}
 
       {/* Detail drawer */}

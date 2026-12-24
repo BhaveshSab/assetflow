@@ -5,7 +5,6 @@ import {
   EyeOff,
   Loader2,
   Mail,
-  ShieldCheck,
   Sparkles,
   User as UserIcon,
 } from "lucide-react";
@@ -83,14 +82,14 @@ const OTHER_MODE: Record<AuthMode, AuthMode> = {
  */
 const PANEL_COPY = {
   signin: {
-    title: "Pick up where you left off.",
+    title: "AssetFlow operations workspace.",
     subtitle:
-      "Sign in to manage assets, allocations, bookings and maintenance from one workspace.",
+      "Track assets, allocations, bookings and maintenance from one console.",
   },
   signup: {
     title: "Set up your workspace.",
     subtitle:
-      "Create an account to bring your organisation's assets, allocations and audits into one place.",
+      "Create an account to bring your organization's assets, allocations and audits into one place.",
   },
 } as const;
 
@@ -300,8 +299,8 @@ const AuthSwitch = React.forwardRef<HTMLDivElement, AuthSwitchProps>(
               className="text-sm text-ink-soft"
             >
               {isSignup
-                ? "Create an account to start managing your organisation's assets."
-                : "Welcome back! Please enter your details."}
+                ? "Create an account to start managing your organization's assets."
+                : "Enter your work email and password."}
             </motion.p>
           </div>
 
@@ -469,11 +468,6 @@ const AuthSwitch = React.forwardRef<HTMLDivElement, AuthSwitchProps>(
                 {isSignup ? "Sign in" : "Sign up"}
               </button>
             )}
-          </p>
-
-          <p className="mt-8 flex items-center justify-center gap-1.5 text-xs text-ink-muted">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            SSL secured connection
           </p>
         </section>
       </motion.div>

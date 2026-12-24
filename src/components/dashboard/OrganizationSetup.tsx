@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Building2, Search, Plus, MoreVertical, Users, Network,
+  Building2, Search, Plus, Users, Network,
   CheckCircle2, XCircle, AlertCircle, Layers, Contact,
   Tag, Box, Edit2, X, Loader2,
   User, UserCheck, UserX, Shield, ShieldCheck, ShieldAlert,
@@ -17,11 +17,7 @@ import { ConfirmDialog } from "@/components/ui/dialog";
 import { errorMessage } from "@/lib/utils";
 import { type LucideIcon } from "lucide-react";
 import { fieldStr, type ApiRecord } from "@/types/api";
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 10 },
-  show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 24 } },
-};
+import { formatPersonName } from "@/lib/displayFormat";
 
 // ─────────────────────────────────────────────────────────────
 // EMPLOYEE DIRECTORY — Types & Service
@@ -634,13 +630,13 @@ const EmployeeDirectory = ({ departments }: { departments: string[] }) => {
               <tbody className="divide-y divide-line/60">
                 <AnimatePresence>
                   {filtered.map((emp, i) => (
-                    <motion.tr key={emp.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -20 }}
+                    <motion.tr key={emp.id} initial={false}
                       transition={{ delay: i * 0.03 }} className="hover:bg-surface-3/30 transition-colors group">
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
                           <div className={`w-9 h-9 rounded-full flex items-center justify-center text-[12px] font-bold text-ink flex-shrink-0 ${getAvatarColor(emp.id)}`}>{emp.avatar}</div>
                           <div>
-                            <p className="font-semibold text-ink leading-tight">{emp.name}</p>
+                            <p className="font-semibold text-ink leading-tight">{formatPersonName(emp.name)}</p>
                             <p className="text-[11px] text-ink-subtle flex items-center gap-1 mt-0.5"><Mail size={9} /> {emp.email}</p>
                           </div>
                         </div>
@@ -911,9 +907,9 @@ export default function OrganizationSetup() {
                   {!isLoading && !error && (
                     <AnimatePresence>
                       {filteredDepartments.map((dept) => (
-                        <motion.tr key={dept.id} variants={itemVariants} initial="hidden" animate="show" exit="hidden" layout className="hover:bg-surface-3/30 transition-colors group">
-                          <td className="py-4 px-6"><p className="text-sm font-semibold text-ink group-hover:text-info transition-colors">{dept.name}</p><p className="text-xs text-ink-subtle font-mono mt-0.5">{dept.id}</p></td>
-                          <td className="py-4 px-6">{dept.head && dept.head !== "Unassigned" ? (<div className="flex items-center gap-3"><div className="w-8 h-8 rounded-full bg-info/25 border border-info flex items-center justify-center text-xs font-bold text-info">{dept.head.charAt(0)}</div><div><p className="text-sm font-medium text-ink">{dept.head}</p>{dept.headEmail && <p className="text-[10px] text-ink-subtle">{dept.headEmail}</p>}</div></div>) : (<span className="text-sm text-ink-subtle italic">Unassigned</span>)}</td>
+                        <motion.tr key={dept.id} initial={false} layout className="hover:bg-surface-3/30 transition-colors group">
+                          <td className="py-4 px-6"><p className="text-sm font-semibold text-ink group-hover:text-info transition-colors">{dept.name}</p></td>
+                          <td className="py-4 px-6">{dept.head && dept.head !== "Unassigned" ? (<div className="flex items-center gap-3"><div className="w-8 h-8 rounded-full bg-info/25 border border-info flex items-center justify-center text-xs font-bold text-info">{dept.head.charAt(0)}</div><div><p className="text-sm font-medium text-ink">{formatPersonName(dept.head)}</p>{dept.headEmail && <p className="text-[10px] text-ink-subtle">{dept.headEmail}</p>}</div></div>) : (<span className="text-sm text-ink-subtle italic">Unassigned</span>)}</td>
                           <td className="py-4 px-6">{dept.parent ? (<div className="flex items-center gap-2 text-sm text-ink-muted"><Network size={14} className="text-ink-subtle" />{dept.parent}</div>) : (<span className="text-sm text-ink-faint">- Top Level -</span>)}</td>
                           <td className="py-4 px-6 text-center"><div className="inline-flex items-center gap-1.5 bg-canvas border border-line px-3 py-1 rounded-lg text-sm text-ink-soft"><Users size={14} className="text-ink-subtle" />{dept.employeeCount}</div></td>
                           <td className="py-4 px-6">
@@ -922,8 +918,6 @@ export default function OrganizationSetup() {
                           <td className="py-4 px-6 text-right">
                             <div className="flex items-center justify-end gap-1">
                               <button onClick={() => handleOpenModal(dept)} className="text-ink-subtle hover:text-info p-1.5 rounded-lg hover:bg-surface-3 transition-colors" title="Edit"><Edit2 size={16} /></button>
-                              <button className="text-ink-subtle hover:text-ink p-1.5 rounded-lg hover:bg-surface-3 transition-colors" aria-label="More actions" disabled>
-                              <MoreVertical size={18} /></button>
                             </div>
                           </td>
                         </motion.tr>
@@ -974,11 +968,11 @@ export default function OrganizationSetup() {
                   {!isLoadingCategories && !errorCategories && (
                     <AnimatePresence>
                       {filteredCategories.map((cat) => (
-                        <motion.tr key={cat.id} variants={itemVariants} initial="hidden" animate="show" exit="hidden" layout className="hover:bg-surface-3/30 transition-colors group">
+                        <motion.tr key={cat.id} initial={false} layout className="hover:bg-surface-3/30 transition-colors group">
                           <td className="py-4 px-6">
                             <div className="flex items-start gap-3">
                               <div className="mt-1 p-2 bg-surface-3/50 rounded-lg text-ink-muted group-hover:text-info group-hover:bg-info/10 transition-colors"><Layers size={18} /></div>
-                              <div><p className="text-sm font-semibold text-ink group-hover:text-info transition-colors">{cat.name}</p><p className="text-xs text-ink-subtle mt-1 max-w-xs leading-relaxed">{cat.description}</p><p className="text-[10px] text-ink-faint font-mono mt-1">{cat.id}</p></div>
+                              <div><p className="text-sm font-semibold text-ink group-hover:text-info transition-colors">{cat.name}</p><p className="text-xs text-ink-subtle mt-1 max-w-xs leading-relaxed">{cat.description}</p></div>
                             </div>
                           </td>
                           <td className="py-4 px-6">{cat.customFields?.length > 0 ? (<div className="flex flex-wrap gap-2">{cat.customFields.map((f, i) => (<span key={i} className="inline-flex items-center gap-1 bg-canvas border border-line px-2.5 py-1 rounded-md text-[11px] text-ink-soft"><Tag size={10} className="text-ink-subtle" />{f}</span>))}</div>) : (<span className="text-xs text-ink-faint italic">No custom fields</span>)}</td>

@@ -22,26 +22,6 @@ import { errorMessage } from "@/lib/utils";
 import AuditCycleModal from "@/components/dashboard/AuditCycleModal";
 
 // Animation variants
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.1 } },
-};
-
-const cardVariants = {
-  hidden: {
-    opacity: 0,
-    y: 20,
-    scale: 0.95,
-  },
-  show: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { type: "spring" as const, stiffness: 300, damping: 24 },
-  },
-  exit: { opacity: 0, scale: 0.95, transition: { duration: 0.2 } },
-};
-
 interface AuditProgress {
   total: number;
   verified: number;
@@ -284,7 +264,7 @@ const fetchAudits = useCallback(async () => {
       {/* --- Filters & Search Toolbar --- */}
       <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
         <div className="flex p-1 bg-surface-2 border border-line/80 rounded-xl w-full lg:w-auto overflow-x-auto">
-          {["All", "In Progress", "Draft", "Completed"].map((tab) => (
+          {["All", "In Progress", "Completed"].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -306,7 +286,7 @@ const fetchAudits = useCallback(async () => {
           />
           <input
             type="text"
-            placeholder="Search audits by title, ID, or scope..."
+            placeholder="Search audits by title or scope..."
             className="w-full bg-surface-2 border border-line/80 text-ink text-sm rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-info/50 focus:ring-1 focus:ring-info/50 transition-all placeholder:text-ink-faint"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -354,12 +334,7 @@ const fetchAudits = useCallback(async () => {
 
       {/* --- Data Grid --- */}
       {!isLoading && !error && (
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="show"
-          className="grid grid-cols-1 lg:grid-cols-2 gap-6"
-        >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <AnimatePresence>
             {filteredAudits.length === 0 ? (
               <motion.div
@@ -373,32 +348,22 @@ const fetchAudits = useCallback(async () => {
             ) : (
               filteredAudits.map((audit) => {
                 const isCompleted = audit.status === "Completed";
+                const scannedCount =
+                  audit.progress.verified + audit.progress.missing + audit.progress.damaged;
                 const progressPercentage =
                   audit.progress.total > 0
-                    ? Math.round(
-                        (audit.progress.verified / audit.progress.total) * 100
-                      )
+                    ? Math.min(100, Math.round((scannedCount / audit.progress.total) * 100))
                     : 0;
+                const isFullyScanned = !isCompleted && audit.progress.total > 0 && scannedCount >= audit.progress.total;
+                const displayStatus = isCompleted ? "Completed" : isFullyScanned ? "Ready to close" : audit.status;
                 const hasDiscrepancies =
                   audit.progress.missing > 0 || audit.progress.damaged > 0;
 
                 return (
-                  <motion.div
+                  <div
                     key={audit.id}
-                    variants={cardVariants}
-                    layout
-                    className="relative overflow-hidden bg-surface-2 border border-line/80 hover:border-line rounded-2xl p-6 shadow-xl flex flex-col justify-between group transition-colors"
+                    className="relative overflow-hidden bg-surface-2 border border-line/80 hover:border-line rounded-2xl p-6 flex flex-col justify-between group transition-colors"
                   >
-                    {/* Subtle Background Glow based on Status */}
-                    <div
-                      className={`absolute -top-10 -right-10 w-40 h-40 blur-[60px] opacity-10 rounded-full pointer-events-none transition-colors ${
-                        isCompleted
-                          ? "bg-success"
-                          : audit.status === "In Progress"
-                          ? "bg-info"
-                          : "bg-ink-subtle"
-                      }`}
-                    ></div>
 
                     <div>
                       <div className="flex justify-between items-start mb-3">
@@ -406,16 +371,13 @@ const fetchAudits = useCallback(async () => {
                           <h3 className="text-lg font-bold text-ink group-hover:text-info transition-colors line-clamp-1">
                             {audit.title}
                           </h3>
-                          <p className="text-xs text-ink-subtle font-mono mt-1">
-                            {audit.id}
-                          </p>
-                        </div>
+                            </div>
 
                         <span
                           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${getStatusStyles(audit.status)}`}
                         >
                           {isCompleted && <CheckCircle2 size={12} />}
-                          {audit.status}
+                          {displayStatus}
                         </span>
                       </div>
 
@@ -460,11 +422,9 @@ const fetchAudits = useCallback(async () => {
                         {/* Stat Counters */}
                         <div className="grid grid-cols-3 gap-2 text-center divide-x divide-line">
                           <div>
-                            <p className="text-xs text-ink-subtle">
-                              Total / Scanned
-                            </p>
+                            <p className="text-xs text-ink-subtle">Scanned / Total</p>
                             <p className="text-sm font-bold text-ink mt-0.5">
-                              {audit.progress.total} / {audit.progress.verified}
+                              {scannedCount} / {audit.progress.total}
                             </p>
                           </div>
                           <div>
@@ -524,7 +484,7 @@ const fetchAudits = useCallback(async () => {
                             }
                             className="flex-1 bg-info text-white hover:bg-info py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-lg shadow-blue-900/20 flex justify-center items-center gap-2"
                           >
-                            <ClipboardCheck size={14} /> Continue Audit
+                            <ClipboardCheck size={14} /> {isFullyScanned ? "Review Audit" : "Continue Audit"}
                           </button>
                           {/* Closing is ADMIN-only on the server (audits.controller
                               @Roles(ADMIN)). It used to render enabled for every
@@ -578,12 +538,12 @@ const fetchAudits = useCallback(async () => {
                         </button>
                       )}
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })
             )}
           </AnimatePresence>
-        </motion.div>
+        </div>
       )}
 
       {/* ── Create Audit Cycle Modal ── */}

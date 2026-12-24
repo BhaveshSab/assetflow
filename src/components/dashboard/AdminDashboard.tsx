@@ -6,8 +6,9 @@ import {
   RefreshCw, Plus,
 } from "lucide-react";
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, LabelList,
 } from "recharts";
+import { formatAuditSummary, formatPersonName } from "@/lib/displayFormat";
 import { getSession, type AuthResponse } from "@/lib/auth";
 import { apiGet, withFreshReads } from "@/lib/api";
 import RegisterAssetModal from "@/components/dashboard/RegisterAssetModal";
@@ -38,6 +39,7 @@ interface ActivityItem {
   id: number;
   type: string;
   text: string;
+  actor?: string;
   time: string;
   status: "success" | "danger" | "warning" | "info";
 }
@@ -76,23 +78,20 @@ const statusForAction = (action: string): ActivityItem["status"] => {
   return "success";
 };
 
-const prettyAction = (action: string) =>
-  action.replace(/\./g, " ").replace(/(^|\s)\w/g, (m) => m.toUpperCase());
-
 const apiService = {
   getKPIs: async (): Promise<KPIData> => {
     const d = await apiGet<Record<string, number>>("/reports/dashboard");
     return {
       assetsAvailable: d.assetsAvailable ?? 0,
       assetsAllocated: d.assetsAllocated ?? 0,
-      maintenanceToday: d.maintenanceToday ?? 0,
+      maintenanceToday: d.assetsUnderMaintenance ?? d.maintenanceToday ?? 0,
       activeBookings: d.activeBookings ?? 0,
       upcomingReturns: d.upcomingReturns ?? 0,
       overdueReturns: d.overdueReturns ?? 0,
       kpiTrends: {
         assetsAvailable: `${d.assetsAvailable ?? 0} ready to assign`,
         assetsAllocated: `${d.assetsAllocated ?? 0} in use`,
-        maintenanceToday: `${d.assetsUnderMaintenance ?? 0} under maintenance`,
+        maintenanceToday: `${d.maintenanceToday ?? 0} raised today`,
         activeBookings: `${d.activeBookings ?? 0} right now`,
         upcomingReturns: "Next 7 days",
         overdueReturns: "Needs immediate action",
@@ -104,14 +103,16 @@ const apiService = {
     return Array.isArray(data) ? data : [];
   },
   getRecentActivity: async (): Promise<ActivityItem[]> => {
-    const data = await apiGet<{ items: Array<{
+    const data = await apiGet<{ items?: Array<{
       id: string; action: string; entityType: string | null; entityId: string | null;
+      metadata?: Record<string, unknown> | null;
       actor?: { name: string } | null; createdAt: string;
     }> }>("/activity?take=12");
-    return data.items.map((a, i) => ({
+    return (data.items ?? []).map((a, i) => ({
       id: i + 1,
       type: (a.entityType ?? "activity").toLowerCase(),
-      text: `${a.actor?.name ?? "System"} ${prettyAction(a.action)}`,
+      text: formatAuditSummary(a),
+      actor: a.actor?.name ? formatPersonName(a.actor.name) : "System",
       time: timeAgo(a.createdAt),
       status: statusForAction(a.action),
     }));
@@ -164,12 +165,10 @@ const ChartTooltip = ({ active, payload, label }: ChartTooltipProps) => {
 // =============================================
 // SUB-COMPONENTS
 // =============================================
-const KPICard = ({ title, value, trend, icon: Icon, color, iconBg, isOverdue = false, delay = 0 }: {
+const KPICard = ({ title, value, trend, icon: Icon, color, iconBg, isOverdue = false }: {
   title: string; value: number | undefined; trend: string; icon: LucideIcon; color: string; iconBg: string; isOverdue?: boolean; delay?: number;
 }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-    transition={{ delay, duration: 0.4 }}
+  <div
     className={`relative rounded-2xl p-5 border flex flex-col gap-3 overflow-hidden ${
       isOverdue ? "bg-danger/10 border-danger/40 shadow-[0_0_24px_rgba(239,68,68,0.15)]" : "bg-surface border-line"
     }`}
@@ -191,26 +190,24 @@ const KPICard = ({ title, value, trend, icon: Icon, color, iconBg, isOverdue = f
       </div>
     </div>
     <p className={`text-[11px] ${isOverdue ? "text-danger/70" : "text-ink-subtle"}`}>{trend}</p>
-  </motion.div>
+  </div>
 );
 
-const QuickAction = ({ icon: Icon, label, desc, color, bg, onClick, delay }: {
+const QuickAction = ({ icon: Icon, label, desc, color, onClick }: {
   icon: LucideIcon; label: string; desc: string; color: string; bg: string; onClick: () => void; delay: number;
 }) => (
-  <motion.button
-    initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
-    transition={{ delay, duration: 0.3 }}
-    whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+  <button
+    type="button"
     onClick={onClick}
-    className={`w-full flex items-center gap-4 p-4 rounded-xl border border-line ${bg} hover:border-line transition-all text-left group`}
+    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left group transition-colors hover:bg-surface-3/60"
   >
-    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${color} flex-shrink-0`}><Icon size={18} /></div>
+    <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${color} flex-shrink-0`}><Icon size={17} /></div>
     <div className="flex-1 min-w-0">
-      <p className="text-sm font-semibold text-ink">{label}</p>
+      <p className="text-sm font-medium text-ink">{label}</p>
       <p className="text-xs text-ink-subtle truncate">{desc}</p>
     </div>
-    <ChevronRight size={16} className="text-ink-faint group-hover:text-ink-muted transition-colors" />
-  </motion.button>
+    <ChevronRight size={15} className="text-ink-faint group-hover:text-info transition-colors" />
+  </button>
 );
 
 const NotificationPanel = ({
@@ -327,22 +324,22 @@ export default function AdminDashboard({ onNavigate, onSignOut }: AdminDashboard
     );
   }
 
-  const username = session?.user?.name || session?.user?.email?.split("@")[0] || "Admin";
+  const username = formatPersonName(session?.user?.name) || session?.user?.email?.split("@")[0] || "Admin";
 
   const kpiCards = [
     { title: "Assets Available", value: kpi?.assetsAvailable, trend: kpi?.kpiTrends?.assetsAvailable ?? "\u2014", icon: Boxes, color: "text-success", iconBg: "bg-success/10", delay: 0.05 },
     { title: "Assets Allocated", value: kpi?.assetsAllocated, trend: kpi?.kpiTrends?.assetsAllocated ?? "\u2014", icon: Package, color: "text-info", iconBg: "bg-info/10", delay: 0.1 },
-    { title: "Maintenance Today", value: kpi?.maintenanceToday, trend: kpi?.kpiTrends?.maintenanceToday ?? "\u2014", icon: Wrench, color: "text-warning", iconBg: "bg-warning/10", delay: 0.15 },
+    { title: "Under Maintenance", value: kpi?.maintenanceToday, trend: kpi?.kpiTrends?.maintenanceToday ?? "\u2014", icon: Wrench, color: "text-warning", iconBg: "bg-warning/10", delay: 0.15 },
     { title: "Active Bookings", value: kpi?.activeBookings, trend: kpi?.kpiTrends?.activeBookings ?? "\u2014", icon: CalendarCheck, color: "text-violet", iconBg: "bg-violet/10", delay: 0.2 },
     { title: "Upcoming Returns", value: kpi?.upcomingReturns, trend: kpi?.kpiTrends?.upcomingReturns ?? "Next 7 days", icon: Clock, color: "text-cyan-400", iconBg: "bg-cyan-400/10", delay: 0.25 },
     { title: "Overdue Returns", value: kpi?.overdueReturns, trend: kpi?.kpiTrends?.overdueReturns ?? "Needs immediate action", icon: AlertTriangle, color: "text-danger", iconBg: "bg-danger/10", isOverdue: true, delay: 0.3 },
   ];
 
   const quickActions = [
-    { icon: Plus, label: "Register Asset", desc: "Add a new asset to the inventory", color: "bg-success/20 text-success", bg: "bg-surface hover:bg-surface-3", onClick: () => setShowRegister(true), delay: 0.05 },
-    { icon: Settings, label: "System Setup / Employee Directory", desc: "Manage departments, categories & promote roles", color: "bg-info/20 text-info", bg: "bg-surface hover:bg-surface-3", onClick: () => onNavigate("organization"), delay: 0.1 },
-    { icon: CalendarCheck, label: "Book a Resource", desc: "Reserve conference rooms, vehicles & equipment", color: "bg-violet/20 text-violet", bg: "bg-surface hover:bg-surface-3", onClick: () => onNavigate("booking"), delay: 0.15 },
-    { icon: Wrench, label: "Raise Maintenance Request", desc: "Flag broken equipment for repair approval", color: "bg-warning/20 text-warning", bg: "bg-surface hover:bg-surface-3", onClick: () => onNavigate("maintenance"), delay: 0.2 },
+    { icon: Plus, label: "Register Asset", desc: "Add a new asset to the inventory", color: "bg-surface-3 text-ink", bg: "", onClick: () => setShowRegister(true), delay: 0 },
+    { icon: Settings, label: "System Setup / Employee Directory", desc: "Manage departments, categories & promote roles", color: "bg-surface-3 text-ink", bg: "", onClick: () => onNavigate("organization"), delay: 0 },
+    { icon: CalendarCheck, label: "Book a Resource", desc: "Reserve conference rooms, vehicles & equipment", color: "bg-surface-3 text-ink", bg: "", onClick: () => onNavigate("booking"), delay: 0 },
+    { icon: Wrench, label: "Raise Maintenance Request", desc: "Flag broken equipment for repair approval", color: "bg-surface-3 text-ink", bg: "", onClick: () => onNavigate("maintenance"), delay: 0 },
   ];
 
   return (
@@ -359,11 +356,9 @@ export default function AdminDashboard({ onNavigate, onSignOut }: AdminDashboard
       {/* ── Welcome Bar + Controls ── */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-xl font-bold text-ink sm:text-2xl">
-            Welcome back, <span className="text-info">{username}</span> &#128075;
-          </h1>
+          <h1 className="text-xl font-bold text-ink sm:text-2xl">Overview</h1>
           <p className="text-xs text-ink-subtle mt-1">
-            Here's what's happening across your organization today.
+            {username} · Organization-wide asset activity
           </p>
         </div>
 
@@ -406,7 +401,7 @@ export default function AdminDashboard({ onNavigate, onSignOut }: AdminDashboard
               {username[0]?.toUpperCase()}
             </div>
             <span className="text-xs text-ink-soft hidden sm:block">{session?.user.email}</span>
-            <span className="text-[9px] bg-info/20 text-info border border-info/30 px-1.5 py-0.5 rounded-full font-bold">ADMIN</span>
+            <span className="text-[10px] bg-surface-3 text-ink-muted px-2 py-0.5 rounded-full font-medium">Admin</span>
           </div>
         </div>
       </div>
@@ -460,7 +455,7 @@ export default function AdminDashboard({ onNavigate, onSignOut }: AdminDashboard
 
       {/* ── Chart + Quick Actions ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="lg:col-span-2 flex flex-col bg-surface border border-line rounded-2xl p-5">
+        <motion.div initial={false} className="lg:col-span-2 flex flex-col bg-surface border border-line rounded-2xl p-5">
           <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-ink">Asset Activity Overview</h2>
@@ -479,42 +474,36 @@ export default function AdminDashboard({ onNavigate, onSignOut }: AdminDashboard
           ) : (
             <div data-testid="asset-activity-chart" className="min-h-[220px] flex-1">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} barGap={6} barCategoryGap="30%" margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
+                <BarChart data={chartData} barGap={6} barCategoryGap="30%" margin={{ top: 20, right: 8, left: -18, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--chart-grid))" vertical={false} />
                   <XAxis dataKey="date" tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }} axisLine={false} tickLine={false} tickMargin={8} minTickGap={8} />
-                  <YAxis allowDecimals={false} domain={[0, (max: number) => Math.max(1, Math.ceil(max * 1.2))]} tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }} axisLine={false} tickLine={false} width={34} />
+                  <YAxis allowDecimals={false} domain={[0, (max: number) => Math.max(1, Math.ceil(max * 1.25) + 1)]} tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }} axisLine={false} tickLine={false} width={34} />
                   <Tooltip cursor={{ fill: "hsl(var(--surface-3))", opacity: 0.5 }} content={<ChartTooltip />} />
                   <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} iconType="circle" iconSize={8} formatter={(v) => <span className="text-ink-muted">{v}</span>} />
-                  <Bar dataKey="allocated" name="Allocated" fill="hsl(var(--chart-1))" radius={[6, 6, 0, 0]} maxBarSize={28} isAnimationActive={false} />
-                  <Bar dataKey="available" name="Available" fill="hsl(var(--chart-3))" radius={[6, 6, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+                  <Bar dataKey="allocated" name="Allocated" fill="hsl(var(--chart-1))" radius={[6, 6, 0, 0]} maxBarSize={28} isAnimationActive={false}>
+                    <LabelList dataKey="allocated" position="top" fill="hsl(var(--chart-tick))" fontSize={10} />
+                  </Bar>
+                  <Bar dataKey="available" name="Available" fill="hsl(var(--chart-3))" radius={[6, 6, 0, 0]} maxBarSize={28} isAnimationActive={false}>
+                    <LabelList dataKey="available" position="top" fill="hsl(var(--chart-tick))" fontSize={10} />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
           )}
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="bg-surface border border-line rounded-2xl p-5 flex flex-col gap-3">
-          <div className="flex items-center gap-2 mb-1">
-            <Zap size={14} className="text-warning" />
+        <div className="bg-surface border border-line rounded-2xl p-5 flex flex-col gap-1">
+          <div className="flex items-center gap-2 mb-2 px-1">
+            <Zap size={14} className="text-ink-muted" />
             <h2 className="text-sm font-semibold text-ink">Quick Actions</h2>
           </div>
-          {quickActions.map((action, i) => <QuickAction key={i} {...action} />)}
-          <div className="mt-auto pt-3 border-t border-line grid grid-cols-2 gap-2">
-            <div className="bg-canvas rounded-xl p-3 text-center">
-              <p className="text-lg font-bold text-success">{kpi?.assetsAvailable ?? "\u2014"}</p>
-              <p className="text-[10px] text-ink-subtle">Available</p>
-            </div>
-            <div className="bg-canvas rounded-xl p-3 text-center">
-              <p className="text-lg font-bold text-danger">{kpi?.overdueReturns ?? "\u2014"}</p>
-              <p className="text-[10px] text-ink-subtle">Overdue</p>
-            </div>
-          </div>
-        </motion.div>
+          <div className="divide-y divide-line/60">{quickActions.map((action, i) => <QuickAction key={i} {...action} />)}</div>
+        </div>
       </div>
 
       {/* ── Overdue Table + Recent Activity ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="bg-surface border border-danger/20 rounded-2xl overflow-hidden">
+        <motion.div initial={false} className="bg-surface border border-danger/20 rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-line">
             <div className="flex items-center gap-2">
               <AlertTriangle size={15} className="text-danger" />
@@ -560,7 +549,7 @@ export default function AdminDashboard({ onNavigate, onSignOut }: AdminDashboard
           </div>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="bg-surface border border-line rounded-2xl overflow-hidden">
+        <motion.div initial={false} className="bg-surface border border-line rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-line">
             <div className="flex items-center gap-2">
               <Activity size={15} className="text-info" />
@@ -569,14 +558,15 @@ export default function AdminDashboard({ onNavigate, onSignOut }: AdminDashboard
             <button onClick={() => onNavigate("activity")} className="text-xs text-info hover:text-info transition-colors">View all &#8594;</button>
           </div>
           <div className="divide-y divide-line">
-            {activity.map((item, i) => (
-              <motion.div key={item.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.55 + i * 0.04 }} className="px-5 py-3.5 flex items-start gap-3 hover:bg-surface-3 transition-colors">
+            {activity.map((item) => (
+              <button type="button" key={item.id} onClick={() => onNavigate("activity")} className="w-full text-left px-5 py-3.5 flex items-start gap-3 hover:bg-surface-3 transition-colors">
                 <span className={`mt-1.5 w-2 h-2 rounded-full flex-shrink-0 ${statusDot[item.status]}`} />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-ink-soft leading-snug">{item.text}</p>
-                  <p className="text-[10px] text-ink-faint mt-0.5">{item.time}</p>
+                  <p className="text-xs font-medium text-ink leading-snug">{item.text}</p>
+                  <p className="text-[11px] text-ink-subtle mt-0.5">{item.actor} &middot; {item.time}</p>
                 </div>
-              </motion.div>
+                <ChevronRight size={14} className="text-ink-faint mt-0.5 flex-shrink-0" />
+              </button>
             ))}
             {activity.length === 0 && <div className="py-8 text-center text-ink-subtle text-xs">No recent activity.</div>}
           </div>

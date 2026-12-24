@@ -6,9 +6,10 @@ import {
   X, Zap, Plus, ClipboardCheck, ShieldCheck, Hourglass, FileWarning,
 } from "lucide-react";
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, LabelList,
   PieChart, Pie, Cell,
 } from "recharts";
+import { formatAuditSummary, formatPersonName } from "@/lib/displayFormat";
 import { getSession, type AuthResponse } from "@/lib/auth";
 import { apiGet, apiSend, unwrapList, withFreshReads } from "@/lib/api";
 import RegisterAssetModal from "@/components/dashboard/RegisterAssetModal";
@@ -35,7 +36,7 @@ interface PieSlice { name: string; value: number; color: string; }
 interface PendingTransfer { id: number; _id?: string; assetTag: string; assetName: string; from: string; to: string; dept: string; requested: string; }
 interface MaintenanceReq { id: number; _id?: string; assetTag: string; assetName: string; issue: string; priority: string; requestedBy: string; status: string; }
 interface OverdueAsset { id: number; assetTag: string; assetName: string; employee: string; daysOverdue: number; dept: string; }
-interface ActivityItem { id: number; text: string; time: string; status: "success" | "danger" | "warning" | "info"; }
+interface ActivityItem { id: number; text: string; actor?: string; time: string; status: "success" | "danger" | "warning" | "info"; }
 interface Toast { msg: string; type: string; }
 
 interface ManagerDashboardProps {
@@ -63,9 +64,6 @@ const statusForAction = (action: string): ActivityItem["status"] => {
   return "success";
 };
 
-const prettyAction = (action: string) =>
-  action.replace(/\./g, " ").replace(/(^|\s)\w/g, (m) => m.toUpperCase());
-
 const MT_STATUS_DISPLAY: Record<string, string> = {
   PENDING: "Pending",
   APPROVED: "Approved",
@@ -81,7 +79,7 @@ const apiService = {
     return {
       assetsAvailable: d.assetsAvailable ?? 0,
       assetsAllocated: d.assetsAllocated ?? 0,
-      maintenanceToday: d.maintenanceToday ?? 0,
+      maintenanceToday: d.assetsUnderMaintenance ?? d.maintenanceToday ?? 0,
       activeBookings: d.activeBookings ?? 0,
       pendingTransfers: d.pendingTransfers ?? 0,
       upcomingReturns: d.upcomingReturns ?? 0,
@@ -89,7 +87,7 @@ const apiService = {
       kpiTrends: {
         assetsAvailable: `${d.assetsAvailable ?? 0} ready to assign`,
         assetsAllocated: `${d.assetsAllocated ?? 0} in use`,
-        maintenanceToday: `${d.assetsUnderMaintenance ?? 0} under maintenance`,
+        maintenanceToday: `${d.maintenanceToday ?? 0} raised today`,
         activeBookings: `${d.activeBookings ?? 0} right now`,
         pendingTransfers: "Awaiting your approval",
         upcomingReturns: "Next 7 days",
@@ -159,12 +157,14 @@ const apiService = {
     }));
   },
   getActivity: async (): Promise<ActivityItem[]> => {
-    const data = await apiGet<{ items: Array<{
-      action: string; createdAt: string; actor?: { name: string } | null;
+    const data = await apiGet<{ items?: Array<{
+      action: string; entityType?: string | null; metadata?: Record<string, unknown> | null;
+      createdAt: string; actor?: { name: string } | null;
     }> }>("/activity?take=12");
-    return data.items.map((a, i) => ({
+    return (data.items ?? []).map((a, i) => ({
       id: i + 1,
-      text: `${a.actor?.name ?? "System"} ${prettyAction(a.action)}`,
+      text: formatAuditSummary(a),
+      actor: a.actor?.name ? formatPersonName(a.actor.name) : "System",
       time: timeAgo(a.createdAt),
       status: statusForAction(a.action),
     }));
@@ -229,10 +229,10 @@ const PieLegend = ({ data }: { data: PieSlice[] }) => (
 // =============================================
 // SUB-COMPONENTS
 // =============================================
-const KPICard = ({ title, value, trend, icon: Icon, color, iconBg, isOverdue, isPending, delay = 0 }: {
+const KPICard = ({ title, value, trend, icon: Icon, color, iconBg, isOverdue, isPending }: {
   title: string; value: number | undefined; trend: string; icon: LucideIcon; color: string; iconBg: string; isOverdue?: boolean; isPending?: boolean; delay?: number;
 }) => (
-  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay, duration: 0.4 }}
+  <motion.div initial={false}
     className={`relative rounded-2xl p-5 border flex flex-col gap-3 overflow-hidden ${isOverdue ? "bg-danger/10 border-danger/40 shadow-[0_0_24px_rgba(239,68,68,0.15)]" : isPending ? "bg-warning/8 border-warning/30 shadow-[0_0_20px_rgba(245,158,11,0.1)]" : "bg-surface border-line"}`}
   >
     {(isOverdue || isPending) && (
@@ -246,12 +246,11 @@ const KPICard = ({ title, value, trend, icon: Icon, color, iconBg, isOverdue, is
   </motion.div>
 );
 
-const QuickAction = ({ icon: Icon, label, desc, color, badge, onClick, delay }: {
+const QuickAction = ({ icon: Icon, label, desc, color, badge, onClick }: {
   icon: LucideIcon; label: string; desc: string; color: string; badge: number; onClick: () => void; delay: number;
 }) => (
-  <motion.button initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay, duration: 0.3 }}
-    whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={onClick}
-    className="w-full flex items-center gap-3 p-3.5 rounded-xl border border-line bg-surface hover:border-line hover:bg-surface-3 transition-all text-left group"
+  <button type="button" onClick={onClick}
+    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left group transition-colors hover:bg-surface-3/60"
   >
     <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${color} flex-shrink-0`}><Icon size={17} /></div>
     <div className="flex-1 min-w-0">
@@ -260,8 +259,8 @@ const QuickAction = ({ icon: Icon, label, desc, color, badge, onClick, delay }: 
       </p>
       <p className="text-xs text-ink-subtle truncate">{desc}</p>
     </div>
-    <ChevronRight size={15} className="text-ink-faint group-hover:text-ink-muted transition-colors flex-shrink-0" />
-  </motion.button>
+    <ChevronRight size={15} className="text-ink-faint group-hover:text-info transition-colors flex-shrink-0" />
+  </button>
 );
 
 const NotifPanel = ({ activity, overdueCount, pendingCount, onClose, onViewAll }: {
@@ -386,13 +385,13 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
     );
   }
 
-  const username = session?.user?.name || session?.user?.email?.split("@")[0] || "Manager";
+  const username = formatPersonName(session?.user?.name) || session?.user?.email?.split("@")[0] || "Manager";
   const totalAssets = pieData.reduce((s, d) => s + d.value, 0);
 
   const kpiCards = [
     { title: "Assets Available", value: kpi?.assetsAvailable, trend: kpi?.kpiTrends?.assetsAvailable ?? "\u2014", icon: Boxes, color: "text-success", iconBg: "bg-success/10", delay: 0.05 },
     { title: "Assets Allocated", value: kpi?.assetsAllocated, trend: kpi?.kpiTrends?.assetsAllocated ?? "\u2014", icon: Package, color: "text-info", iconBg: "bg-info/10", delay: 0.1 },
-    { title: "Maintenance Today", value: kpi?.maintenanceToday, trend: kpi?.kpiTrends?.maintenanceToday ?? "\u2014", icon: Wrench, color: "text-warning", iconBg: "bg-warning/10", delay: 0.15 },
+    { title: "Under Maintenance", value: kpi?.maintenanceToday, trend: kpi?.kpiTrends?.maintenanceToday ?? "\u2014", icon: Wrench, color: "text-warning", iconBg: "bg-warning/10", delay: 0.15 },
     { title: "Active Bookings", value: kpi?.activeBookings, trend: kpi?.kpiTrends?.activeBookings ?? "\u2014", icon: CalendarCheck, color: "text-violet", iconBg: "bg-violet/10", delay: 0.2 },
     { title: "Pending Transfers", value: kpi?.pendingTransfers, trend: kpi?.kpiTrends?.pendingTransfers ?? "\u2014", icon: ArrowLeftRight, color: "text-warning", iconBg: "bg-warning/10", isPending: true, delay: 0.25 },
     { title: "Upcoming Returns", value: kpi?.upcomingReturns, trend: kpi?.kpiTrends?.upcomingReturns ?? "\u2014", icon: Clock, color: "text-cyan-400", iconBg: "bg-cyan-400/10", delay: 0.3 },
@@ -400,11 +399,11 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
   ];
 
   const quickActions = [
-    { icon: Plus, label: "Register Asset", badge: 0, desc: "Log new equipment into the system", color: "bg-success/20 text-success", onClick: () => setShowRegister(true), delay: 0.05 },
-    { icon: ShieldCheck, label: "Approve Transfers", badge: kpi?.pendingTransfers ?? 0, desc: "Review & approve pending transfer requests", color: "bg-warning/20 text-warning", onClick: () => onNavigate("transfers"), delay: 0.1 },
-    { icon: ClipboardCheck, label: "Approve Maintenance", badge: maintenanceReqs.filter((m) => m.status === "Pending").length, desc: "Approve pending repair requests", color: "bg-info/20 text-info", onClick: () => onNavigate("maintenance"), delay: 0.15 },
-    { icon: CalendarCheck, label: "Book a Resource", badge: 0, desc: "Reserve shared spaces & equipment", color: "bg-violet/20 text-violet", onClick: () => onNavigate("booking"), delay: 0.2 },
-    { icon: Wrench, label: "Raise Maintenance", badge: 0, desc: "Flag broken equipment for repair", color: "bg-danger/20 text-danger", onClick: () => onNavigate("maintenance"), delay: 0.25 },
+    { icon: Plus, label: "Register Asset", badge: 0, desc: "Log new equipment into the system", color: "bg-surface-3 text-ink", onClick: () => setShowRegister(true), delay: 0 },
+    { icon: ShieldCheck, label: "Approve Transfers", badge: kpi?.pendingTransfers ?? 0, desc: "Review & approve pending transfer requests", color: "bg-surface-3 text-ink", onClick: () => onNavigate("transfers"), delay: 0 },
+    { icon: ClipboardCheck, label: "Approve Maintenance", badge: maintenanceReqs.filter((m) => m.status === "Pending").length, desc: "Approve pending repair requests", color: "bg-surface-3 text-ink", onClick: () => onNavigate("maintenance"), delay: 0 },
+    { icon: CalendarCheck, label: "Book a Resource", badge: 0, desc: "Reserve shared spaces & equipment", color: "bg-surface-3 text-ink", onClick: () => onNavigate("booking"), delay: 0 },
+    { icon: Wrench, label: "Raise Maintenance", badge: 0, desc: "Flag broken equipment for repair", color: "bg-surface-3 text-ink", onClick: () => onNavigate("maintenance"), delay: 0 },
   ];
 
   return (
@@ -436,8 +435,8 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
       {/* Welcome Bar + Controls */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-xl font-bold text-ink sm:text-2xl">Welcome back, <span className="text-info">{username}</span> &#128075;</h1>
-          <p className="text-xs text-ink-subtle mt-1">{isHead ? "Department Head \u00b7 Your department's operational view" : "Asset Manager \u00b7 Organization-wide operational view"}</p>
+          <h1 className="text-xl font-bold text-ink sm:text-2xl">Overview</h1>
+          <p className="text-xs text-ink-subtle mt-1">{username} &middot; {isHead ? "Department operational view" : "Organization-wide operational view"}</p>
         </div>
         <div className="flex items-center gap-3">
           <span className="hidden sm:block text-[11px] text-ink-faint">Updated {lastUpdated.toLocaleTimeString()}</span>
@@ -454,7 +453,7 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
           <div className="flex items-center gap-2 bg-surface border border-line rounded-xl px-3 py-1.5">
             <div className="w-6 h-6 rounded-full bg-info flex items-center justify-center text-[10px] font-bold text-white">{username[0]?.toUpperCase()}</div>
             <span className="text-xs text-ink-soft hidden sm:block">{session?.user.email}</span>
-            <span className="text-[9px] bg-info/20 text-info border border-info/30 px-1.5 py-0.5 rounded-full font-bold">{isHead ? "HEAD" : "MANAGER"}</span>
+            <span className="text-[10px] bg-surface-3 text-ink-muted px-2 py-0.5 rounded-full font-medium">{isHead ? "Department Head" : "Asset Manager"}</span>
           </div>
         </div>
       </div>
@@ -486,13 +485,13 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
 
       {/* Chart + Pie + Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="lg:col-span-2 flex flex-col bg-surface border border-line rounded-2xl p-5">
+        <motion.div initial={false} className="lg:col-span-2 flex flex-col bg-surface border border-line rounded-2xl p-5">
           <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
             <div><h2 className="text-sm font-semibold text-ink">Asset Activity Overview</h2><p className="text-xs text-ink-subtle">Allocated vs available assets &mdash; last 8 days</p></div>
             <span className="rounded-lg border border-line bg-canvas px-2 py-1 text-[11px] text-ink-faint">{new Date().toLocaleString("default", { month: "long", year: "numeric" })}</span>
           </div>
           {isHead ? (
-            <p className="py-12 text-center text-xs text-ink-subtle">Organisation-wide charts are limited to asset managers.</p>
+            <p className="py-12 text-center text-xs text-ink-subtle">Organization-wide charts are limited to asset managers.</p>
           ) : chartData.length === 0 || chartData.every((p) => p.allocated === 0 && p.available === 0) ? (
             <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-line text-center">
               <Boxes size={26} className="mb-2 text-ink-faint" />
@@ -500,11 +499,11 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
               <p className="mt-1 text-xs text-ink-subtle">Allocated and available assets will show here.</p>
             </div>
           ) : (
-          <div className="min-h-[220px] flex-1"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} barGap={6} barCategoryGap="30%" margin={{ top: 6, right: 8, left: -18, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--chart-grid))" vertical={false} /><XAxis dataKey="date" tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }} axisLine={false} tickLine={false} tickMargin={8} minTickGap={8} /><YAxis allowDecimals={false} domain={[0, (max: number) => Math.max(1, Math.ceil(max * 1.2))]} tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }} axisLine={false} tickLine={false} width={34} /><Tooltip cursor={{ fill: "hsl(var(--surface-3))", opacity: 0.5 }} content={<ChartTooltip />} /><Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} iconType="circle" iconSize={8} formatter={(v) => <span className="text-ink-muted">{v}</span>} /><Bar dataKey="allocated" name="Allocated" fill="hsl(var(--chart-1))" radius={[6, 6, 0, 0]} maxBarSize={28} isAnimationActive={false} /><Bar dataKey="available" name="Available" fill="hsl(var(--chart-3))" radius={[6, 6, 0, 0]} maxBarSize={28} isAnimationActive={false} /></BarChart></ResponsiveContainer></div>
+          <div className="min-h-[220px] flex-1"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} barGap={6} barCategoryGap="30%" margin={{ top: 20, right: 8, left: -18, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--chart-grid))" vertical={false} /><XAxis dataKey="date" tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }} axisLine={false} tickLine={false} tickMargin={8} minTickGap={8} /><YAxis allowDecimals={false} domain={[0, (max: number) => Math.max(1, Math.ceil(max * 1.25) + 1)]} tick={{ fill: "hsl(var(--chart-tick))", fontSize: 11 }} axisLine={false} tickLine={false} width={34} /><Tooltip cursor={{ fill: "hsl(var(--surface-3))", opacity: 0.5 }} content={<ChartTooltip />} /><Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} iconType="circle" iconSize={8} formatter={(v) => <span className="text-ink-muted">{v}</span>} /><Bar dataKey="allocated" name="Allocated" fill="hsl(var(--chart-1))" radius={[6, 6, 0, 0]} maxBarSize={28} isAnimationActive={false}><LabelList dataKey="allocated" position="top" fill="hsl(var(--chart-tick))" fontSize={10} /></Bar><Bar dataKey="available" name="Available" fill="hsl(var(--chart-3))" radius={[6, 6, 0, 0]} maxBarSize={28} isAnimationActive={false}><LabelList dataKey="available" position="top" fill="hsl(var(--chart-tick))" fontSize={10} /></Bar></BarChart></ResponsiveContainer></div>
           )}
         </motion.div>
         <div className="flex flex-col gap-4">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.42 }} className="bg-surface border border-line rounded-2xl p-5">
+          <motion.div initial={false} className="bg-surface border border-line rounded-2xl p-5">
             <h2 className="text-sm font-semibold text-ink mb-3">Asset Status Breakdown</h2>
             {isHead ? (
               <p className="py-6 text-center text-xs text-ink-subtle">Limited to asset managers.</p>
@@ -515,16 +514,16 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
             </div>
             )}
           </motion.div>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.44 }} className="bg-surface border border-line rounded-2xl p-4 flex flex-col gap-2.5">
-            <div className="flex items-center gap-2 mb-1"><Zap size={13} className="text-warning" /><h2 className="text-sm font-semibold text-ink">Quick Actions</h2></div>
-            {quickActions.map((a, i) => <QuickAction key={i} {...a} />)}
-          </motion.div>
+          <div className="bg-surface border border-line rounded-2xl p-4 flex flex-col gap-1">
+            <div className="flex items-center gap-2 mb-1 px-1"><Zap size={13} className="text-ink-muted" /><h2 className="text-sm font-semibold text-ink">Quick Actions</h2></div>
+            <div className="divide-y divide-line/60">{quickActions.map((a, i) => <QuickAction key={i} {...a} />)}</div>
+          </div>
         </div>
       </div>
 
       {/* Pending Transfers + Maintenance */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.48 }} className="bg-surface border border-warning/20 rounded-2xl overflow-hidden">
+        <motion.div initial={false} className="bg-surface border border-warning/20 rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-line">
             <div className="flex items-center gap-2"><ArrowLeftRight size={15} className="text-warning" /><h2 className="text-sm font-semibold text-ink">Pending Transfers</h2><span className="text-[10px] bg-warning/20 text-warning border border-warning/30 px-2 py-0.5 rounded-full font-bold">{pendingTransfers.length}</span></div>
             <button onClick={() => onNavigate("transfers")} className="text-xs text-info hover:text-info transition-colors">View all &#8594;</button>
@@ -549,7 +548,7 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
           </div>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="bg-surface border border-line rounded-2xl overflow-hidden">
+        <motion.div initial={false} className="bg-surface border border-line rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-line">
             <div className="flex items-center gap-2"><Wrench size={15} className="text-warning" /><h2 className="text-sm font-semibold text-ink">Maintenance Requests</h2><span className="text-[10px] bg-info/20 text-info border border-info/30 px-2 py-0.5 rounded-full font-bold">{maintenanceReqs.length}</span></div>
             <button onClick={() => onNavigate("maintenance")} className="text-xs text-info hover:text-info transition-colors">View all &#8594;</button>
@@ -580,23 +579,23 @@ export default function ManagerDashboard({ onNavigate, onSignOut }: ManagerDashb
 
       {/* Overdue + Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.54 }} className="bg-surface border border-danger/20 rounded-2xl overflow-hidden">
+        <motion.div initial={false} className="bg-surface border border-danger/20 rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-line"><div className="flex items-center gap-2"><FileWarning size={15} className="text-danger" /><h2 className="text-sm font-semibold text-ink">Overdue Returns</h2><span className="text-[10px] bg-danger/20 text-danger border border-danger/30 px-2 py-0.5 rounded-full font-bold">{overdue.length}</span></div><button onClick={() => onNavigate("allocations")} className="text-xs text-info hover:text-info transition-colors">View all &#8594;</button></div>
           <div className="overflow-x-auto"><table className="w-full text-xs"><thead><tr className="text-ink-subtle border-b border-line"><th className="px-5 py-2.5 text-left font-medium">Asset</th><th className="px-3 py-2.5 text-left font-medium">Employee</th><th className="px-3 py-2.5 text-left font-medium">Dept</th><th className="px-3 py-2.5 text-left font-medium">Late</th></tr></thead><tbody className="divide-y divide-line">{overdue.map((r) => (<tr key={r.id} className="hover:bg-surface-3 transition-colors"><td className="px-5 py-3"><p className="font-semibold text-ink">{r.assetName}</p><p className="text-ink-subtle">{r.assetTag}</p></td><td className="px-3 py-3 text-ink-soft">{r.employee}</td><td className="px-3 py-3 text-ink-subtle">{r.dept}</td><td className="px-3 py-3"><span className={`px-2 py-1 rounded-full font-bold text-[11px] ${r.daysOverdue >= 7 ? "bg-danger/20 text-danger" : r.daysOverdue >= 3 ? "bg-warning/20 text-warning" : "bg-warning/20 text-warning"}`}>+{r.daysOverdue}d</span></td></tr>))}</tbody></table>
             {overdue.length === 0 && <div className="py-8 text-center text-ink-subtle text-xs"><CheckCircle2 size={24} className="mx-auto mb-2 text-success" />No overdue returns!</div>}
           </div>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.56 }} className="bg-surface border border-line rounded-2xl overflow-hidden">
+        <motion.div initial={false} className="bg-surface border border-line rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-line"><div className="flex items-center gap-2"><Activity size={15} className="text-info" /><h2 className="text-sm font-semibold text-ink">Recent Activity</h2></div><button onClick={() => onNavigate("activity")} className="text-xs text-info hover:text-info transition-colors">View all &#8594;</button></div>
           <div className="divide-y divide-line max-h-72 overflow-y-auto">
             {isHead && (
               <p className="px-5 py-8 text-center text-xs text-ink-subtle">Activity history is limited to asset managers.</p>
             )}
-            {!isHead && activity.map((item, i) => (
-              <motion.div key={item.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.58 + i * 0.04 }} className="px-5 py-3.5 flex items-start gap-3 hover:bg-surface-3 transition-colors">
-                <span className={`mt-1.5 w-2 h-2 rounded-full flex-shrink-0 ${statusDot[item.status]}`} /><div className="flex-1 min-w-0"><p className="text-xs text-ink-soft leading-snug">{item.text}</p><p className="text-[10px] text-ink-faint mt-0.5">{item.time}</p></div>
-              </motion.div>
+            {!isHead && activity.map((item) => (
+              <button type="button" key={item.id} onClick={() => onNavigate("activity")} className="w-full text-left px-5 py-3.5 flex items-start gap-3 hover:bg-surface-3 transition-colors">
+                <span className={`mt-1.5 w-2 h-2 rounded-full flex-shrink-0 ${statusDot[item.status]}`} /><div className="flex-1 min-w-0"><p className="text-xs font-medium text-ink leading-snug">{item.text}</p><p className="text-[11px] text-ink-subtle mt-0.5">{item.actor} &middot; {item.time}</p></div>
+              </button>
             ))}
           </div>
         </motion.div>

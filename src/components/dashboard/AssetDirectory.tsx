@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   Filter,
-  MoreVertical,
+  QrCode,
+  Upload,
   Plus,
   Laptop,
   Car,
@@ -23,31 +24,13 @@ import AllocateAssetModal, {
 import AssetExtensions from "./AssetExtensions";
 import AssetImport from "./AssetImport";
 import { getSession } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
 import RegisterAssetModal from "@/components/dashboard/RegisterAssetModal";
 
 interface Toast {
   msg: string;
   type: string;
 }
-
-// Animation variants for staggered row entrance
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.05 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 10 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring" as const, stiffness: 300, damping: 24 },
-  },
-  exit: { opacity: 0, x: -10, transition: { duration: 0.2 } },
-};
 
 const statusStyles: Record<string, string> = {
   Available: "bg-success/10 text-success border-success/20",
@@ -153,11 +136,7 @@ export default function AssetDirectory() {
   });
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="w-full space-y-6"
-    >
+    <div className="w-full space-y-6">
       {filesAsset && (
         <AssetExtensions
           asset={filesAsset}
@@ -170,19 +149,6 @@ export default function AssetDirectory() {
           onImported={refreshAssets}
         />
       )}
-      <div className="flex gap-4">
-        <a href={`${import.meta.env.BASE_URL}scan`} className="text-info underline">
-          Scan / look up asset
-        </a>
-        {manager && (
-          <button
-            className="text-info underline"
-            onClick={() => setShowImport(true)}
-          >
-            Import assets from CSV
-          </button>
-        )}
-      </div>
       {/* Toast */}
       <AnimatePresence>
         {toast && (
@@ -211,15 +177,27 @@ export default function AssetDirectory() {
             Manage and track all organizational assets
           </p>
         </div>
-        <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={() => setShowRegister(true)}
-          className="flex items-center gap-2 bg-info hover:bg-info text-white px-4 py-2 rounded-lg text-sm font-medium shadow-lg shadow-blue-900/20 transition-colors"
-        >
-          <Plus size={16} />
-          Register New Asset
-        </motion.button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {manager && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setShowImport(true)}
+              className="h-10 rounded-xl border-line bg-surface-2 px-4 text-sm font-medium text-ink hover:bg-surface-3"
+            >
+              <Upload size={15} />
+              Import from CSV
+            </Button>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowRegister(true)}
+            className="flex items-center gap-2 bg-info hover:bg-info/90 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-colors"
+          >
+            <Plus size={16} />
+            Register New Asset
+          </button>
+        </div>
       </div>
 
       {/* --- Toolbar --- */}
@@ -364,107 +342,74 @@ export default function AssetDirectory() {
 
             {/* --- Actual Data Rows --- */}
             {!isLoading && !error && (
-              <motion.tbody
-                variants={containerVariants}
-                initial="hidden"
-                animate="show"
-                className="divide-y divide-line/50"
-              >
-                <AnimatePresence>
-                  {filteredAssets.length === 0 ? (
-                    <motion.tr
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                    >
-                      <td
-                        colSpan={5}
-                        className="py-12 text-center text-ink-subtle"
-                      >
-                        <Box size={40} className="mx-auto mb-3 opacity-20" />
-                        No assets found. Try adjusting your search.
+              <tbody className="divide-y divide-line/50">
+                {filteredAssets.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-14 text-center text-sm text-ink-subtle">
+                      <Box size={32} className="mx-auto mb-3 opacity-25" />
+                      No assets found. Try adjusting your search.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredAssets.map((asset) => (
+                    <tr key={asset.id || asset.assetTag} className="hover:bg-surface-3/30 transition-colors">
+                      <td className="py-3.5 px-6">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 bg-surface-3/60 rounded-lg text-ink-muted flex-shrink-0">
+                            {getCategoryIcon(asset.category)}
+                          </div>
+                          <div>
+                            <p className="text-sm font-semibold text-ink">{asset.name}</p>
+                            <p className="text-xs text-ink-subtle font-mono mt-0.5">{asset.assetTag}</p>
+                          </div>
+                        </div>
                       </td>
-                    </motion.tr>
-                  ) : (
-                    filteredAssets.map((asset) => (
-                      <motion.tr
-                        key={asset.id || asset.assetTag}
-                        variants={itemVariants}
-                        layout
-                        className="hover:bg-surface-3/30 transition-colors group"
-                      >
-                        <td className="py-4 px-6">
-                          <div className="flex items-center gap-3">
-                            <div className="p-2 bg-surface-3/50 rounded-lg text-ink-muted group-hover:text-info group-hover:bg-info/10 transition-colors">
-                              {getCategoryIcon(asset.category)}
-                            </div>
-                            <div>
-                              <p className="text-sm font-semibold text-ink">
-                                {asset.name}
-                              </p>
-                              <p className="text-xs text-ink-subtle font-mono mt-0.5">
-                                {asset.assetTag}
-                              </p>
-                              <button
-                                className="text-info text-xs underline"
-                                onClick={() => setFilesAsset(asset)}
-                                aria-label={`Files and QR for ${asset.name}`}
-                              >
-                                Files &amp; QR label
-                              </button>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-4 px-6">
-                          <span className="text-sm text-ink-muted">
-                            {asset.category}
-                          </span>
-                        </td>
-                        <td className="py-4 px-6">
-                          <span className="text-sm text-ink-muted">
-                            {asset.location || "Unassigned"}
-                          </span>
-                        </td>
-                        <td className="py-4 px-6">
-                          <span
-                            className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${
-                              statusStyles[asset.status] ||
-                              "bg-ink-subtle/10 text-ink-muted border-line-strong/20"
-                            }`}
+                      <td className="py-3.5 px-6">
+                        <span className="text-sm text-ink-muted">{asset.category}</span>
+                      </td>
+                      <td className="py-3.5 px-6">
+                        <span className="text-sm text-ink-muted">{asset.location || "Unassigned"}</span>
+                      </td>
+                      <td className="py-3.5 px-6">
+                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${
+                          statusStyles[asset.status] || "bg-ink-subtle/10 text-ink-muted border-line-strong/20"
+                        }`}>
+                          {asset.status || "Unknown"}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-6 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setFilesAsset(asset)}
+                            aria-label={`Files and QR for ${asset.name}`}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-3 transition-colors"
                           >
-                            {asset.status || "Unknown"}
-                          </span>
-                        </td>
-                        <td className="py-4 px-6 text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            {asset.status === "Available" && (
-                              <button
-                                onClick={() => {
-                                  setPreSelectedAsset({
-                                    ...asset,
-                                    condition: "Good",
-                                    status: "Available",
-                                  } as ModalAsset);
-                                  setShowAllocate(true);
-                                }}
-                                className="px-2.5 py-1 text-xs bg-info/20 text-info border border-info/30 rounded-lg hover:bg-info/30 transition-colors"
-                              >
-                                Allocate
-                              </button>
-                            )}
+                            <QrCode size={13} aria-hidden="true" />
+                            QR &amp; Files
+                          </button>
+                          {asset.status === "Available" && (
                             <button
-                              className="text-ink-subtle hover:text-ink p-1.5 rounded-lg hover:bg-surface-3 transition-colors"
-                              aria-label="More actions"
-                              disabled
+                              type="button"
+                              onClick={() => {
+                                setPreSelectedAsset({
+                                  ...asset,
+                                  condition: "Good",
+                                  status: "Available",
+                                } as ModalAsset);
+                                setShowAllocate(true);
+                              }}
+                              className="px-3 py-1.5 text-xs font-semibold bg-info text-white rounded-lg hover:bg-info/90 transition-colors"
                             >
-                              <MoreVertical size={18} />
+                              Allocate
                             </button>
-                          </div>
-                        </td>
-                      </motion.tr>
-                    ))
-                  )}
-                </AnimatePresence>
-              </motion.tbody>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
             )}
           </table>
         </div>
@@ -505,6 +450,6 @@ export default function AssetDirectory() {
             .finally(() => setIsLoading(false));
         }}
       />
-    </motion.div>
+    </div>
   );
 }

@@ -103,13 +103,14 @@ export default function AssetScanner({
           />
         </label>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" variant="outline" className="h-10">
+          <Button type="submit" className="h-10 bg-info text-white hover:bg-info/90">
             <Search size={14} aria-hidden="true" />
             Look up tag
           </Button>
           <Button
             type="button"
-            className="h-10"
+            variant="outline"
+            className="h-10 border-line bg-surface"
             disabled={starting}
             onClick={() => {
               void (running ? stop() : start());

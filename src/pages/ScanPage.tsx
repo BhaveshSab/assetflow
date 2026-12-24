@@ -1,16 +1,18 @@
-import { Navigate, Link } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { getSession } from "@/lib/auth";
+import StandaloneShell from "@/components/dashboard/StandaloneShell";
 import AssetLookup from "@/components/dashboard/AssetLookup";
+
 export default function ScanPage() {
   if (!getSession()) return <Navigate to="/signin?next=%2Fscan" replace />;
   return (
-    <main className="min-h-screen bg-canvas text-ink p-6">
-      <div className="max-w-2xl mx-auto space-y-6">
-        <Link to="/Dashboard" className="text-info underline">
-          Back to dashboard
-        </Link>
+    <StandaloneShell
+      title="Scan & Lookup"
+      subtitle="Look up an asset tag, scan a QR label or open assigned audits"
+    >
+      <div className="mx-auto w-full max-w-6xl">
         <AssetLookup />
       </div>
-    </main>
+    </StandaloneShell>
   );
 }

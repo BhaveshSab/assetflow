@@ -535,7 +535,7 @@ const RaiseRequestModal = ({
                 Cancel
               </button>
               <button onClick={handleSubmit} disabled={submitting}
-                className="flex-1 py-2.5 rounded-xl bg-warning hover:bg-warning text-white text-sm font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+                className="flex-1 py-2.5 rounded-xl bg-info hover:bg-info/90 text-white text-sm font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50">
                 {submitting
                   ? <><Loader2 size={14} className="animate-spin" /> Submitting…</>
                   : <><Wrench size={14} /> Raise Request</>}
@@ -742,7 +742,7 @@ const ResolveModal = ({
                 Cancel
               </button>
               <button onClick={handleResolve} disabled={submitting}
-                className="flex-1 py-2.5 rounded-xl bg-success hover:bg-success text-white text-sm font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+                className="flex-1 py-2.5 rounded-xl bg-info hover:bg-info/90 text-white text-sm font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50">
                 {submitting ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
                 {submitting ? "Resolving…" : "Mark Resolved"}
               </button>
@@ -783,7 +783,7 @@ const ActionMenu = ({
 // MAINTENANCE CARD
 // ─────────────────────────────────────────────────────────────
 const MaintenanceCard = ({
-  request, onApprove, onReject, onAssign, onResolve, userRole, delay, onExportSingle,
+  request, onApprove, onReject, onAssign, onResolve, userRole, onExportSingle,
 }: {
   request: MaintenanceRequest;
   onApprove: () => void | Promise<void>;
@@ -791,7 +791,6 @@ const MaintenanceCard = ({
   onAssign: () => void;
   onResolve: () => void;
   userRole: "ADMIN" | "ASSET_MANAGER" | "EMPLOYEE";
-  delay: number;
   onExportSingle: () => void;
 }) => {
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -820,10 +819,7 @@ const MaintenanceCard = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ delay, duration: 0.3 }}
+      initial={false}
       className="bg-surface border border-line/80 rounded-2xl p-5 flex flex-col gap-4 hover:border-line transition-colors"
     >
       <div className="flex items-start justify-between gap-2">
@@ -896,7 +892,7 @@ const MaintenanceCard = ({
 
         {request.status === "In Progress" && isManager && (
           <button onClick={onResolve}
-            className="flex-1 py-2 rounded-xl bg-success/20 hover:bg-success/30 text-success border border-success/30 text-xs font-semibold transition-all flex items-center justify-center gap-1.5">
+            className="flex-1 py-2 rounded-xl bg-info hover:bg-info/90 text-white text-xs font-semibold transition-all flex items-center justify-center gap-1.5">
             <CheckCircle2 size={12} /> Mark as Resolved
           </button>
         )}
@@ -1169,28 +1165,25 @@ const Maintenance = ({
           </button>
         </div>
       ) : (
-        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((req, i) => (
-              <MaintenanceCard
-                key={req.id}
-                request={req}
-                userRole={userRole}
-                delay={i * 0.05}
-                onApprove={() => handleApprove(req)}
-                onReject={() => setRejectTarget(req)}
-                onAssign={() => { setActiveRequest(req); setShowAssign(true); }}
-                onResolve={() => { setActiveRequest(req); setShowResolve(true); }}
-                onExportSingle={() => maintenanceService.exportPdf([req])}
-              />
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+          {filtered.map((req) => (
+            <MaintenanceCard
+              key={req.id}
+              request={req}
+              userRole={userRole}
+              onApprove={() => handleApprove(req)}
+              onReject={() => setRejectTarget(req)}
+              onAssign={() => { setActiveRequest(req); setShowAssign(true); }}
+              onResolve={() => { setActiveRequest(req); setShowResolve(true); }}
+              onExportSingle={() => maintenanceService.exportPdf([req])}
+            />
+          ))}
+        </div>
       )}
 
       {!loading && filtered.length > 0 && (
         <p className="text-center text-xs text-ink mt-6">
-          Showing {filtered.length} of {requests.length} requests
+          Showing {filtered.length} of {requests.length} {requests.length === 1 ? "request" : "requests"}
         </p>
       )}
 

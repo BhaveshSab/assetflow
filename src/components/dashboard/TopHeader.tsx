@@ -1,4 +1,4 @@
-import { Menu } from "lucide-react";
+import { ChevronRight, ScanLine } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 
@@ -12,6 +12,10 @@ export interface TopHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
   userName?: string;
   /** The user's picture, when they have set one. */
   avatarUrl?: string;
+  /** Current page title shown in the header breadcrumb. */
+  title?: string;
+  /** Optional subtitle under the page title. */
+  subtitle?: string;
 }
 
 /** Initials for the avatar fallback — "Ada Lovelace" → "AL". */
@@ -30,48 +34,52 @@ export function initialsOf(name?: string): string {
 
 export default function TopHeader({
   className,
-  onMobileMenuToggle,
   userName,
   avatarUrl,
+  title,
+  subtitle,
 }: TopHeaderProps) {
   return (
     <motion.header
-      initial={{ opacity: 0, y: -8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+      initial={false}
       className={cn(
-        "flex h-14 items-center justify-between border-b border-line bg-canvas px-4 sm:px-6",
+        "flex h-16 shrink-0 items-center justify-between border-b border-line bg-canvas px-4 sm:px-6",
         className
       )}
     >
-      {/* ── Left: mobile menu toggle ──────────────────────────── */}
-      <div className="flex items-center">
-        <motion.button
-          type="button"
-          aria-label="Toggle the navigation menu"
-          onClick={onMobileMenuToggle}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.9 }}
-          className="inline-flex items-center justify-center rounded-lg p-2 text-ink-muted transition-colors hover:bg-surface-3/60 hover:text-ink lg:hidden"
-        >
-          <Menu className="h-5 w-5" />
-        </motion.button>
+      {/* ── Left: breadcrumb + page title (offset for the fixed mobile menu button) ── */}
+      <div className="min-w-0 pl-12 lg:pl-0">
+        {title ? (
+          <>
+            <div className="flex items-center gap-1.5 text-[11px] text-ink-subtle">
+              <span>AssetFlow</span>
+              <ChevronRight size={11} aria-hidden="true" />
+              <span className="font-medium text-ink-muted">Workspace</span>
+            </div>
+            <p className="truncate text-sm font-semibold text-ink">{title}</p>
+            {subtitle && (
+              <p className="hidden truncate text-[11px] text-ink-subtle xl:block">{subtitle}</p>
+            )}
+          </>
+        ) : null}
       </div>
 
       {/* ── Right: actions ─────────────────────────────────────── */}
-      <div className="flex items-center gap-3">
-        {/* Light / dark switch — the choice is remembered per browser. */}
+      <div className="flex items-center gap-2 sm:gap-3">
+        <Link
+          to="/scan"
+          title="Scan or look up an asset"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink-muted transition-colors hover:bg-surface-3 hover:text-ink"
+        >
+          <ScanLine size={15} aria-hidden="true" />
+          <span className="hidden sm:inline">Scan</span>
+        </Link>
+
         <ThemeToggle />
 
-        {/* Real notification bell (live backend data) */}
         <NotificationBell />
 
-        {/* Avatar — initials are rendered by React (no innerHTML).
-            It used to be a div with a pointer cursor, a hover animation and
-            no behaviour at all: it *looked* like the way into your account and
-            did nothing. It is now a link to /profile, which is where the name,
-            picture, password and "sign out everywhere" live. */}
-        <motion.span whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.95 }}>
+        <motion.span whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
           <Link
             to="/profile"
             aria-label={

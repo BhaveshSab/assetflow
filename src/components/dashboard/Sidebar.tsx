@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/ui/dialog";
+import { formatPersonName } from "@/lib/displayFormat";
 
 // ─────────────────────────────────────────────────────────────
 // TYPES
@@ -314,7 +315,7 @@ const Sidebar = ({ user, onSignOut, activePage, onNavigate, badges = {} }: Sideb
                     {initials}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-ink truncate">{user.name}</p>
+                    <p className="text-xs font-semibold text-ink truncate">{formatPersonName(user.name)}</p>
                     <p className="text-[10px] text-ink-subtle truncate">{user.email}</p>
                   </div>
                   <button

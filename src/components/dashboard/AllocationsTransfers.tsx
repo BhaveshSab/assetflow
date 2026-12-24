@@ -6,7 +6,6 @@ import {
   User,
   Calendar,
   CheckCircle2,
-  XCircle,
   Search,
   Plus,
   Loader2,
@@ -19,27 +18,8 @@ import { apiGet, apiSend } from "@/lib/api";
 import AllocateAssetModal from "@/components/dashboard/AllocateAssetModal";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { errorMessage } from "@/lib/utils";
+import { formatPersonName, formatRoleLabel } from "@/lib/displayFormat";
 import { fieldStr, type ApiRecord } from "@/types/api";
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.1 } },
-};
-
-const cardVariants = {
-  hidden: {
-    opacity: 0,
-    y: 20,
-    scale: 0.95,
-  },
-  show: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { type: "spring" as const, stiffness: 300, damping: 24 },
-  },
-  exit: { opacity: 0, scale: 0.95, transition: { duration: 0.2 } },
-};
 
 interface Allocation {
   id: string;
@@ -524,7 +504,9 @@ export default function AllocationsTransfers({
       ]);
       const now = Date.now();
 
-      const allocCards: Allocation[] = (allocData.items ?? []).map((a) => {
+      const allocCards: Allocation[] = (allocData.items ?? [])
+        .filter((a) => fieldStr(a, "", "status") !== "RETURNED")
+        .map((a) => {
         const expectedIso = fieldStr(a, "", "expectedReturnDate");
         const expected = expectedIso ? new Date(expectedIso).getTime() : null;
         const status = fieldStr(a, "", "status");
@@ -540,7 +522,7 @@ export default function AllocationsTransfers({
           holderId: fieldStr(a, "", "holderUserId") || undefined,
           assetName: fieldStr(a, "Asset", "asset", "name"),
           assetTag: fieldStr(a, "", "asset", "assetTag"),
-          assignee: holder,
+          assignee: formatPersonName(holder),
           role:
             fieldStr(a, "", "holderUser", "role") ||
             (fieldStr(a, "", "departmentId") ? "Department" : "—"),
@@ -562,13 +544,15 @@ export default function AllocationsTransfers({
           assetName: fieldStr(t, "Asset", "asset", "name"),
           assetTag: fieldStr(t, "", "asset", "assetTag"),
           assignee:
-            fieldStr(t, "", "toUser", "name") ||
-            fieldStr(t, "", "toDepartment", "name") ||
-            "—",
-          role: "Pending",
+            formatPersonName(
+              fieldStr(t, "", "toUser", "name") ||
+              fieldStr(t, "", "toDepartment", "name") ||
+              "—",
+            ),
+          role: "Transfer target",
           returnDate: createdIso ? createdIso.slice(0, 10) : "—",
           status: "Transfer Pending",
-          requester: fieldStr(t, "", "requestedBy", "name"),
+          requester: formatPersonName(fieldStr(t, "", "requestedBy", "name")) || undefined,
           avatar: "↔",
         };
       });
@@ -674,6 +658,7 @@ export default function AllocationsTransfers({
   const filteredData = allocations.filter((item) => {
     const matchesSearch =
       item.assetName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.assetTag.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.assignee.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesTab =
       activeTab === "All" ? true : item.status.includes(activeTab);
@@ -773,229 +758,157 @@ export default function AllocationsTransfers({
 
       {/* --- Loading Skeletons --- */}
       {isLoading && !error && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className="bg-surface-2 border border-line rounded-2xl p-6 h-64 animate-pulse flex flex-col justify-between"
-            >
-              <div className="space-y-3">
-                <div className="h-6 bg-surface-3 rounded w-1/2"></div>
-                <div className="h-4 bg-surface-3 rounded w-1/3"></div>
-              </div>
-              <div className="h-12 bg-canvas rounded-xl w-full mt-6"></div>
-              <div className="flex gap-3 mt-4">
-                <div className="h-10 bg-surface-3 rounded-lg w-full"></div>
-                <div className="h-10 bg-surface-3 rounded-lg w-full"></div>
-              </div>
-            </div>
+        <div className="bg-surface-2 border border-line rounded-2xl p-5 space-y-3" role="status" aria-label="Loading allocations">
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="h-14 bg-surface-3/60 rounded-xl animate-pulse" />
           ))}
         </div>
       )}
 
-      {/* --- Allocations Grid --- */}
+      {/* --- Allocations Table --- */}
       {!isLoading && !error && (
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="show"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          <AnimatePresence>
-            {filteredData.length === 0 ? (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="col-span-full flex flex-col items-center justify-center py-20 text-ink-subtle"
-              >
-                <Search size={48} className="mb-4 opacity-20" />
-                <p>No allocations found matching your criteria.</p>
-              </motion.div>
-            ) : (
-              filteredData.map((item) => (
-                <motion.div
-                  key={item.id}
-                  variants={cardVariants}
-                  layout
-                  className={`relative overflow-hidden bg-surface-2 border rounded-2xl p-6 shadow-xl flex flex-col justify-between group ${
-                    item.status === "Overdue"
-                      ? "border-danger/30 shadow-[0_0_15px_rgba(239,68,68,0.05)]"
-                      : item.status === "Transfer Pending"
-                      ? "border-warning/30"
-                      : "border-line/80 hover:border-line"
-                  } transition-colors`}
-                >
-                  <div
-                    className={`absolute top-0 right-0 w-32 h-32 blur-3xl opacity-10 rounded-full pointer-events-none transition-colors ${
+        <div className="bg-surface-2 border border-line rounded-2xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-line bg-surface/50 text-xs font-medium text-ink-subtle">
+                  <th scope="col" className="px-5 py-3">Asset</th>
+                  <th scope="col" className="px-4 py-3">{isManager ? "Holder / Target" : "Assigned to"}</th>
+                  <th scope="col" className="px-4 py-3">Status</th>
+                  <th scope="col" className="px-4 py-3">Due / Requested</th>
+                  <th scope="col" className="px-5 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {filteredData.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-5 py-16 text-center text-sm text-ink-subtle">
+                      No allocations or transfer requests match this filter.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredData.map((item) => {
+                    const isPending = item.status === "Transfer Pending";
+                    const badgeCls =
                       item.status === "Overdue"
-                        ? "bg-danger"
-                        : item.status === "Transfer Pending"
-                        ? "bg-warning"
-                        : "bg-info"
-                    }`}
-                  ></div>
-
-                  <div>
-                    <div className="flex justify-between items-start mb-4">
-                      <div>
-                        <h3 className="text-lg font-bold text-ink group-hover:text-info transition-colors">
-                          {item.assetName}
-                        </h3>
-                        <p className="text-xs text-ink-subtle font-mono mt-1">
-                          {item.assetTag}
-                        </p>
-                      </div>
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                          item.status === "Overdue"
-                            ? "bg-danger/10 text-danger border-danger/20"
-                            : item.status === "Transfer Pending"
-                            ? "bg-warning/10 text-warning border-warning/20"
-                            : "bg-success/10 text-success border-success/20"
-                        }`}
-                      >
-                        {item.status}
-                      </span>
-                    </div>
-
-                    <div className="space-y-3 mt-6">
-                      <div className="flex items-center gap-3 bg-canvas p-3 rounded-xl border border-line/50">
-                        <div className="w-10 h-10 rounded-full bg-surface-3 flex items-center justify-center text-xs font-bold text-ink-soft">
-                          {item.avatar}
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-ink">
-                            {currentUserId && item.holderId === currentUserId
-                              ? "You"
-                              : item.assignee}
-                          </p>
-                          <div className="flex items-center gap-1 text-xs text-ink-subtle mt-0.5">
-                            <User size={12} />
-                            <span>{item.role}</span>
+                        ? "bg-danger/10 text-danger border-danger/20"
+                        : isPending
+                          ? "bg-warning/10 text-warning border-warning/20"
+                          : "bg-info/10 text-info border-info/20";
+                    return (
+                      <tr key={`${isPending ? "t" : "a"}-${item.id}`} className="hover:bg-surface-3/30 transition-colors">
+                        <td className="px-5 py-3.5">
+                          <p className="font-semibold text-ink">{item.assetName}</p>
+                          <p className="text-xs font-mono text-ink-subtle mt-0.5">{item.assetTag}</p>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center gap-2.5">
+                            <span className="w-8 h-8 rounded-full bg-surface-3 flex items-center justify-center text-[11px] font-semibold text-ink-soft flex-shrink-0">
+                              {item.avatar}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-ink">
+                                {currentUserId && item.holderId === currentUserId
+                                  ? "You"
+                                  : item.assignee}
+                              </p>
+                              <p className="text-xs text-ink-subtle mt-0.5">
+                                {isPending
+                                  ? item.requester
+                                    ? `Requested by ${item.requester}`
+                                    : "Pending manager approval"
+                                  : formatRoleLabel(item.role)}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm text-ink-muted px-1">
-                        <Calendar
-                          size={14}
-                          className={
-                            item.status === "Overdue"
-                              ? "text-danger"
-                              : "text-ink-subtle"
-                          }
-                        />
-                        <span>
-                          Expected Return:{" "}
-                          <strong
-                            className={
-                              item.status === "Overdue"
-                                ? "text-danger"
-                                : "text-ink-soft"
-                            }
-                          >
-                            {item.returnDate}
-                          </strong>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                        </td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${badgeCls}`}>
+                            {isPending ? "Transfer pending" : item.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 whitespace-nowrap text-xs text-ink-muted">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Calendar size={12} className={item.status === "Overdue" ? "text-danger" : "text-ink-subtle"} />
+                            <span className={item.status === "Overdue" ? "font-semibold text-danger" : "text-ink-soft"}>
+                              {item.returnDate}
+                            </span>
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <div className="flex flex-wrap items-center justify-end gap-2 min-w-[210px]">
+                            {isPending && isManager && (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={!!actionLoading[item.id]}
+                                  onClick={() => handleApprove(item.id)}
+                                  className="px-3 py-1.5 rounded-lg bg-info text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-info/90 disabled:opacity-50"
+                                >
+                                  {actionLoading[item.id] === "approve" ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
+                                  Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={!!actionLoading[item.id]}
+                                  onClick={() => setRejectTarget(item)}
+                                  className="px-3 py-1.5 rounded-lg border border-line bg-surface text-ink-soft text-xs font-medium hover:bg-danger/10 hover:text-danger disabled:opacity-50"
+                                >
+                                  Reject
+                                </button>
+                              </>
+                            )}
 
-                  <div className="mt-6 pt-4 border-t border-line/50 flex gap-3">
-                    {/* Returned — read-only */}
-                    {item.status === "Returned" && (
-                      <div className="w-full py-2 px-3 rounded-lg bg-surface-3/40 border border-line/50 text-center">
-                        <span className="text-xs text-ink-subtle">Asset returned — no actions available</span>
-                      </div>
-                    )}
-
-                    {/* Transfer Pending — managers approve/reject */}
-                    {isManager && item.status === "Transfer Pending" && (
-                      <div className="w-full flex gap-2">
-                        <button
-                          disabled={!!actionLoading[item.id]}
-                          onClick={() => handleApprove(item.id)}
-                          className="flex-1 bg-success/10 text-success border border-success/20 py-2 rounded-lg text-xs font-semibold flex justify-center gap-1 disabled:opacity-50"
-                        >
-                          {actionLoading[item.id] === "approve" ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={14} />}
-                          Approve
-                        </button>
-                        <button
-                          disabled={!!actionLoading[item.id]}
-                          onClick={() => setRejectTarget(item)}
-                          className="flex-1 bg-danger/10 text-danger border border-danger/20 py-2 rounded-lg text-xs font-semibold flex justify-center gap-1 disabled:opacity-50"
-                        >
-                          {actionLoading[item.id] === "reject" ? <Loader2 size={13} className="animate-spin" /> : <XCircle size={14} />}
-                          Reject
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Transfer Pending — employee sees a read-only note */}
-                    {!isManager && item.status === "Transfer Pending" && (
-                      <div className="w-full py-2 px-3 rounded-lg bg-warning/10 border border-warning/20 text-center">
-                        <span className="text-xs text-warning">Transfer pending manager approval</span>
-                      </div>
-                    )}
-
-                    {/* Allocated — return + transfer */}
-                    {item.status === "Allocated" && (
-                      <>
-                        <button
-                          disabled={!!actionLoading[item.id]}
-                          onClick={() => handleReturn(item)}
-                          className="flex-1 bg-canvas hover:bg-surface-3 border border-line text-ink-soft py-2 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5"
-                        >
-                          {actionLoading[item.id] === "return" ? <Loader2 size={13} className="animate-spin" /> : null}
-                          {isManager ? "Return" : "Initiate Return"}
-                        </button>
-                        <button
-                          disabled={!!actionLoading[item.id]}
-                          onClick={() => handleTransfer(item)}
-                          className="flex-1 bg-info/10 hover:bg-info/20 text-info py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
-                        >
-                          {actionLoading[item.id] === "transfer" ? <Loader2 size={13} className="animate-spin" /> : <ArrowRightLeft size={14} />}
-                          {isManager ? "Transfer" : "Request Transfer"}
-                        </button>
-                      </>
-                    )}
-
-                    {/* Overdue — managers ping; employees return/transfer their own */}
-                    {isManager && item.status === "Overdue" && (
-                      <button
-                        disabled={!!actionLoading[item.id]}
-                        onClick={() => handlePing(item.id)}
-                        className="w-full bg-danger/10 text-danger border border-danger/20 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
-                      >
-                        {actionLoading[item.id] === "ping" ? <Loader2 size={13} className="animate-spin" /> : <Bell size={14} />}
-                        Send Ping
-                      </button>
-                    )}
-                    {!isManager && item.status === "Overdue" && (
-                      <>
-                        <button
-                          disabled={!!actionLoading[item.id]}
-                          onClick={() => handleReturn(item)}
-                          className="flex-1 bg-canvas hover:bg-surface-3 border border-line text-ink-soft py-2 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5"
-                        >
-                          {actionLoading[item.id] === "return" ? <Loader2 size={13} className="animate-spin" /> : null}
-                          Initiate Return
-                        </button>
-                        <button
-                          disabled={!!actionLoading[item.id]}
-                          onClick={() => handleTransfer(item)}
-                          className="flex-1 bg-info/10 hover:bg-info/20 text-info py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
-                        >
-                          {actionLoading[item.id] === "transfer" ? <Loader2 size={13} className="animate-spin" /> : <ArrowRightLeft size={14} />}
-                          Request Transfer
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </motion.div>
-              ))
-            )}
-          </AnimatePresence>
-        </motion.div>
+                            {(item.status === "Allocated" || item.status === "Overdue") && (
+                              <button
+                                type="button"
+                                disabled={!!actionLoading[item.id]}
+                                onClick={() => handleReturn(item)}
+                                className="px-3 py-1.5 rounded-lg border border-line bg-surface text-ink-soft text-xs font-medium hover:bg-surface-3 disabled:opacity-50 flex items-center gap-1.5"
+                              >
+                                {actionLoading[item.id] === "return" && <Loader2 size={12} className="animate-spin" />}
+                                {isManager ? "Return" : "Return"}
+                              </button>
+                            )}
+                            {item.status === "Allocated" && (
+                              <button
+                                type="button"
+                                disabled={!!actionLoading[item.id]}
+                                onClick={() => handleTransfer(item)}
+                                className="px-3 py-1.5 rounded-lg border border-info/30 bg-info/10 text-info text-xs font-medium hover:bg-info/20 disabled:opacity-50 flex items-center gap-1.5"
+                              >
+                                {actionLoading[item.id] === "transfer" ? <Loader2 size={12} className="animate-spin" /> : <ArrowRightLeft size={12} />}
+                                {isManager ? "Transfer" : "Transfer"}
+                              </button>
+                            )}
+                            {isManager && item.status === "Overdue" && (
+                              <button
+                                type="button"
+                                disabled={!!actionLoading[item.id]}
+                                onClick={() => handlePing(item.id)}
+                                className="px-3 py-1.5 rounded-lg bg-info text-white text-xs font-semibold hover:bg-info/90 disabled:opacity-50 flex items-center gap-1.5"
+                              >
+                                {actionLoading[item.id] === "ping" ? <Loader2 size={12} className="animate-spin" /> : <Bell size={12} />}
+                                Send Reminder
+                              </button>
+                            )}
+                            {isPending && !isManager && (
+                              <span className="text-xs text-ink-subtle">Awaiting approval</span>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+          <div className="px-5 py-2.5 border-t border-line bg-surface/40 text-xs text-ink-subtle flex items-center justify-between">
+            <span>{filteredData.length} {filteredData.length === 1 ? "record" : "records"} shown</span>
+            {userRole && <span className="inline-flex items-center gap-1"><User size={11} /> {formatRoleLabel(userRole)}</span>}
+          </div>
+        </div>
       )}
 
       {/* Allocate Asset Modal (managers only) */}

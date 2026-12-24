@@ -23,7 +23,6 @@ import {
   MapPin,
   Calendar,
   CircleAlert,
-  Info,
   BadgeCheck,
   ChevronRight,
   type LucideIcon,
@@ -36,7 +35,9 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  LabelList,
 } from "recharts";
+import { formatAuditSummary, formatPersonName, formatTimeAgo } from "@/lib/displayFormat";
 import { getSession } from "@/lib/auth";
 import { apiGet, apiSend, withFreshReads } from "@/lib/api";
 import { ConfirmDialog } from "@/components/ui/dialog";
@@ -95,6 +96,9 @@ interface ActivityItem {
   id: number;
   text: string;
   time: string;
+  relative: string;
+  assetTag?: string;
+  target: string;
   status: string;
 }
 
@@ -128,9 +132,6 @@ const statusForAction = (action: string): string => {
   if (action.includes("booking")) return "info";
   return "success";
 };
-
-const prettyAction = (action: string) =>
-  action.replace(/\./g, " ").replace(/(^|\s)\w/g, (m) => m.toUpperCase());
 
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -222,15 +223,30 @@ const apiService = {
     }));
   },
   getMyActivity: async (): Promise<ActivityItem[]> => {
-    const data = await apiGet<{ items: Array<{ action: string; createdAt: string }> }>(
-      "/reports/dashboard/employee/activity",
-    );
-    return data.items.map((a, i) => ({
-      id: i + 1,
-      text: prettyAction(a.action),
-      time: new Date(a.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
-      status: statusForAction(a.action),
-    }));
+    const data = await apiGet<{ items?: Array<{
+      action: string; entityType?: string | null; createdAt: string;
+      metadata?: Record<string, unknown> | null;
+    }> }>("/reports/dashboard/employee/activity");
+    return (data.items ?? []).map((a, i) => {
+      const tag = a.metadata && typeof a.metadata.assetTag === "string" ? a.metadata.assetTag : undefined;
+      const key = a.action.toLowerCase();
+      const target = key.includes("booking")
+        ? "my-bookings"
+        : key.includes("maintenance")
+          ? "my-maintenance"
+          : "my-assets";
+      return {
+        id: i + 1,
+        text: formatAuditSummary(a),
+        assetTag: tag,
+        time: new Date(a.createdAt).toLocaleString(undefined, {
+          month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+        }),
+        relative: formatTimeAgo(a.createdAt),
+        target,
+        status: statusForAction(a.action),
+      };
+    });
   },
   getMyChart: async (): Promise<ChartItem[]> => {
     const data = await apiGet<ChartItem[]>("/reports/dashboard/employee/chart");
@@ -317,7 +333,6 @@ const KPICard = ({
   color,
   iconBg,
   isOverdue,
-  delay,
 }: {
   title: string;
   value?: number;
@@ -329,9 +344,7 @@ const KPICard = ({
   delay: number;
 }) => (
   <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay, duration: 0.4 }}
+    initial={false}
     className={`relative rounded-2xl p-5 border flex flex-col gap-3 overflow-hidden
       ${
         isOverdue
@@ -372,7 +385,6 @@ const QuickAction = ({
   desc,
   color,
   onClick,
-  delay,
 }: {
   icon: LucideIcon;
   label: string;
@@ -382,9 +394,7 @@ const QuickAction = ({
   delay: number;
 }) => (
   <motion.button
-    initial={{ opacity: 0, x: -10 }}
-    animate={{ opacity: 1, x: 0 }}
-    transition={{ delay, duration: 0.3 }}
+    initial={false}
     whileHover={{ scale: 1.02 }}
     whileTap={{ scale: 0.98 }}
     onClick={onClick}
@@ -532,7 +542,7 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
     setCancelLoading((p) => ({ ...p, [id]: false }));
   };
 
-  const username = session?.user?.name || session?.user?.email?.split("@")[0] || "Employee";
+  const username = formatPersonName(session?.user?.name) || session?.user?.email?.split("@")[0] || "Employee";
 
   const kpiCards = [
     { title: "My Allocated Assets", value: kpi?.myAllocatedAssets, trend: kpi?.kpiTrends?.myAllocatedAssets, icon: Package, color: "text-info", iconBg: "bg-info/10", delay: 0.05 },
@@ -607,10 +617,8 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
       {/* ── HEADER ── */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-xl font-bold text-ink">
-            Welcome back, <span className="text-info">{username}</span>
-          </h1>
-          <p className="text-xs text-ink-subtle mt-0.5">Your personal asset & resource portal</p>
+          <h1 className="text-xl font-bold text-ink">My Workspace</h1>
+          <p className="text-xs text-ink-subtle mt-0.5">{username} &middot; Assets, bookings and maintenance</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -656,8 +664,8 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
               {username[0]?.toUpperCase()}
             </div>
             <span className="text-xs text-ink-soft hidden sm:block">{session?.user?.email}</span>
-            <span className="text-[9px] bg-success/20 text-success border border-success/30 px-1.5 py-0.5 rounded-full font-bold">
-              EMPLOYEE
+            <span className="text-[10px] bg-surface-3 text-ink-muted px-2 py-0.5 rounded-full font-medium">
+              Employee
             </span>
           </div>
         </div>
@@ -721,9 +729,7 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* My Assets — 2/3 */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, type: "spring" as const, stiffness: 100 }}
+            initial={false}
             className="lg:col-span-2 bg-surface border border-line rounded-2xl overflow-hidden"
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-line">
@@ -740,7 +746,7 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
             </div>
 
             <div className="divide-y divide-line">
-              {myAssets.map((asset, i) => {
+              {myAssets.map((asset) => {
                 const daysLeft = isDaysAway(asset.expectedReturn);
                 const isOverdue = asset.status === "Overdue" || (daysLeft !== null && daysLeft < 0);
                 const isDueSoon = daysLeft !== null && daysLeft >= 0 && daysLeft <= 7;
@@ -748,9 +754,7 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
                 return (
                   <motion.div
                     key={asset.id}
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.32 + i * 0.05 }}
+                    initial={false}
                     className={`px-5 py-4 hover:bg-surface-3 transition-colors ${isOverdue ? "bg-danger/5" : ""}`}
                   >
                     <div className="flex items-start gap-3">
@@ -824,9 +828,7 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
           {/* Quick Actions + Mini Chart — 1/3 */}
           <div className="flex flex-col gap-4">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.32, type: "spring" as const, stiffness: 100 }}
+              initial={false}
               className="bg-surface border border-line rounded-2xl p-4 flex flex-col gap-2.5"
             >
               <div className="flex items-center gap-2 mb-1">
@@ -839,26 +841,26 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.36, type: "spring" as const, stiffness: 100 }}
+              initial={false}
               className="bg-surface border border-line rounded-2xl p-4"
             >
               <p className="text-sm font-semibold text-ink mb-1">My Assets Over Time</p>
-              <p className="text-xs text-ink-subtle mb-3">How many items you've held</p>
-              <ResponsiveContainer width="100%" height={90}>
-                <AreaChart data={chartData}>
+              <p className="text-xs text-ink-subtle mb-3">Number of items held at month end</p>
+              <ResponsiveContainer width="100%" height={155}>
+                <AreaChart data={chartData} margin={{ top: 18, right: 8, left: -18, bottom: 0 }}>
                   <defs>
                     <linearGradient id="areaGradEmp" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0} />
+                      <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.25} />
+                      <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--chart-grid))" vertical={false} />
-                  <XAxis dataKey="month" tick={{ fill: "hsl(var(--chart-tick))", fontSize: 10 }} axisLine={false} tickLine={false} />
-                  <YAxis hide />
+                  <XAxis dataKey="month" tick={{ fill: "hsl(var(--chart-tick))", fontSize: 10 }} axisLine={false} tickLine={false} tickMargin={6} />
+                  <YAxis allowDecimals={false} domain={[0, (max: number) => Math.max(2, Math.ceil(max * 1.3) + 1)]} tick={{ fill: "hsl(var(--chart-tick))", fontSize: 10 }} axisLine={false} tickLine={false} width={30} />
                   <Tooltip content={<CustomTooltip />} />
-                  <Area type="monotone" dataKey="assets" name="Assets" stroke="hsl(var(--chart-1))" fill="url(#areaGradEmp)" strokeWidth={2} dot={{ fill: "hsl(var(--chart-1))", r: 3 }} />
+                  <Area type="linear" dataKey="assets" name="Assets" stroke="hsl(var(--chart-1))" fill="url(#areaGradEmp)" strokeWidth={2} dot={{ fill: "hsl(var(--chart-1))", r: 3 }} isAnimationActive={false}>
+                    <LabelList dataKey="assets" position="top" fill="hsl(var(--chart-tick))" fontSize={10} />
+                  </Area>
                 </AreaChart>
               </ResponsiveContainer>
             </motion.div>
@@ -869,9 +871,7 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* My Bookings */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.42, type: "spring" as const, stiffness: 100 }}
+            initial={false}
             className="bg-surface border border-line rounded-2xl overflow-hidden"
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-line">
@@ -888,12 +888,10 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
             </div>
 
             <div className="divide-y divide-line">
-              {myBookings.map((booking, i) => (
+              {myBookings.map((booking) => (
                 <motion.div
                   key={booking.id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.44 + i * 0.04 }}
+                  initial={false}
                   className="px-5 py-4 hover:bg-surface-3 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -944,9 +942,7 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
 
           {/* My Maintenance Requests */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.46, type: "spring" as const, stiffness: 100 }}
+            initial={false}
             className="bg-surface border border-line rounded-2xl overflow-hidden"
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-line">
@@ -960,12 +956,10 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
             </div>
 
             <div className="divide-y divide-line">
-              {myMaint.map((req, i) => (
+              {myMaint.map((req) => (
                 <motion.div
                   key={req.id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.48 + i * 0.04 }}
+                  initial={false}
                   className="px-5 py-4 hover:bg-surface-3 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -1004,9 +998,7 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
 
         {/* ── ROW 4: Recent Activity ── */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.52, type: "spring" as const, stiffness: 100 }}
+          initial={false}
           className="bg-surface border border-line rounded-2xl overflow-hidden"
         >
           <div className="flex items-center justify-between px-5 py-4 border-b border-line">
@@ -1016,38 +1008,35 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-line">
-            {activity.map((item, i) => (
-              <motion.div
+          <div className="divide-y divide-line">
+            {activity.length === 0 && (
+              <p className="px-5 py-8 text-center text-xs text-ink-subtle">No recent activity yet.</p>
+            )}
+            {activity.map((item) => (
+              <button
+                type="button"
                 key={item.id}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.54 + i * 0.04 }}
-                className="px-5 py-4 flex items-start gap-3 hover:bg-surface-3 transition-colors"
+                onClick={() => onNavigate(item.target)}
+                className="w-full flex items-center justify-between gap-4 px-5 py-3.5 text-left hover:bg-surface-3/60 transition-colors group"
               >
-                <span className={`mt-1.5 w-2 h-2 rounded-full flex-shrink-0 ${statusDot[item.status]}`} />
-                <div>
-                  <p className="text-xs text-ink-soft leading-snug">{item.text}</p>
-                  <p className="text-[10px] text-ink-faint mt-0.5">{item.time}</p>
+                <div className="flex items-start gap-3 min-w-0">
+                  <span className={`mt-1.5 w-2 h-2 rounded-full flex-shrink-0 ${statusDot[item.status]}`} />
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-ink leading-snug">{item.text}</p>
+                    <p className="text-[11px] text-ink-subtle mt-0.5">
+                      {item.time} &middot; {item.relative}
+                    </p>
+                  </div>
                 </div>
-              </motion.div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-info flex-shrink-0">
+                  View details
+                  <ChevronRight size={14} className="text-ink-faint group-hover:text-info" />
+                </span>
+              </button>
             ))}
           </div>
         </motion.div>
 
-        {/* ── INFO NOTICE ── */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.6 }}
-          className="flex items-start gap-3 bg-info/8 border border-info/20 rounded-2xl px-5 py-3"
-        >
-          <Info size={15} className="text-info flex-shrink-0 mt-0.5" />
-          <p className="text-xs text-info/80 leading-relaxed">
-            You are viewing your <span className="font-semibold text-info">personal portal</span>. Only assets, bookings, and requests associated with your account are shown here.
-            To report issues or request new equipment, use the Quick Actions above or contact your Asset Manager.
-          </p>
-        </motion.div>
 
         <div className="text-center text-[11px] text-ink pb-2">
           AssetFlow ERP &middot; Employee Portal &middot; Last updated {lastUpdated.toLocaleTimeString()}
