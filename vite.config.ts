@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   // Set VITE_BASE_PATH=/assetflow/ when the SPA is served under a path prefix
-  // (for example through the bhavesh.tech proxy project). Default keeps "/".
+  // (for example through the bhaveshsabnani.tech proxy project). Default keeps "/".
   base: process.env.VITE_BASE_PATH || "/",
   plugins: [react()],
   server: {
