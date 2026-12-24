@@ -38,7 +38,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { getSession } from "@/lib/auth";
-import { apiGet, apiSend } from "@/lib/api";
+import { apiGet, apiSend, withFreshReads } from "@/lib/api";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { usePolling } from "@/hooks/usePolling";
 
@@ -596,7 +596,7 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
           <p className="text-sm text-danger flex-1">{dataError}</p>
           <button
             aria-label="Refresh"
-            onClick={fetchAll}
+            onClick={() => void withFreshReads(fetchAll)}
             className="text-xs bg-danger/20 hover:bg-danger/30 text-danger border border-danger/30 px-3 py-1.5 rounded-lg transition-colors flex-shrink-0"
           >
             Retry
@@ -620,7 +620,7 @@ const EmployeeDashboard = ({ onNavigate, onSignOut }: EmployeeDashboardProps) =>
 
           <button
             aria-label="Refresh"
-            onClick={fetchAll}
+            onClick={() => void withFreshReads(fetchAll)}
             disabled={refreshing}
             className="p-2 rounded-lg bg-surface border border-line hover:border-info/40 transition-colors"
           >

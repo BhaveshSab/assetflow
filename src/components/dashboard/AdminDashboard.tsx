@@ -9,7 +9,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts";
 import { getSession, type AuthResponse } from "@/lib/auth";
-import { apiGet } from "@/lib/api";
+import { apiGet, withFreshReads } from "@/lib/api";
 import RegisterAssetModal from "@/components/dashboard/RegisterAssetModal";
 import { usePolling } from "@/hooks/usePolling";
 import { type LucideIcon } from "lucide-react";
@@ -372,7 +372,7 @@ export default function AdminDashboard({ onNavigate, onSignOut }: AdminDashboard
             Updated {lastUpdated.toLocaleTimeString()}
           </span>
 
-          <button aria-label="Refresh" onClick={fetchAll} disabled={refreshing} className="p-2 rounded-lg bg-surface border border-line hover:border-info/40 transition-colors">
+          <button aria-label="Refresh" onClick={() => void withFreshReads(fetchAll)} disabled={refreshing} className="p-2 rounded-lg bg-surface border border-line hover:border-info/40 transition-colors">
             <RefreshCw size={14} className={`text-ink-muted ${refreshing ? "animate-spin" : ""}`} />
           </button>
 
@@ -418,7 +418,7 @@ export default function AdminDashboard({ onNavigate, onSignOut }: AdminDashboard
           <p className="text-sm text-danger flex-1">{dataError}</p>
           <button
             aria-label="Refresh"
-            onClick={fetchAll}
+            onClick={() => void withFreshReads(fetchAll)}
             className="text-xs bg-danger/20 hover:bg-danger/30 text-danger border border-danger/30 px-3 py-1.5 rounded-lg transition-colors flex-shrink-0"
           >
             Retry

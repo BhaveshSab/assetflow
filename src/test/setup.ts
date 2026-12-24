@@ -9,6 +9,8 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach } from "vitest";
 
+import { clearApiCache } from "../lib/api";
+
 /**
  * The session helpers read the bare `localStorage` global. Neither jsdom here
  * nor plain Node provides one by default, and the file-backed store Node can
@@ -51,9 +53,12 @@ for (const target of new Set<object>([globalThis, window])) {
 
 beforeEach(() => {
   window.localStorage.clear();
+  // The GET cache is module state: a fresh test must not see the previous one.
+  clearApiCache();
 });
 
 afterEach(() => {
   window.localStorage.clear();
+  clearApiCache();
   cleanup();
 });

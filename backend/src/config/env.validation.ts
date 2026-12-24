@@ -45,6 +45,12 @@ export type AppEnv = {
   AUTH_THROTTLE_LIMIT: number;
   /** Optional Redis connection string — enables the shared rate-limit store. */
   REDIS_URL?: string;
+  /**
+   * How long an authenticated GET answer may be served from the Redis
+   * response cache. `0` turns the cache off (and with no `REDIS_URL` it is
+   * off anyway).
+   */
+  RESPONSE_CACHE_TTL_MS: number;
   /** Whether `GET /api/metrics` is enabled. */
   METRICS_ENABLED: boolean;
   /**
@@ -80,6 +86,7 @@ const DEFAULTS = {
   THROTTLE_BLOCK_MS: 60_000,
   AUTH_THROTTLE_TTL: 15 * 60_000,
   AUTH_THROTTLE_LIMIT: 10,
+  RESPONSE_CACHE_TTL_MS: 20_000,
   METRICS_ENABLED: false,
   FRONTEND_URL: 'http://localhost:5173',
   MAIL_TRANSPORT: 'dev' as const,
@@ -281,6 +288,13 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv {
       1_000_000,
     ),
     ...(redisUrl ? { REDIS_URL: redisUrl } : {}),
+    RESPONSE_CACHE_TTL_MS: asInt(
+      raw.RESPONSE_CACHE_TTL_MS,
+      DEFAULTS.RESPONSE_CACHE_TTL_MS,
+      'RESPONSE_CACHE_TTL_MS',
+      0,
+      5 * 60_000,
+    ),
     METRICS_ENABLED: metricsEnabled,
     FRONTEND_URL: frontendUrl,
     MAIL_TRANSPORT: mailTransport,

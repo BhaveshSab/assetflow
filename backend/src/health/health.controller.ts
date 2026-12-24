@@ -1,6 +1,7 @@
 import { Controller, Get, HttpCode, HttpStatus, Res } from '@nestjs/common';
 
 import { SkipStartupCheck } from '../common/decorators/skip-startup-check.decorator';
+import { ResponseCacheService } from '../common/cache/response-cache.service';
 import { RedisService } from '../common/redis/redis.service';
 import { startupStatus } from '../config/startup-status';
 import type { Response } from 'express';
@@ -19,6 +20,7 @@ export class HealthController {
   constructor(
     private readonly databaseReadiness: DatabaseReadinessService,
     private readonly redis: RedisService,
+    private readonly responseCache: ResponseCacheService,
   ) {}
 
   /** Liveness + readiness in one document. */
@@ -49,6 +51,10 @@ export class HealthController {
           ? 'down'
           : 'up'
         : 'disabled',
+      // Where authenticated GET answers are cached: `redis` = shared by every
+      // instance, `disabled` = no cache (Redis missing or TTL set to 0).
+      responseCache: this.responseCache.enabled ? 'redis' : 'disabled',
+      responseCacheTtlMs: this.responseCache.ttlMs,
       ...(databaseError ? { databaseError } : {}),
       ...(startupError ? { startupError } : {}),
       ...(this.redis.degraded && this.redis.error

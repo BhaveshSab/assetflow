@@ -23,6 +23,8 @@ import { AuthModule } from './auth/auth.module';
 import { BookingsModule } from './bookings/bookings.module';
 import { StartupGuard } from './common/guards/startup.guard';
 import { RequestContextMiddleware } from './common/http/request-context.middleware';
+import { ResponseCacheInterceptor } from './common/cache/response-cache.interceptor';
+import { ResponseCacheModule } from './common/cache/response-cache.module';
 import { RedisModule } from './common/redis/redis.module';
 import { RedisThrottlerStorage } from './common/rate-limit/redis-throttler.storage';
 import { UserThrottlerGuard } from './common/rate-limit/user-throttler.guard';
@@ -46,6 +48,9 @@ import { ReportsModule } from './reports/reports.module';
     PrismaModule,
     // The optional shared store for the rate-limit counters (Redis).
     RedisModule,
+    // Short-lived Redis cache for authenticated GET answers (invalidated on
+    // writes) so switching tabs does not re-query the API every time.
+    ResponseCacheModule,
     // Prometheus metrics (GET /api/metrics, disabled unless enabled).
     MetricsModule,
     // Global per-IP rate limiting. Configured through the environment so a
@@ -98,6 +103,8 @@ import { ReportsModule } from './reports/reports.module';
     AppService,
     { provide: APP_FILTER, useClass: DatabaseExceptionFilter },
     { provide: APP_INTERCEPTOR, useClass: TracingInterceptor },
+    // Serves repeated GETs from Redis and invalidates them after any write.
+    { provide: APP_INTERCEPTOR, useClass: ResponseCacheInterceptor },
     // Registered as a global guard so *every* route is rate limited — the
     // per-route JWT/RBAC guards still run afterwards.
     //

@@ -64,7 +64,7 @@ export function configureApp(app: INestApplication) {
 
   app.enableCors({
     credentials: true,
-    exposedHeaders: ['x-request-id', 'x-trace-id'],
+    exposedHeaders: ['x-request-id', 'x-trace-id', 'x-cache'],
     origin: origins.includes('*') ? true : origins,
   });
 

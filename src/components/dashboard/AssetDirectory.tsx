@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { getAssets, type Asset } from "@/api/assetServices";
+import { withFreshReads } from "@/lib/api";
 import AllocateAssetModal, {
   type Asset as ModalAsset,
 } from "@/components/dashboard/AllocateAssetModal";
@@ -75,7 +76,7 @@ export default function AssetDirectory() {
     getSession()?.user.role ?? "",
   );
   const refreshAssets = () => {
-    void getAssets()
+    void withFreshReads(getAssets)
       .then(setAssets)
       .catch((e) => setError((e as Error).message));
   };

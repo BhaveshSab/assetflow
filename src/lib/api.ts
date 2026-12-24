@@ -44,6 +44,7 @@ export const authHeaders = (): Record<string, string> => {
  */
 export function handleUnauthorized(): void {
   clearSession();
+  clearApiCache();
 
   if (typeof window === "undefined") return;
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -128,8 +129,31 @@ async function request<T>(
 }
 
 /** Convenience GET that throws on non-2xx. */
-export async function apiGet<T>(path: string): Promise<T> {
-  return request<T>(path, { method: "GET", headers: authHeaders() });
+export async function apiGet<T>(
+  path: string,
+  options: ApiGetOptions = {},
+): Promise<T> {
+  syncCacheOwner();
+  const ttl = options.ttlMs ?? API_CACHE_TTL_MS;
+  if (options.fresh || freshReads > 0 || ttl <= 0) {
+    const data = await request<T>(path, { method: "GET", headers: authHeaders() });
+    if (ttl > 0) remember(path, data);
+    return data;
+  }
+  const hit = responseCache.get(path);
+  if (hit && Date.now() - hit.at < ttl) return hit.data as T;
+  const pending = inFlight.get(path);
+  if (pending) return pending as Promise<T>;
+  const promise = request<T>(path, { method: "GET", headers: authHeaders() })
+    .then((data) => {
+      remember(path, data);
+      return data;
+    })
+    .finally(() => {
+      inFlight.delete(path);
+    });
+  inFlight.set(path, promise);
+  return promise;
 }
 
 /** Convenience POST/PATCH/DELETE that throws on non-2xx. */
@@ -138,11 +162,92 @@ export async function apiSend<T>(
   method: "POST" | "PATCH" | "DELETE",
   body?: unknown,
 ): Promise<T> {
-  return request<T>(path, {
+  const result = await request<T>(path, {
     method,
     headers: authHeaders(),
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  // Any write can change what lists, dashboards and reports return, so the
+  // cached GET answers are dropped. The next read goes to the API once and
+  // the views that follow reuse that fresh answer.
+  clearApiCache();
+  return result;
+}
+
+/* ------------------------------------------------------------------ */
+/*  GET response cache                                                 */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Switching tabs used to start the same requests again every time a view was
+ * opened: the dashboard, the reports page and the audit log each fetched on
+ * mount, so going Dashboard → Reports → Dashboard cost three round trips for
+ * data the browser had just received.
+ *
+ * A small in-memory cache keeps recent GET answers for a short time. It is
+ * keyed by path and scoped to the signed-in token (a different session starts
+ * with an empty cache), concurrent requests for the same path share one
+ * in-flight promise, and any write — or a 401 — clears it.
+ */
+export const API_CACHE_TTL_MS = 30_000;
+const MAX_CACHE_ENTRIES = 120;
+
+export interface ApiGetOptions {
+  /** Skip the cache and always ask the API (the answer still refreshes it). */
+  fresh?: boolean;
+  /** How long this answer may be reused. `0` disables caching for this call. */
+  ttlMs?: number;
+}
+
+interface CacheEntry {
+  data: unknown;
+  at: number;
+}
+
+const responseCache = new Map<string, CacheEntry>();
+const inFlight = new Map<string, Promise<unknown>>();
+let cacheOwner: string | null = null;
+/** Nesting depth of {@link withFreshReads} blocks. */
+let freshReads = 0;
+
+function remember(path: string, data: unknown): void {
+  responseCache.delete(path);
+  responseCache.set(path, { data, at: Date.now() });
+  if (responseCache.size > MAX_CACHE_ENTRIES) {
+    const oldest = responseCache.keys().next().value;
+    if (oldest !== undefined) responseCache.delete(oldest);
+  }
+}
+
+/** A different signed-in user must never see the previous user's answers. */
+function syncCacheOwner(): void {
+  const token = getToken() ?? null;
+  if (token !== cacheOwner) {
+    cacheOwner = token;
+    clearApiCache();
+  }
+}
+
+/**
+ * Run `work` with the GET cache bypassed.
+ *
+ * An explicit "Refresh" click must really ask the API, not replay the answer
+ * from a second ago. The fresh answers still refresh the cache for the views
+ * that follow, so the next tab switch stays free.
+ */
+export async function withFreshReads<T>(work: () => Promise<T>): Promise<T> {
+  freshReads += 1;
+  try {
+    return await work();
+  } finally {
+    freshReads -= 1;
+  }
+}
+
+/** Drop every cached GET answer (writes, sign-out, 401, tests). */
+export function clearApiCache(): void {
+  responseCache.clear();
+  inFlight.clear();
 }
 
 /** Normalize { items, total } list responses into a plain array. */
