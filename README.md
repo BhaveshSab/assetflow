@@ -706,7 +706,10 @@ subpaths, deploy them as separate projects and put a small proxy project on
 The SPA is built with Vite `base=/assetflow/` and a router `basename`, so its
 assets and links work when the proxy strips `/assetflow` before forwarding.
 AuditLens is built with relative assets and detects the `/auditlens` prefix at
-runtime (see `gateway/vercel.json`).
+runtime (see `gateway/vercel.json`). Every other path — including `/` — is
+proxied to the existing portfolio at `https://bhaveshportfolio-cyan.vercel.app`,
+so moving `bhaveshsabnani.tech` to this gateway keeps the portfolio reachable
+at the root.
 
 1. Import this repo twice (`assetflow-web`, `assetflow-api`) and
    `BhaveshSab/auditlens` once (`auditlens`). Deploy all three, then note their

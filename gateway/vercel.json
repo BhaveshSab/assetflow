@@ -20,6 +20,14 @@
     {
       "source": "/auditlens/:path*",
       "destination": "https://REPLACE-WITH-AUDITLENS.vercel.app/:path*"
+    },
+    {
+      "source": "/",
+      "destination": "https://bhaveshportfolio-cyan.vercel.app/"
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://bhaveshportfolio-cyan.vercel.app/:path*"
     }
   ]
 }
